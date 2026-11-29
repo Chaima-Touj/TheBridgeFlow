@@ -6,6 +6,7 @@ import {
   EMAIL_BRAND,
   getEmailSender,
   htmlToPlainText,
+  protectBrandText,
   safeUrl,
 } from "../services/emailLayout.js";
 
@@ -93,18 +94,43 @@ for (const [name, samples] of Object.entries(SAMPLES)) {
       assert.ok(html.startsWith("<!DOCTYPE html>"));
       assert.ok(html.includes(`src="${DEFAULT_EMAIL_LOGO_URL}"`), "logo");
       assert.equal(EMAIL_BRAND, "9antra.tn");
-      // Pastille de la barre du haut et nom en gras du pied de page.
-      assert.match(html, />\s*9antra\.tn\s*<\/span>/, "brand pill");
-      assert.match(html, /font-weight:800; color:#0F172A;">\s*<span dir="ltr">9antra\.tn<\/span>/, "footer brand");
+      // Pastille de la barre du haut et nom en gras du pied de page
+      // (séparateur invisible U+2060 : Gmail n'en fait pas un lien).
+      assert.match(html, />\s*9antra&#8288;\.tn\s*<\/span>/, "brand pill");
+      assert.match(html, /font-weight:800; color:#0F172A;">\s*<span dir="ltr">9antra&#8288;\.tn<\/span>/, "footer brand");
+      // Mode sombre : design clair déclaré, astuce Gmail active, titre protégé.
+      assert.match(html, /<meta name="color-scheme" content="light only" \/>/);
+      assert.match(html, /u \+ \.body \.gm-screen \{ background:#000000; mix-blend-mode:screen; \}/);
+      assert.match(html, /<body class="body"/);
+      assert.match(html, /<h1[^>]*>\s*<span class="gm-screen"/, "hero title protected");
       assert.ok(html.includes("linear-gradient(135deg, #0F2557 0%, #1D4ED8 55%, #2563EB 100%)"), "royal blue hero");
       assert.ok(html.includes("contact@9antra.tn") && html.includes("+216 58 840 064"), "footer contact");
       assert.doesNotMatch(html, /TheBridgeFlow|_the_bridge|undefined|\bnull\b|NaN|Invalid Date|\[object Object\]/);
       const text = htmlToPlainText(html);
       assert.doesNotMatch(text, /<[a-z/!]/i, "plain text has no tags");
       assert.ok(text.includes(EMAIL_BRAND));
+      assert.ok(!text.includes("⁠"), "no invisible separator in plain text");
     }
   });
 }
+
+test("Gmail dark mode: kept backgrounds and protected white text", () => {
+  const { html } = render("applicationSent", SAMPLES.applicationSent[0]);
+  // Bouton : couleur répétée en background-image (Gmail ne l'inverse pas) + libellé protégé.
+  assert.match(html, /background-color:#1D4ED8; background-image:linear-gradient\(#1D4ED8, #1D4ED8\);[^"]*"[^>]*>\s*<span class="gm-screen" style="display:inline-block;"><span class="gm-diff"/);
+  // Encart blanc derrière le logo, conservé en mode sombre.
+  assert.match(html, /background-image:linear-gradient\(#FFFFFF, #FFFFFF\);[^"]*">\s*<img src=/);
+});
+
+test("protectBrandText only touches visible brand text", () => {
+  assert.equal(protectBrandText("Bienvenue sur 9antra.tn !"), "Bienvenue sur 9antra&#8288;.tn !");
+  assert.equal(protectBrandText("9antra.tn"), "9antra&#8288;.tn");
+  // Adresses, URL et attributs inchangés.
+  for (const kept of ["contact@9antra.tn", "https://9antra.tn/pack-pfe", "www.9antra.tn", '<img alt="The Bridge - 9antra.tn">', '<a href="https://9antra.tn">Site</a>']) {
+    assert.equal(protectBrandText(kept), kept);
+  }
+  assert.equal(protectBrandText('<a href="https://9antra.tn">9antra.tn</a>'), '<a href="https://9antra.tn">9antra&#8288;.tn</a>');
+});
 
 test("user data is escaped everywhere", () => {
   const evil = `<img src=x onerror="alert(1)">`;

@@ -65,6 +65,38 @@ export function safeUrl(value) {
 // une ligne (espace insécable avant ! ? : ;).
 const keepPunctuationAttached = (html) => String(html).replace(/ ([!?:;])/g, "&nbsp;$1");
 
+/* ── Mode sombre de Gmail (iPhone / Android) ──────────────────────────────────
+   Gmail inverse lui-même les couleurs (texte blanc → noir, fond blanc → noir,
+   bleu → mauve clair) mais ne touche jamais aux background-image. Donc :
+   - fond à garder tel quel (bandeau bleu, bouton, pastilles, encart du logo) :
+     solid() répète la couleur en background-image ;
+   - texte blanc posé sur ces fonds : onColor(), l'astuce des « blend modes »
+     (classes gm-screen / gm-diff, actives uniquement dans Gmail grâce au
+     sélecteur « u + .body ») qui le rend de nouveau blanc. Elle ne restitue
+     que le blanc et les gris : les textes « bleu clair » de l'en-tête sont
+     donc du blanc semi-transparent (même rendu, sans virer à l'orange) ;
+   - « 9antra.tn » : Gmail en fait un lien bleu souligné ; un séparateur
+     invisible (U+2060) empêche cette détection automatique.
+   Les autres clients gardent le design clair (color-scheme « light only »). */
+const solid = (color) => `background-color:${color}; background-image:linear-gradient(${color}, ${color});`;
+
+export const onColor = (html, { inline = false } = {}) => {
+  const display = inline ? "inline-block" : "block";
+  return `<span class="gm-screen" style="display:${display};"><span class="gm-diff" style="display:${display};">${html}</span></span>`;
+};
+
+const DARK_MODE_CSS = `
+    :root { color-scheme: light only; supported-color-schemes: light only; }
+    u + .body .gm-screen { background:#000000; mix-blend-mode:screen; }
+    u + .body .gm-diff { background:#000000; mix-blend-mode:difference; }`;
+
+// « 9antra.tn » visible (hors adresses e-mail, URL et attributs) → non cliquable par Gmail.
+export function protectBrandText(html) {
+  return String(html).split(/(<[^>]*>)/).map((part) => (part.startsWith("<")
+    ? part
+    : part.replace(/(^|[^@/\w.-])9antra\.tn(?![\w/-])/g, "$19antra&#8288;.tn"))).join("");
+}
+
 const isRtl = (dir) => dir === "rtl";
 const startSide = (dir) => (isRtl(dir) ? "right" : "left");
 const endSide = (dir) => (isRtl(dir) ? "left" : "right");
@@ -84,11 +116,10 @@ export function heroFacts(items = [], { dir = "ltr" } = {}) {
   const padding = isRtl(dir) ? "padding-right" : "padding-left";
   const columns = cells.map((item, index) => `
           <td width="${width}%" valign="top" style="color:#FFFFFF; font-size:13px; font-weight:700;${index ? ` ${separator}:1px solid rgba(255,255,255,0.22); ${padding}:16px;` : ""}">
-            <span style="color:#93C5FD; font-size:11px; display:block; text-transform:uppercase; letter-spacing:0.7px;">${escapeHtml(item.label)}</span>
-            ${escapeHtml(item.value)}
+            ${onColor(`<span style="color:rgba(255,255,255,0.72); font-size:11px; display:block; text-transform:uppercase; letter-spacing:0.7px;">${escapeHtml(item.label)}</span>${escapeHtml(item.value)}`)}
           </td>`).join("");
   return `
-<table ${TABLE_ATTRS} style="margin-top:22px; background-color:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.24); border-radius:14px;">
+<table ${TABLE_ATTRS} style="margin-top:22px; background-color:rgba(255,255,255,0.12); background-image:linear-gradient(rgba(255,255,255,0.12), rgba(255,255,255,0.12)); border:1px solid rgba(255,255,255,0.24); border-radius:14px;">
   <tr>
     <td style="padding:16px 20px; text-align:${startSide(dir)};">
       <table ${TABLE_ATTRS}>
@@ -116,16 +147,16 @@ export function heroHighlight({ label, value, pill, code = false, footnote } = {
 <table ${TABLE_ATTRS} style="margin-top:24px; background:linear-gradient(145deg, #0B1633 0%, #162E66 100%); background-color:#0F1E45; border-radius:16px; border:1px solid rgba(147, 197, 253, 0.35);">
   <tr>
     <td style="padding:22px 24px; text-align:center;">
-      ${label ? `<div style="font-size:11px; font-weight:800; color:#93C5FD; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">
-        ${escapeHtml(label)}
+      ${label ? `<div style="font-size:11px; font-weight:800; color:rgba(255,255,255,0.72); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">
+        ${onColor(escapeHtml(label))}
       </div>` : ""}
       <div style="${valueStyle}">
-        ${escapeHtml(value)}
+        ${onColor(escapeHtml(value))}
       </div>
-      ${pillHtml ? `<span style="display:inline-block; background-color:#2563EB; color:#FFFFFF; font-size:12px; font-weight:700; padding:6px 16px; border-radius:999px;">
-        ${pillHtml}
+      ${pillHtml ? `<span style="display:inline-block; ${solid("#2563EB")} color:#FFFFFF; font-size:12px; font-weight:700; padding:6px 16px; border-radius:999px;">
+        ${onColor(pillHtml, { inline: true })}
       </span>` : ""}
-      ${footnote ? `<div style="font-size:12px; color:#BFDBFE; margin-top:${pillHtml ? "12px" : "0"};">${escapeHtml(footnote)}</div>` : ""}
+      ${footnote ? `<div style="font-size:12px; color:rgba(255,255,255,0.8); margin-top:${pillHtml ? "12px" : "0"};">${onColor(escapeHtml(footnote))}</div>` : ""}
     </td>
   </tr>
 </table>`;
@@ -138,14 +169,14 @@ export function heroSteps(steps = [], { dir = "ltr" } = {}) {
   const cells = list.map((step, index) => {
     const done = Boolean(step.done);
     const text = `${index + 1}. ${escapeHtml(step.label)}${done ? " &#10003;" : ""}`;
-    const cell = `<td style="color:${done ? "#FFFFFF" : "#DBEAFE"}; font-size:12px; font-weight:${done ? 700 : 600};">${text}</td>`;
-    return index ? `<td style="color:#93C5FD; padding:0 10px;">${forwardArrow(dir)}</td>\n          ${cell}` : cell;
+    const cell = `<td style="color:${done ? "#FFFFFF" : "rgba(255,255,255,0.86)"}; font-size:12px; font-weight:${done ? 700 : 600};">${onColor(text, { inline: true })}</td>`;
+    return index ? `<td style="color:rgba(255,255,255,0.65); padding:0 10px;">${onColor(forwardArrow(dir), { inline: true })}</td>\n          ${cell}` : cell;
   }).join("\n          ");
   return `
 <table ${TABLE_ATTRS} style="margin-top:22px;">
   <tr>
     <td align="center">
-      <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="background-color:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); border-radius:12px; padding:10px 20px;">
+      <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="background-color:rgba(255,255,255,0.14); background-image:linear-gradient(rgba(255,255,255,0.14), rgba(255,255,255,0.14)); border:1px solid rgba(255,255,255,0.28); border-radius:12px; padding:10px 20px;">
         <tr>
           ${cells}
         </tr>
@@ -168,16 +199,16 @@ export function heroActionCard({ url, kicker, title, dir = "ltr" } = {}) {
         <table ${TABLE_ATTRS}>
           <tr>
             <td width="58" valign="middle">
-              <div style="width:52px; height:52px; border-radius:14px; background-color:#2563EB; text-align:center; line-height:52px; color:#FFFFFF; font-size:20px; font-weight:800;">
-                &#9654;
+              <div style="width:52px; height:52px; border-radius:14px; ${solid("#2563EB")} text-align:center; line-height:52px; color:#FFFFFF; font-size:20px; font-weight:800;">
+                ${onColor("&#9654;", { inline: true })}
               </div>
             </td>
             <td valign="middle" style="${padding}:14px;">
-              <div style="font-size:11px; font-weight:700; color:#93C5FD; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:4px;">
-                ${escapeHtml(kicker)}
+              <div style="font-size:11px; font-weight:700; color:rgba(255,255,255,0.72); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:4px;">
+                ${onColor(escapeHtml(kicker))}
               </div>
               <div style="font-size:17px; font-weight:800; color:#FFFFFF; line-height:1.35;">
-                ${escapeHtml(title)}
+                ${onColor(escapeHtml(title))}
               </div>
             </td>
           </tr>
@@ -331,8 +362,8 @@ export function ctaButton(label, url, { icon, dir = "ltr" } = {}) {
     <table ${TABLE_ATTRS} style="margin-top:8px;">
       <tr>
         <td align="center">
-          <a href="${escapeHtml(href)}" target="_blank" style="display:inline-block; background-color:#1D4ED8; color:#FFFFFF; text-decoration:none; font-size:15px; font-weight:800; padding:15px 38px; border-radius:12px; box-shadow:0 8px 20px rgba(29, 78, 216, 0.25);">
-            ${text}
+          <a href="${escapeHtml(href)}" target="_blank" style="display:inline-block; ${solid("#1D4ED8")} color:#FFFFFF; text-decoration:none; font-size:15px; font-weight:800; padding:15px 38px; border-radius:12px; box-shadow:0 8px 20px rgba(29, 78, 216, 0.25);">
+            ${onColor(text, { inline: true })}
           </a>
         </td>
       </tr>
@@ -394,14 +425,18 @@ export function renderEmail({
   const unsubscribe = safeUrl(unsubscribeUrl);
   const docTitle = `${escapeHtml(title || hero.title || EMAIL_BRAND)} — ${EMAIL_BRAND}`;
 
-  return `<!DOCTYPE html>
+  return protectBrandText(`<!DOCTYPE html>
 <html lang="${language}" dir="${dir}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light only" />
+  <meta name="supported-color-schemes" content="light only" />
   <title>${docTitle}</title>
+  <style>${DARK_MODE_CSS}
+  </style>
 </head>
-<body style="margin:0; padding:0; background-color:#EEF2F7; font-family:${FONT_STACK}; color:#0F172A; -webkit-font-smoothing:antialiased;">
+<body class="body" style="margin:0; padding:0; background-color:#EEF2F7; font-family:${FONT_STACK}; color:#0F172A; -webkit-font-smoothing:antialiased;">
   ${preheader ? `<div style="display:none; max-height:0; overflow:hidden; opacity:0; color:transparent;">${escapeHtml(preheader)}</div>` : ""}
   <table ${TABLE_ATTRS} dir="${dir}" style="background-color:#EEF2F7; padding:32px 14px;">
     <tr>
@@ -414,7 +449,10 @@ export function renderEmail({
               <table ${TABLE_ATTRS}>
                 <tr>
                   <td align="${startSide(dir)}" valign="middle">
-                    <img src="${escapeHtml(logoUrl)}" alt="The Bridge - 9antra.tn" width="138" style="display:block; border:0; height:auto;" />
+                    <!-- Encart blanc conservé en mode sombre : logo bleu marine toujours lisible. -->
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td style="${solid("#FFFFFF")} border-radius:10px; padding:4px 6px;">
+                      <img src="${escapeHtml(logoUrl)}" alt="The Bridge - 9antra.tn" width="138" style="display:block; border:0; height:auto;" />
+                    </td></tr></table>
                   </td>
                   <td align="${endSide(dir)}" valign="middle">
                     <span dir="ltr" style="display:inline-block; background-color:#EFF6FF; border:1px solid #BFDBFE; color:#1D4ED8; font-size:12px; font-weight:700; padding:6px 14px; border-radius:999px; letter-spacing:0.2px;">
@@ -429,14 +467,14 @@ export function renderEmail({
           <!-- En-tête bleu royal -->
           <tr>
             <td style="background:linear-gradient(135deg, #0F2557 0%, #1D4ED8 55%, #2563EB 100%); background-color:#1D4ED8; padding:34px 36px 36px 36px; text-align:center;">
-              ${hero.badge ? `<div style="display:inline-block; background-color:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); border-radius:999px; padding:6px 16px; color:#FFFFFF; font-size:11px; font-weight:700; letter-spacing:1.1px; text-transform:uppercase; margin-bottom:15px;">
-                &#9679;&nbsp; ${escapeHtml(hero.badge)}
+              ${hero.badge ? `<div style="display:inline-block; background-color:rgba(255,255,255,0.14); background-image:linear-gradient(rgba(255,255,255,0.14), rgba(255,255,255,0.14)); border:1px solid rgba(255,255,255,0.28); border-radius:999px; padding:6px 16px; color:#FFFFFF; font-size:11px; font-weight:700; letter-spacing:1.1px; text-transform:uppercase; margin-bottom:15px;">
+                ${onColor(`&#9679;&nbsp; ${escapeHtml(hero.badge)}`, { inline: true })}
               </div>` : ""}
               <h1 style="margin:0 0 10px 0; color:#FFFFFF; font-size:27px; font-weight:800; line-height:1.25; letter-spacing:-0.4px;">
-                ${keepPunctuationAttached(escapeHtml(hero.title || title || ""))}
+                ${onColor(keepPunctuationAttached(escapeHtml(hero.title || title || "")))}
               </h1>
-              ${hero.subtitleHtml ? `<p style="margin:0; color:#DBEAFE; font-size:15px; line-height:1.6;">
-                ${hero.subtitleHtml}
+              ${hero.subtitleHtml ? `<p style="margin:0; color:rgba(255,255,255,0.88); font-size:15px; line-height:1.6;">
+                ${onColor(hero.subtitleHtml)}
               </p>` : ""}
               ${hero.extraHtml || ""}
             </td>
@@ -480,7 +518,7 @@ export function renderEmail({
     </tr>
   </table>
 </body>
-</html>`;
+</html>`);
 }
 
 const NAMED_ENTITIES = {
@@ -506,6 +544,8 @@ export const htmlToPlainText = (html) =>
     .replace(/&#(\d+);/g, (match, code) => String.fromCodePoint(Number(code)))
     .replace(/&#x([0-9a-f]+);/gi, (match, code) => String.fromCodePoint(Number.parseInt(code, 16)))
     .replace(/&([a-z]+);/gi, (match, name) => NAMED_ENTITIES[name.toLowerCase()] ?? match)
+    // Séparateur invisible de protectBrandText : inutile en texte brut.
+    .replace(/⁠/g, "")
     .replace(/[ \t ]+/g, " ")
     .split("\n").map((line) => line.trim()).join("\n")
     .replace(/\n{3,}/g, "\n\n")
