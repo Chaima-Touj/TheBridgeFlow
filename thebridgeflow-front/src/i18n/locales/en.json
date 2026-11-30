@@ -1688,6 +1688,16 @@
       "posterAuto": "Thumbnail taken automatically from the video. You can replace it.",
       "sourceDrive": "Google Drive",
       "sourceUpload": "Uploaded video"
+    },
+    "order": {
+      "hint": "Drag and drop the videos to choose their order on the site: the first one is shown first.",
+      "position": "Position {{position}} of {{count}}",
+      "moveFirst": "Move to first place",
+      "moveEarlier": "Move one place earlier",
+      "moveLater": "Move one place later",
+      "saving": "Saving the order…",
+      "saved": "Order saved: the video is now in position {{position}} of {{count}}.",
+      "saveFailed": "The order could not be saved. The previous order has been restored."
     }
   },
   "adminUsers": {

@@ -6,6 +6,7 @@ import {
   addTestimonialVideo,
   updateTestimonialVideo,
   deleteTestimonialVideo,
+  reorderTestimonialVideos,
 } from "../controllers/siteSettings.controller.js";
 
 const router = express.Router();
@@ -18,6 +19,8 @@ router.patch("/", protect, authorize("admin"), updateSettings);
 
 // ─── Témoignages vidéo — CRUD par témoignage, réservé admin ────────────────
 router.post("/testimonials",       protect, authorize("admin"), addTestimonialVideo);
+// Ordre d'affichage (glisser-déposer) — déclaré avant les routes /:id.
+router.put("/testimonials/order",  protect, authorize("admin"), reorderTestimonialVideos);
 router.patch("/testimonials/:id",  protect, authorize("admin"), updateTestimonialVideo);
 router.delete("/testimonials/:id", protect, authorize("admin"), deleteTestimonialVideo);
 

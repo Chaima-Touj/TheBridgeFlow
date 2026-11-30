@@ -13,6 +13,8 @@ export const feedbacksService = {
   addTestimonialVideo:    (data)     => api.post("/settings/testimonials", data),
   updateTestimonialVideo: (id, data) => api.patch(`/settings/testimonials/${id}`, data),
   deleteTestimonialVideo: (id)       => api.delete(`/settings/testimonials/${id}`),
+  // Ordre d'affichage d'une catégorie : tous ses identifiants, dans le nouvel ordre.
+  reorderTestimonialVideos: (category, ids) => api.put("/settings/testimonials/order", { category, ids }),
 
   // ── Captures d'écran de témoignages ──────────────────────────────────
   getScreenshots:    ()     => api.get("/testimonial-screenshots"),

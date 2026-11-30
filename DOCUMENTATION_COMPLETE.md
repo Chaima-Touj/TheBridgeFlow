@@ -280,7 +280,7 @@ Centre de paramètres étudiant à 8 sections : Compte, Apparence (thème/langue
 | `enrollmentRequests.service.js` | `/api/enrollment-requests/*` | `create`, `getAll`, `getAllAdmin`, `accept`, `reject` |
 | `enrollments.service.js` | `/api/enrollments/*` | `getAll`, `getOne`, `enroll`, `updateWeekStatus`, `getAllAdmin`, `cancel` |
 | `favorites.service.js` | `/api/favorites/*` | `getAll`, `toggle` |
-| `feedbacks.service.js` | `/api/formations/:id/reviews`, `/api/settings/testimonials`, `/api/testimonial-screenshots` | `addReview`/`updateReview`/`deleteReview`, `addTestimonialVideo`/`updateTestimonialVideo`/`deleteTestimonialVideo`, `getScreenshots`/`addScreenshot`/`updateScreenshot`/`deleteScreenshot` |
+| `feedbacks.service.js` | `/api/formations/:id/reviews`, `/api/settings/testimonials`, `/api/testimonial-screenshots` | `addReview`/`updateReview`/`deleteReview`, `addTestimonialVideo`/`updateTestimonialVideo`/`deleteTestimonialVideo`/`reorderTestimonialVideos` (PUT `/api/settings/testimonials/order`), `getScreenshots`/`addScreenshot`/`updateScreenshot`/`deleteScreenshot` |
 | `formations.service.js` | `/api/formations/*` | `getAll`, `getOne`, `getBySlug`, `getTechMap`, `createFormation`, `updateFormation`, `deleteFormation`, `updateTrailer`, `updateVideos`, `updateWeeks`, `updateSupervision`, `uploadVideoThumbnail` |
 | `interviews.service.js` | `/api/interviews/*` | `getAll`, `propose`, `updateStatus` |
 | `messages.service.js` | `/api/conversations/*`, `/api/messages/*` | `getConversations`, `getConversationMessages`, `getStudents`, `getAll`, `getConversation` (legacy), `send`, `uploadFile` |

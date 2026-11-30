@@ -4,7 +4,7 @@ import {
   FiPlus, FiAlertTriangle, FiImage,
   FiExternalLink, FiVideo, FiStar, FiEye, FiEyeOff, FiDownload,
   FiCheckCircle, FiCalendar, FiMessageSquare, FiArrowLeft, FiChevronRight,
-  FiUpload, FiX, FiHardDrive,
+  FiUpload, FiX, FiHardDrive, FiMove,
 } from "react-icons/fi";
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import Modal from "../../components/common/Modal.jsx";
@@ -19,6 +19,8 @@ import { isGoogleDriveUrl, resolveDriveUrl, resolveDriveThumbnailProxyUrl } from
 import { resolveMediaUrl } from "../../utils/testimonialMedia.js";
 import { captureVideoPoster } from "../../utils/videoPoster.js";
 import { uploadVideoInChunks, videoFileProblem, VIDEO_UPLOAD_ACCEPT } from "../../services/mediaUpload.service.js";
+import { applyCategoryOrder, moveId, sameOrder } from "../../utils/testimonialOrder.js";
+import { useReorderAnimation } from "../../hooks/useReorderAnimation.js";
 import "./StudentDashboard.css";
 import "./AdminFormations.css";
 import "./AdminNews.css";
@@ -47,6 +49,25 @@ const TESTIMONIAL_TABS = ["formations", "summer-camp", "pfe"];
 
 function extractErrorMessage(err, fallback) {
   return err?.response?.data?.message || fallback;
+}
+
+/* Carte de la grille sous le curseur (glisser-déposer des témoignages).
+   Calcul d'après la place de chaque carte dans la mise en page (offsetLeft/
+   offsetTop, la grille étant en position: relative) et non d'après l'affichage
+   animé : une carte qui est en train de s'écarter n'est jamais reprise pour
+   cible, donc pas d'aller-retour. */
+function cardIdAtPoint(grid, clientX, clientY) {
+  if (!grid) return null;
+  const rect = grid.getBoundingClientRect();
+  const x = clientX - rect.left - grid.clientLeft;
+  const y = clientY - rect.top - grid.clientTop;
+  for (const card of grid.querySelectorAll("[data-reorder-key]")) {
+    if (x >= card.offsetLeft && x < card.offsetLeft + card.offsetWidth
+      && y >= card.offsetTop && y < card.offsetTop + card.offsetHeight) {
+      return card.dataset.reorderKey;
+    }
+  }
+  return null;
 }
 
 function EventFeedbacksPanel() {
@@ -808,6 +829,121 @@ export default function AdminFeedbacks() {
     [testimonials, activeTab]
   );
 
+  // ── Ordre d'affichage (glisser-déposer ou menu ⋮) ───────────────────────
+  // Le site affiche les vidéos de chaque catégorie dans cet ordre.
+  const tabCategory = TAB_CATEGORY[activeTab];
+  const tabIds = useMemo(() => testimonialsForTab.map((item) => item._id), [testimonialsForTab]);
+  const testimonialGridRef = useRef(null);
+  const dragRef = useRef(null);
+  const pressedOnActionsRef = useRef(false);
+  const [draggingId, setDraggingId] = useState(null);
+  const [orderSaving, setOrderSaving] = useState(false);
+  // { category, type: "saving" | "saved" | "error", message } : affiché
+  // seulement sur l'onglet de sa catégorie.
+  const [orderStatus, setOrderStatus] = useState(null);
+  const tabOrderStatus = orderStatus?.category === tabCategory ? orderStatus : null;
+  const animateReorder = useReorderAnimation(testimonialGridRef);
+  const canReorder = testimonialsForTab.length > 1 && !orderSaving;
+
+  useEffect(() => {
+    if (orderStatus?.type !== "saved") return undefined;
+    const timer = setTimeout(() => setOrderStatus(null), 4000);
+    return () => clearTimeout(timer);
+  }, [orderStatus]);
+
+  // Affiche l'ordre `ids` d'une catégorie, sans l'enregistrer. Appliqué à la
+  // liste actuelle : un rechargement survenu entre-temps est conservé (ordre
+  // ignoré s'il ne correspond plus aux vidéos de la catégorie).
+  const showOrder = (category, ids) => {
+    animateReorder();
+    setTestimonials((current) => applyCategoryOrder(current, category, ids));
+  };
+
+  // Enregistre l'ordre ; en cas d'échec, l'ordre de départ est rétabli.
+  const saveOrder = async (category, ids, startIds, movedId) => {
+    setOrderSaving(true);
+    setOrderStatus({ category, type: "saving", message: t("adminFeedbacks.order.saving") });
+    try {
+      await feedbacksService.reorderTestimonialVideos(category, ids);
+      setOrderStatus({ category, type: "saved", message: t("adminFeedbacks.order.saved", { position: ids.indexOf(movedId) + 1, count: ids.length }) });
+    } catch (err) {
+      showOrder(category, startIds);
+      setOrderStatus({ category, type: "error", message: extractErrorMessage(err, t("adminFeedbacks.order.saveFailed")) });
+      // Liste modifiée entre-temps (ajout/suppression) : on recharge la vraie liste.
+      if (err?.response?.status === 409) loadTestimonials();
+    } finally {
+      setOrderSaving(false);
+    }
+  };
+
+  const moveTestimonialTo = (id, toIndex) => {
+    const ids = moveId(tabIds, id, toIndex);
+    if (ids === tabIds) return;
+    showOrder(tabCategory, ids);
+    saveOrder(tabCategory, ids, tabIds, id);
+  };
+
+  // Appui commencé sur le bouton ⋮ : c'est l'ouverture du menu, pas un
+  // déplacement (la carte entière est déplaçable, bouton compris).
+  const handleCardPointerDown = (event) => {
+    pressedOnActionsRef.current = Boolean(event.target.closest?.(".admin-row-actions"));
+  };
+
+  const handleCardDragStart = (event, id) => {
+    if (pressedOnActionsRef.current) {
+      event.preventDefault();
+      return;
+    }
+    dragRef.current = { id, category: tabCategory, startIds: tabIds, ids: tabIds, dropped: false };
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", id);
+    // Juste après la capture de l'image glissée par le navigateur (qui garde
+    // donc son opacité normale) : la carte d'origine devient un emplacement en
+    // pointillés (voir .afd-card--dragging).
+    setTimeout(() => { if (dragRef.current?.id === id) setDraggingId(id); }, 0);
+  };
+
+  // La carte glissée prend la place de la carte survolée.
+  const dragTowardPointer = (event) => {
+    const drag = dragRef.current;
+    const overId = cardIdAtPoint(testimonialGridRef.current, event.clientX, event.clientY);
+    if (!drag || !overId || overId === drag.id) return;
+    const ids = moveId(drag.ids, drag.id, drag.ids.indexOf(overId));
+    if (ids === drag.ids) return;
+    drag.ids = ids;
+    showOrder(drag.category, ids);
+  };
+
+  // dragenter ET dragover doivent être annulés pour accepter le dépôt : quand
+  // les cartes changent de place sous le curseur, le navigateur envoie un
+  // dragenter, et c'est lui qui décide si un lâcher immédiat est accepté.
+  const handleGridDragOver = (event) => {
+    if (!dragRef.current) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    dragTowardPointer(event);
+  };
+
+  const handleGridDrop = (event) => {
+    if (!dragRef.current) return;
+    event.preventDefault();
+    dragTowardPointer(event);
+    dragRef.current.dropped = true;
+  };
+
+  const handleCardDragEnd = () => {
+    const drag = dragRef.current;
+    dragRef.current = null;
+    setDraggingId(null);
+    if (!drag || sameOrder(drag.ids, drag.startIds)) return;
+    if (drag.dropped) {
+      saveOrder(drag.category, drag.ids, drag.startIds, drag.id);
+    } else {
+      // Échap, ou carte lâchée hors de la grille : rien ne change.
+      showOrder(drag.category, drag.startIds);
+    }
+  };
+
   // ── Témoignages vidéo — handlers ────────────────────────────────────────
   const openTestimonialCreate = () => { setTestimonialFormError(""); setTestimonialModal("create"); };
   const openTestimonialEdit   = (item) => { setTestimonialFormError(""); setTestimonialModal(item); };
@@ -933,7 +1069,7 @@ export default function AdminFeedbacks() {
                 role="tab"
                 aria-selected={activeTab === tab.id}
                 className={`afd-tab${activeTab === tab.id ? " afd-tab--active" : ""}`}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => { setActiveTab(tab.id); setOrderStatus(null); }}
               >
                 {t(tab.labelKey)}
               </button>
@@ -984,39 +1120,87 @@ export default function AdminFeedbacks() {
                 </button>
               </div>
             ) : (
-              <div className="afd-grid">
-                {testimonialsForTab.map((item) => {
-                  // Repli : la migration n'a jamais renseigné thumbnail pour les
-                  // témoignages vidéo (voir migrate-landing.js) — même dérivation
-                  // que le carousel public (VideoTestimonialCarousel) depuis l'URL
-                  // Drive de la vidéo, via le proxy backend (évite le blocage
-                  // cross-origin du endpoint /thumbnail de Drive sur un <img>).
-                  const posterSrc = item.thumbnail || (isGoogleDriveUrl(item.url) ? resolveDriveThumbnailProxyUrl(item.url) : null);
-                  const uploaded = item.provider === "upload";
-                  return (
-                  <div className="afd-card" key={item._id}>
-                    <div className="afd-card-thumb">
-                      {posterSrc
-                        ? <img src={posterSrc} alt="" />
-                        : <div className="afd-card-thumb--placeholder"><FiVideo size={22} /></div>}
-                      <span className={`afd-card-source${uploaded ? " afd-card-source--upload" : ""}`}>
-                        {uploaded ? <FiHardDrive size={11} aria-hidden="true" /> : <FiExternalLink size={11} aria-hidden="true" />}
-                        {t(uploaded ? "adminFeedbacks.video.sourceUpload" : "adminFeedbacks.video.sourceDrive")}
-                      </span>
-                    </div>
-                    <div className="afd-card-body">
-                      <a href={resolveMediaUrl(item.url)} target="_blank" rel="noopener noreferrer" className="afd-card-link">
-                        <FiExternalLink size={12} /> {t("adminFeedbacks.viewVideo")}
-                      </a>
-                      <AdminRowActions ariaLabel={t("adminFormations.actionsAriaLabel")} actions={[
-                        { label: t("adminFormations.editAction"), onClick: () => openTestimonialEdit(item) },
-                        { label: t("notifications.deleteLabel"), onClick: () => openTestimonialDelete(item), danger: true },
-                      ]} />
-                    </div>
+              <>
+                {testimonialsForTab.length > 1 && (
+                  <div className="afd-order-bar">
+                    <p className="afd-order-hint"><FiMove size={14} aria-hidden="true" />{t("adminFeedbacks.order.hint")}</p>
+                    <p className={`afd-order-status${tabOrderStatus && tabOrderStatus.type !== "error" ? ` afd-order-status--${tabOrderStatus.type}` : ""}`} role="status" aria-live="polite">
+                      {tabOrderStatus && tabOrderStatus.type !== "error" ? tabOrderStatus.message : ""}
+                    </p>
                   </div>
-                  );
-                })}
-              </div>
+                )}
+                {tabOrderStatus?.type === "error" && (
+                  <div className="af-form-error afd-order-error" role="alert">
+                    <FiAlertTriangle size={15} />
+                    <span>{tabOrderStatus.message}</span>
+                  </div>
+                )}
+                <div
+                  className="afd-grid"
+                  ref={testimonialGridRef}
+                  onDragEnter={handleGridDragOver}
+                  onDragOver={handleGridDragOver}
+                  onDrop={handleGridDrop}
+                >
+                  {testimonialsForTab.map((item, index) => {
+                    // Repli : la migration n'a jamais renseigné thumbnail pour les
+                    // témoignages vidéo (voir migrate-landing.js) — même dérivation
+                    // que le carousel public (VideoTestimonialCarousel) depuis l'URL
+                    // Drive de la vidéo, via le proxy backend (évite le blocage
+                    // cross-origin du endpoint /thumbnail de Drive sur un <img>).
+                    const posterSrc = item.thumbnail || (isGoogleDriveUrl(item.url) ? resolveDriveThumbnailProxyUrl(item.url) : null);
+                    const uploaded = item.provider === "upload";
+                    const isFirst = index === 0;
+                    const isLast = index === testimonialsForTab.length - 1;
+                    const orderActions = testimonialsForTab.length > 1 ? [
+                      { label: t("adminFeedbacks.order.moveFirst"), onClick: () => moveTestimonialTo(item._id, 0), disabled: isFirst || orderSaving },
+                      { label: t("adminFeedbacks.order.moveEarlier"), onClick: () => moveTestimonialTo(item._id, index - 1), disabled: isFirst || orderSaving },
+                      { label: t("adminFeedbacks.order.moveLater"), onClick: () => moveTestimonialTo(item._id, index + 1), disabled: isLast || orderSaving },
+                    ] : [];
+                    return (
+                    <div
+                      className={`afd-card${canReorder ? " afd-card--sortable" : ""}${draggingId === item._id ? " afd-card--dragging" : ""}`}
+                      key={item._id}
+                      data-reorder-key={item._id}
+                      draggable={canReorder}
+                      onPointerDown={canReorder ? handleCardPointerDown : undefined}
+                      onDragStart={canReorder ? (event) => handleCardDragStart(event, item._id) : undefined}
+                      onDragEnd={handleCardDragEnd}
+                    >
+                      <div className="afd-card-thumb">
+                        {posterSrc
+                          ? <img src={posterSrc} alt="" draggable={false} />
+                          : <div className="afd-card-thumb--placeholder"><FiVideo size={22} /></div>}
+                        <span className={`afd-card-source${uploaded ? " afd-card-source--upload" : ""}`}>
+                          {uploaded ? <FiHardDrive size={11} aria-hidden="true" /> : <FiExternalLink size={11} aria-hidden="true" />}
+                          {t(uploaded ? "adminFeedbacks.video.sourceUpload" : "adminFeedbacks.video.sourceDrive")}
+                        </span>
+                        {testimonialsForTab.length > 1 && (
+                          <span
+                            className="afd-card-position"
+                            title={t("adminFeedbacks.order.position", { position: index + 1, count: testimonialsForTab.length })}
+                          >
+                            <FiMove size={11} aria-hidden="true" />
+                            <span aria-hidden="true">{index + 1}</span>
+                            <span className="afd-sr-only">{t("adminFeedbacks.order.position", { position: index + 1, count: testimonialsForTab.length })}</span>
+                          </span>
+                        )}
+                      </div>
+                      <div className="afd-card-body">
+                        <a href={resolveMediaUrl(item.url)} target="_blank" rel="noopener noreferrer" className="afd-card-link" draggable={false}>
+                          <FiExternalLink size={12} /> {t("adminFeedbacks.viewVideo")}
+                        </a>
+                        <AdminRowActions ariaLabel={t("adminFormations.actionsAriaLabel")} actions={[
+                          { label: t("adminFormations.editAction"), onClick: () => openTestimonialEdit(item) },
+                          ...orderActions,
+                          { label: t("notifications.deleteLabel"), onClick: () => openTestimonialDelete(item), danger: true },
+                        ]} />
+                      </div>
+                    </div>
+                    );
+                  })}
+                </div>
+              </>
             )
           )}
 

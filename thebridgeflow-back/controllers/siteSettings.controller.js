@@ -3,6 +3,7 @@ import asyncHandler  from "../utils/asyncHandler.js";
 import { normalizeDriveUrl, isBase64Image } from "../utils/driveHelper.js";
 import { warmDriveVideoCache } from "../services/driveVideoCache.service.js";
 import { mediaStore } from "../services/mediaUpload.service.js";
+import { reorderTestimonials } from "../utils/testimonialOrder.js";
 
 // Document singleton : un seul SiteSettings existe en base — créé à la
 // première lecture/écriture s'il n'existe pas encore.
@@ -170,6 +171,28 @@ export const updateTestimonialVideo = asyncHandler(async (req, res) => {
   if (previousUpload && previousUpload !== testimonial.url) releaseUploads(settings, [previousUpload]);
   if (driveChanged) warmDriveVideoCache();
   res.json(testimonial);
+});
+
+/* ── PUT /api/settings/testimonials/order ─────────────────────────────────────
+   Ordre d'affichage des témoignages d'une catégorie, choisi par glisser-déposer
+   dans le dashboard : { category, ids } avec tous les identifiants de la
+   catégorie dans le nouvel ordre (voir utils/testimonialOrder.js). Réservé admin. */
+export const reorderTestimonialVideos = asyncHandler(async (req, res) => {
+  const { category, ids } = req.body || {};
+  const settings = await getOrCreateSettings();
+  const reordered = reorderTestimonials(settings.testimonialVideos, category, ids);
+  settings.testimonialVideos = reordered.map((item) => item.toObject());
+  try {
+    await settings.save();
+  } catch (error) {
+    // Témoignage ajouté ou supprimé entre la lecture et l'enregistrement :
+    // Mongoose refuse d'écraser la liste (contrôle de version) ; rien n'est perdu.
+    if (error?.name === "VersionError") {
+      throw httpError("La liste des témoignages a changé entre-temps : rechargez la page puis recommencez.", 409);
+    }
+    throw error;
+  }
+  res.json({ category, ids });
 });
 
 /* ── DELETE /api/settings/testimonials/:id ────────────────────────────────────

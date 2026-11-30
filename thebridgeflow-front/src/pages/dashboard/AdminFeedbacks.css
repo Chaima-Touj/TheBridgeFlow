@@ -53,6 +53,7 @@
 
 /* ── Grille de cartes (témoignages vidéo / captures d'écran) ────────────────── */
 .afd-grid {
+  position: relative; /* repère des cartes pour le glisser-déposer */
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 16px;
@@ -307,3 +308,68 @@
 }
 .afd-card-source--upload { background: rgba(29, 78, 216, 0.88); }
 [dir="rtl"] .afd-card-source { left: auto; right: 8px; }
+
+/* ── Ordre des témoignages vidéo : glisser-déposer (ou menu ⋮) ───────────── */
+.afd-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.afd-order-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 0 20px 12px;
+}
+.afd-order-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+.afd-order-hint > svg { flex-shrink: 0; color: var(--primary); }
+.afd-order-status {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.afd-order-status:empty { display: none; }
+.afd-order-status--saved { color: #047857; }
+[data-theme="dark"] .afd-order-status--saved { color: #34D399; }
+.afd-order-error { margin: 0 20px 12px; }
+
+.afd-card--sortable {
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.afd-card--sortable:hover { border-color: var(--primary); box-shadow: var(--shadow-md); }
+.afd-card--sortable:active { cursor: grabbing; }
+.afd-card--dragging,
+.afd-card--dragging:hover {
+  pointer-events: none;
+  opacity: 0.4;
+  box-shadow: none;
+  outline: 2px dashed var(--primary);
+  outline-offset: -2px;
+}
+.afd-card-position {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+}
+[dir="rtl"] .afd-card-position { right: auto; left: 8px; }

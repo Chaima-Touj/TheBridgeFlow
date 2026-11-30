@@ -1688,6 +1688,16 @@
       "posterAuto": "Miniature prise automatiquement dans la vidéo. Vous pouvez la remplacer.",
       "sourceDrive": "Google Drive",
       "sourceUpload": "Vidéo importée"
+    },
+    "order": {
+      "hint": "Glissez-déposez les vidéos pour choisir leur ordre sur le site : la première s'affiche en premier.",
+      "position": "Position {{position}} sur {{count}}",
+      "moveFirst": "Mettre en premier",
+      "moveEarlier": "Avancer d'une place",
+      "moveLater": "Reculer d'une place",
+      "saving": "Enregistrement de l'ordre…",
+      "saved": "Ordre enregistré : la vidéo est en position {{position}} sur {{count}}.",
+      "saveFailed": "Impossible d'enregistrer l'ordre. L'ordre précédent a été rétabli."
     }
   },
   "adminUsers": {
