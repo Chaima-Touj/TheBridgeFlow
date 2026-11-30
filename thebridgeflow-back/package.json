@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test \"tests/**/*.test.js\" \"utils/**/*.test.js\" \"models/**/*.test.js\""
   },
   "keywords": [],
   "author": "Chaima-Touj",
@@ -14,6 +15,7 @@
   "dependencies": {
     "@google/genai": "^2.16.0",
     "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",

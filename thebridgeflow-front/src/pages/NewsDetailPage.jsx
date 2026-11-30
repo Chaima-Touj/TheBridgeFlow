@@ -6,7 +6,8 @@ import SiteNavbar from "../components/common/SiteNavbar.jsx";
 import Loader from "../components/common/Loader.jsx";
 import NewsArticleBody from "../components/common/NewsArticleBody.jsx";
 import { newsService } from "../services/news.service.js";
-import { useDocumentMeta, truncateForSEO } from "../hooks/useDocumentMeta.js";
+import { useDocumentMeta, truncateForSEO, NOINDEX_FOLLOW } from "../hooks/useDocumentMeta.js";
+import { brandedTitle } from "../utils/seoMeta.js";
 import { resolveDriveThumbnailProxyUrl, resolveDriveUrl } from "../constants/videoUrls.js";
 import { isSafeContentUrl } from "../utils/safeContentUrl.js";
 import { BRAND_NAME } from "../constants/brand.js";
@@ -44,11 +45,18 @@ export default function NewsDetailPage() {
   const [errorKey, setErrorKey] = useState("");
   const isLoading = loading || loadedId !== id;
 
+  // Article affiché seulement (pas le précédent pendant un chargement).
+  // Actualité introuvable ou erreur : page non indexée.
+  const seoArticle = !isLoading && !errorKey ? article : null;
+  const articleMissing = !isLoading && errorKey === "news.notFound";
   useDocumentMeta({
-    title: article ? `${article.metaTitle || article.title} — ${t("news.title")} | ${BRAND_NAME}` : t("news.seoTitle"),
-    description: article
-      ? truncateForSEO(article.metaDescription || article.excerpt || article.content || article.title)
+    title: seoArticle
+      ? `${seoArticle.metaTitle || seoArticle.title} — ${t("news.title")} | ${BRAND_NAME}`
+      : articleMissing ? brandedTitle(t("news.notFoundTitle"), BRAND_NAME) : t("news.seoTitle"),
+    description: seoArticle
+      ? truncateForSEO(seoArticle.metaDescription || seoArticle.excerpt || seoArticle.content || seoArticle.title)
       : t("news.seoDescription"),
+    robots: !isLoading && errorKey ? NOINDEX_FOLLOW : undefined,
   });
 
   useEffect(() => {

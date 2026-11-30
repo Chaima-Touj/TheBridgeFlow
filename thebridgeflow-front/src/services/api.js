@@ -1,5 +1,6 @@
 import axios from "axios";
 import { getToken, clearToken } from "../utils/tokenStorage.js";
+import { clearPrivateCaches } from "../utils/clearPrivateCaches.js";
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
 });
@@ -40,7 +41,11 @@ api.interceptors.response.use(
       // Token expiré ou invalide — nettoyage et redirection
       clearToken();
       // On ne supprime plus "user" car il n'est plus stocké dans localStorage
-      window.location.href = "/login";
+      // Cache API du service worker vidé avant la redirection (rechargement
+      // complet de la page) ; attente plafonnée pour ne jamais bloquer.
+      clearPrivateCaches({ timeoutMs: 1500 }).then(() => {
+        window.location.href = "/login";
+      });
     }
     return Promise.reject(error);
   }

@@ -23,7 +23,8 @@ import Modal from "../components/common/Modal.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { eventsService } from "../services/events.service.js";
 import { usePhoneRequirement } from "../hooks/usePhoneRequirement.jsx";
-import { useDocumentMeta } from "../hooks/useDocumentMeta.js";
+import { useDocumentMeta, truncateForSEO, NOINDEX_FOLLOW } from "../hooks/useDocumentMeta.js";
+import { brandedTitle } from "../utils/seoMeta.js";
 import { BRAND_NAME } from "../constants/brand.js";
 import { resolveDriveThumbnailProxyUrl, resolveDriveUrl } from "../constants/videoUrls.js";
 import { getEventVideoSource } from "../utils/eventVideoSource.js";
@@ -96,6 +97,7 @@ function EventDetailPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const [event, setEvent] = useState(null);
+  const [loadedId, setLoadedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -145,7 +147,17 @@ function EventDetailPage() {
     feedbackRequested && !feedbackLoginDismissed && !authLoading && !user ? "feedbackLogin" : ""
   );
 
-  useDocumentMeta({ title: event ? `${event.title} — ${BRAND_NAME}` : t("events.title"), description: event?.description || t("events.description") });
+  // Événement introuvable : titre dédié et page non indexée. La description
+  // (jusqu'à 10 000 caractères) est raccourcie pour les résultats de recherche.
+  // Méta de l'événement de l'URL actuelle seulement : en passant d'un
+  // événement à un autre, l'ancien titre ne reste pas pendant le chargement.
+  const metaEvent = loadedId === id ? event : null;
+  const eventMissing = loadedId === id && !event && Boolean(error);
+  useDocumentMeta({
+    title: metaEvent ? `${metaEvent.title} — ${BRAND_NAME}` : eventMissing ? brandedTitle(t("events.notFound"), BRAND_NAME) : t("events.title"),
+    description: metaEvent?.description ? truncateForSEO(metaEvent.description) : t("events.seoDescription"),
+    robots: eventMissing ? NOINDEX_FOLLOW : undefined,
+  });
 
   useEffect(() => {
     let active = true;
@@ -153,12 +165,20 @@ function EventDetailPage() {
       .then(({ data }) => {
         if (!active) return;
         setEvent(data.event);
+        setError("");
+        setLoadedId(id);
         if (data.event.status !== "published") {
           setPublishedFeedbacks([]);
           setPublishedFeedbacksLoading(false);
         }
       })
-      .catch(() => { if (active) setError(t("events.notFound")); })
+      .catch(() => {
+        if (!active) return;
+        // Événement introuvable : l'événement précédent n'est plus affiché.
+        setEvent(null);
+        setError(t("events.notFound"));
+        setLoadedId(id);
+      })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [id, t]);

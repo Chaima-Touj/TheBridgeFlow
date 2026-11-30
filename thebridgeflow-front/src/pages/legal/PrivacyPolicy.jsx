@@ -1,11 +1,17 @@
 import { useTranslation } from "react-i18next";
 import { FiTool } from "react-icons/fi";
 import SiteNavbar from "../../components/common/SiteNavbar.jsx";
+import { useDocumentMeta } from "../../hooks/useDocumentMeta.js";
+import { BRAND_NAME } from "../../constants/brand.js";
 import "../FormationsPage.css";
 import "./LegalPage.css";
 
 export default function PrivacyPolicy() {
   const { t } = useTranslation();
+  useDocumentMeta({
+    title: `${t("confidentialite.title")} — ${BRAND_NAME}`,
+    description: t("confidentialite.seoDescription"),
+  });
   const useItems = t("confidentialite.useItems", { returnObjects: true });
 
   return (

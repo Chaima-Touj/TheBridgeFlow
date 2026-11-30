@@ -10,7 +10,8 @@ import { useLang } from "../context/langContext.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import SiteNavbar from "../components/common/SiteNavbar.jsx";
 import { useFormationsTechMap } from "../hooks/useFormationsTechMap.js";
-import { useDocumentMeta, truncateForSEO } from "../hooks/useDocumentMeta.js";
+import { useDocumentMeta, truncateForSEO, NOINDEX_FOLLOW } from "../hooks/useDocumentMeta.js";
+import { brandedTitle } from "../utils/seoMeta.js";
 import { buildSkillFormationMatcher } from "../utils/techMatch.js";
 import { offersService, localizeOffer } from "../services/offers.service.js";
 import { usePhoneRequirement } from "../hooks/usePhoneRequirement.jsx";
@@ -110,10 +111,18 @@ const PublicOfferDetail = () => {
     return () => { active = false; };
   }, [id, t, lang]);
 
-  // SEO — uniquement une fois l'offre chargée.
+  // SEO — uniquement une fois l'offre chargée (pas l'offre précédente pendant
+  // le chargement). Titre = intitulé raccourci s'il est très long, sans le nom
+  // de l'entreprise (souvent l'ancienne marque dans les données). Offre
+  // introuvable ou erreur : titre dédié et page non indexée.
+  const seoOffer = !isLoading && !currentError ? offer : null;
+  const offerMissing = !isLoading && Boolean(currentError);
   useDocumentMeta({
-    title:       offer ? `${offer.title} — ${offer.companyName} | ${BRAND_NAME}` : undefined,
-    description: offer?.description ? truncateForSEO(offer.description) : undefined,
+    title:       seoOffer
+      ? brandedTitle(seoOffer.title, BRAND_NAME, { separator: " | " })
+      : offerMissing ? brandedTitle(t("offers.offerNotFound"), BRAND_NAME, { separator: " | " }) : undefined,
+    description: seoOffer?.description ? truncateForSEO(seoOffer.description) : undefined,
+    robots:      offerMissing ? NOINDEX_FOLLOW : undefined,
   });
 
   const handleApply = () => {

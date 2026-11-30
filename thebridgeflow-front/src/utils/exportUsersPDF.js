@@ -37,6 +37,6 @@ export function buildUsersPDF(rows, t, emailsOnly = false) {
 
 export function exportUsersPDF(rows, t, emailsOnly = false) {
   const doc = buildUsersPDF(rows, t, emailsOnly);
-  doc.save(`${emailsOnly ? "emails" : "utilisateurs"}-thebridgeflow-${new Date().toISOString().slice(0, 10)}.pdf`);
+  doc.save(`${emailsOnly ? "emails" : "utilisateurs"}-9antra-${new Date().toISOString().slice(0, 10)}.pdf`);
   return doc;
 }

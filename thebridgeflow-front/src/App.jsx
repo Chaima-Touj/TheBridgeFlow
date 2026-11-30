@@ -254,9 +254,10 @@ export default function App() {
       <Route path="/aide"                 element={<HelpPage />} />
       <Route path="/mentions-legales"     element={<LegalNotice />} />
       <Route path="/confidentialite"      element={<PrivacyPolicy />} />
-      {/* CGU et Conditions pointent vers la même page pour éviter le doublon */}
+      {/* Une seule adresse pour les CGU : /conditions (anciens liens,
+          inscription) redirige vers /cgu au lieu de dupliquer la page */}
       <Route path="/cgu"                  element={<TermsOfUse />} />
-      <Route path="/conditions"           element={<TermsOfUse />} />
+      <Route path="/conditions"           element={<Navigate to="/cgu" replace />} />
 
       {/* FAQ retirée des routes internes : le lien footer pointe désormais
           directement vers le post Instagram dédié (voir LandingPage.jsx) */}

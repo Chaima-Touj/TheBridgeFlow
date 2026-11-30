@@ -7,6 +7,9 @@ import asyncHandler from "../utils/asyncHandler.js";
 import { signToken } from "../utils/jwt.js";
 import emailService from "../services/email.service.js";
 import { normalizeTunisianPhone } from "../utils/tunisianPhone.js";
+import {
+  generateVerificationCode, isVerifyAttemptLimitReached, MAX_VERIFY_CODE_ATTEMPTS, TOO_MANY_VERIFY_ATTEMPTS_MESSAGE,
+} from "../utils/verificationCode.js";
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -52,8 +55,8 @@ const findOrCreateOAuthUser = async ({ providerField, providerId, email, name, p
   return user;
 };
 
-// Génère un code à 6 chiffres
-const generateCode = () => String(Math.floor(100000 + Math.random() * 900000));
+// Génère un code à 6 chiffres (crypto.randomInt, voir utils/verificationCode.js)
+const generateCode = generateVerificationCode;
 
 const issueOAuthVerificationCode = async (user) => {
   const code = generateCode();
@@ -61,6 +64,8 @@ const issueOAuthVerificationCode = async (user) => {
   user.isActive = false;
   user.verifyCode = code;
   user.verifyCodeExpires = new Date(Date.now() + 15 * 60 * 1000);
+  // Nouveau code : compteur d'essais erronés remis à zéro.
+  user.verifyCodeAttempts = 0;
   await user.save();
   const result = await emailService.sendVerifyCode(user.email, { name: user.name, code });
   if (!result.success) console.error(`⚠️  Code de vérification non envoyé à ${user.email} : ${result.error}`);
@@ -156,6 +161,7 @@ export const register = asyncHandler(async (req, res) => {
       isActive: false,
       verifyCode: code,
       verifyCodeExpires: expires,
+      verifyCodeAttempts: 0,
     });
   } catch (error) {
     if (error.code === 11000) {
@@ -220,8 +226,45 @@ export const verifyEmail = asyncHandler(async (req, res) => {
     throw err;
   }
 
+  // Chaque essai est compté AVANT la comparaison, de façon atomique : même des
+  // requêtes envoyées en parallèle ne testent jamais plus de 5 codes. Aucun
+  // document trouvé = limite déjà atteinte (ou code remplacé entre-temps).
+  const attempt = await User.findOneAndUpdate(
+    {
+      _id: user._id,
+      verifyCode: user.verifyCode,
+      verifyCodeAttempts: { $not: { $gte: MAX_VERIFY_CODE_ATTEMPTS } },
+    },
+    { $inc: { verifyCodeAttempts: 1 } },
+    { returnDocument: "after" }
+  ).select("verifyCodeAttempts").lean();
+  if (!attempt) {
+    // Code remplacé entre-temps (renvoi, connexion) sans que la limite soit
+    // atteinte : l'utilisateur doit simplement saisir le dernier code reçu.
+    const current = await User.findById(user._id).select("+verifyCode +verifyCodeAttempts").lean();
+    const replaced = current?.verifyCode && current.verifyCode !== user.verifyCode;
+    if (replaced && !isVerifyAttemptLimitReached(current.verifyCodeAttempts || 0)) {
+      const err = new Error("Un nouveau code vous a été envoyé : saisissez le dernier code reçu.");
+      err.statusCode = 400;
+      throw err;
+    }
+    const err = new Error(TOO_MANY_VERIFY_ATTEMPTS_MESSAGE);
+    err.statusCode = 429;
+    throw err;
+  }
+
   // Vérifier le code
   if (user.verifyCode !== String(code).trim()) {
+    // 5e code erroné : le code est invalidé, l'utilisateur doit en demander un nouveau.
+    if (isVerifyAttemptLimitReached(attempt.verifyCodeAttempts)) {
+      await User.updateOne(
+        { _id: user._id, verifyCode: user.verifyCode },
+        { $unset: { verifyCode: "", verifyCodeExpires: "" } }
+      );
+      const err = new Error(TOO_MANY_VERIFY_ATTEMPTS_MESSAGE);
+      err.statusCode = 429;
+      throw err;
+    }
     const err = new Error("Code incorrect.");
     err.statusCode = 400;
     throw err;
@@ -238,7 +281,7 @@ export const verifyEmail = asyncHandler(async (req, res) => {
     },
     {
       $set: { isVerified: true, isActive: true },
-      $unset: { verifyCode: "", verifyCodeExpires: "" },
+      $unset: { verifyCode: "", verifyCodeExpires: "", verifyCodeAttempts: "" },
     }
   );
   if (verificationUpdate.modifiedCount !== 1) {
@@ -287,6 +330,8 @@ export const resendCode = asyncHandler(async (req, res) => {
 
   user.verifyCode        = code;
   user.verifyCodeExpires = expires;
+  // Nouveau code : compteur d'essais erronés remis à zéro.
+  user.verifyCodeAttempts = 0;
   await user.save();
 
   const codeResult = await emailService.sendVerifyCode(user.email, { name: user.name, code });
@@ -432,6 +477,7 @@ export const login = asyncHandler(async (req, res) => {
     await User.findByIdAndUpdate(user._id, {
       verifyCode:        code,
       verifyCodeExpires: expires,
+      verifyCodeAttempts: 0,
     });
 
     const codeResult = await emailService.sendVerifyCode(user.email, { name: user.name, code });

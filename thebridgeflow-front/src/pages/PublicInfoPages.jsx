@@ -28,7 +28,9 @@ export default function PublicInfoPage({ type }) {
   const [error, setError] = useState("");
   const captcha = useRecaptchaCheckbox();
   const title = type === "about" ? t("landing.aboutTitle") : type === "testimonials" ? t("nav.testimonials") : t("landing.contactTitle");
-  useDocumentMeta({ title: `${title} — ${BRAND_NAME}`, description: title });
+  // Description propre à chaque page (et non le titre répété) pour les résultats de recherche.
+  const seoDescription = type === "about" ? t("landing.aboutSeoDescription") : type === "testimonials" ? t("testimonials.seoDescription") : t("landing.contactSeoDescription");
+  useDocumentMeta({ title: `${title} — ${BRAND_NAME}`, description: seoDescription });
 
   useEffect(() => {
     if (type !== "testimonials") return;

@@ -11,6 +11,8 @@ import Loader from "../../components/common/Loader.jsx";
 import BrandName from "../../components/common/BrandName.jsx";
 import api from "../../services/api.js";
 import { useRecaptchaCheckbox } from "../../hooks/useRecaptchaCheckbox.jsx";
+import { useDocumentMeta, NOINDEX_FOLLOW } from "../../hooks/useDocumentMeta.js";
+import { BRAND_NAME } from "../../constants/brand.js";
 import "./Auth.css";
 
 const ROUTES = {
@@ -20,6 +22,8 @@ const ROUTES = {
 
 export default function Login() {
   const { t } = useTranslation();
+  // Page de compte : utile aux visiteurs, sans intérêt dans les résultats de recherche.
+  useDocumentMeta({ title: `${t("nav.signIn")} — ${BRAND_NAME}`, robots: NOINDEX_FOLLOW });
   const { loginWithToken } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

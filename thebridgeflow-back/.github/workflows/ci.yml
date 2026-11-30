@@ -37,6 +37,10 @@ jobs:
       - name: Syntax check
         run: node --check server.js
 
+      # Tests unitaires node:test (fonctions pures : ni base de données ni réseau).
+      - name: Run tests
+        run: npm test
+
       - name: Validate Docker image
         run: |
           docker build \

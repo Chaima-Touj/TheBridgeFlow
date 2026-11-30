@@ -17,7 +17,8 @@ import CoursePreviewModal from "../components/common/CoursePreviewModal.jsx";
 import VideoTestimonialCarousel from "../components/common/VideoTestimonialCarousel.jsx";
 import TechMarquee from "../components/common/TechMarquee.jsx";
 import { formationsService } from "../services/formations.service.js";
-import { useDocumentMeta, truncateForSEO } from "../hooks/useDocumentMeta.js";
+import { useDocumentMeta, truncateForSEO, NOINDEX_FOLLOW } from "../hooks/useDocumentMeta.js";
+import { brandedTitle } from "../utils/seoMeta.js";
 import { BRAND_NAME } from "../constants/brand.js";
 import { DEFAULT_THUMB, getWeekThumb } from "../utils/thumbUtils.js";
 import { getAllFormationTestimonials } from "../constants/testimonials.js";
@@ -199,9 +200,15 @@ const FormationDetail = () => {
 
   // SEO — uniquement une fois la formation chargée (pas pendant loading,
   // pour ne pas écraser le titre générique par un état vide/transitoire).
+  // Formation introuvable ou erreur : titre dédié et page non indexée.
+  const seoFormation = !loading && !error ? formation : null;
+  const formationMissing = !loading && Boolean(error);
   useDocumentMeta({
-    title:       formation ? `${formation.title} — ${BRAND_NAME}` : undefined,
-    description: formation?.description ? truncateForSEO(formation.description) : undefined,
+    title:       seoFormation
+      ? `${seoFormation.title} — ${BRAND_NAME}`
+      : formationMissing ? brandedTitle(t("formationDetail.notFound"), BRAND_NAME) : undefined,
+    description: seoFormation?.description ? truncateForSEO(seoFormation.description) : undefined,
+    robots:      formationMissing ? NOINDEX_FOLLOW : undefined,
   });
 
   const handleEnroll = useCallback(() => {

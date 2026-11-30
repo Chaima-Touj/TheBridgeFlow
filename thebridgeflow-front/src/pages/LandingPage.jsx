@@ -35,6 +35,7 @@ import FormationCategories from "../components/common/FormationCategories.jsx";
 import CeremonySection from "../components/common/CeremonySection.jsx";
 import NewsSection from "../components/common/NewsSection.jsx";
 import BrandName from "../components/common/BrandName.jsx";
+import { BRAND_NAME } from "../constants/brand.js";
 import { resolveMediaUrl, toTestimonialItem } from "../utils/testimonialMedia.js";
 import api from "../services/api.js";
 import { settingsService } from "../services/settings.service.js";
@@ -363,7 +364,7 @@ function PromoVideoSection({ actionVideo }) {
                 src={promoVideoUrl}
                 allow="autoplay; encrypted-media"
                 allowFullScreen
-                title="Stageflow Coding Academy"
+                title={`${t("landing.promoVideoLabel")} — ${BRAND_NAME}`}
               />
             ) : promoIsYouTube ? (
               <iframe

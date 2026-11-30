@@ -1,4 +1,7 @@
 User-agent: *
 Disallow: /dashboard/
+Disallow: /reset-password/
+Disallow: /newsletter/unsubscribe/
+Disallow: /preview/
 
-Sitemap: https://stage-flow-api.onrender.com/sitemap.xml
+Sitemap: https://9antra.tn/sitemap.xml

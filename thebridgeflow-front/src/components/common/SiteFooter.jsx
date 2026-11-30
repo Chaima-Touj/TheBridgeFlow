@@ -62,7 +62,6 @@ export default function SiteFooter() {
           <Link to="/contact">{t("landing.footerContact")}</Link>
           <a href="#features" onClick={handleSectionClick("features")}>{t("landing.footerFeatures")}</a>
           <Link to="/tarifs">{t("landing.footerPricing")}</Link>
-          <Link to="/conditions">{t("landing.footerTerms")}</Link>
         </div>
 
         <div className="lp-footer__col">
@@ -77,6 +76,7 @@ export default function SiteFooter() {
           <h4>{t("landing.footerLegal")}</h4>
           <Link to="/mentions-legales">{t("landing.footerMentions")}</Link>
           <Link to="/confidentialite">{t("landing.footerPrivacy")}</Link>
+          {/* Lien unique vers les CGU (/conditions redirige vers /cgu). */}
           <Link to="/cgu">{t("landing.footerCGU")}</Link>
         </div>
 

@@ -1,11 +1,19 @@
 import { useTranslation } from "react-i18next";
 import { FiTool } from "react-icons/fi";
 import SiteNavbar from "../../components/common/SiteNavbar.jsx";
+import { useDocumentMeta } from "../../hooks/useDocumentMeta.js";
+import { BRAND_NAME } from "../../constants/brand.js";
 import "../FormationsPage.css";
 import "./LegalPage.css";
 
 export default function TermsOfUse() {
   const { t } = useTranslation();
+  // Adresse unique /cgu (/conditions y redirige) ; canonical explicite par sécurité.
+  useDocumentMeta({
+    title: `${t("cgu.title")} — ${BRAND_NAME}`,
+    description: t("cgu.seoDescription"),
+    canonicalPath: "/cgu",
+  });
 
   return (
     <div className="fp-page">

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { TRACK_FIELD_MAX_LENGTH } from "../utils/trackingPath.js";
 
 const videoViewSchema = new mongoose.Schema({
   userId: {
@@ -6,13 +7,16 @@ const videoViewSchema = new mongoose.Schema({
     ref: "User",
     required: false,
   },
+  // Longueurs bornées (même limite que la validation de routes/track.routes.js).
   videoIdentifier: {
     type: String,
     required: true,
+    maxlength: TRACK_FIELD_MAX_LENGTH,
   },
   videoLabel: {
     type: String,
     required: true,
+    maxlength: TRACK_FIELD_MAX_LENGTH,
   },
   timestamp: {
     type: Date,

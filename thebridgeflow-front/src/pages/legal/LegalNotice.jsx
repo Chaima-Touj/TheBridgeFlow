@@ -2,11 +2,17 @@ import { useTranslation } from "react-i18next";
 import { FiTool } from "react-icons/fi";
 import SiteNavbar from "../../components/common/SiteNavbar.jsx";
 import { PHONE_NUMBER, withIsolatedPhone } from "../../utils/phoneDisplay.jsx";
+import { useDocumentMeta } from "../../hooks/useDocumentMeta.js";
+import { BRAND_NAME } from "../../constants/brand.js";
 import "../FormationsPage.css";
 import "./LegalPage.css";
 
 export default function LegalNotice() {
   const { t } = useTranslation();
+  useDocumentMeta({
+    title: `${t("mentionsLegales.title")} — ${BRAND_NAME}`,
+    description: t("mentionsLegales.seoDescription"),
+  });
 
   return (
     <div className="fp-page">

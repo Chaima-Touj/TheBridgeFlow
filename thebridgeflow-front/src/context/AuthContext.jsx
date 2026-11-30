@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { authService } from "../services/auth.service.js";
 import { getToken, setToken, clearToken } from "../utils/tokenStorage.js";
+import { clearPrivateCaches } from "../utils/clearPrivateCaches.js";
 
 const AuthContext = createContext(null);
 
@@ -41,6 +42,9 @@ export function AuthProvider({ children }) {
     // Gérer le cas needsVerify
     if (data.needsVerify) return data;
 
+    // Nouvelle session : on vide aussi le cache API du service worker laissé
+    // par un utilisateur précédent qui a fermé l'onglet sans se déconnecter.
+    clearPrivateCaches();
     setToken(data.token, rememberMe);
     setUser(data.user);
     return data.user;
@@ -50,6 +54,7 @@ export function AuthProvider({ children }) {
   // utilisé par la vérification d'email et les connexions sociales, qui
   // n'ont pas de case "Se souvenir de moi" : persistant par défaut.
   const loginWithToken = (token, userData, rememberMe = true) => {
+    clearPrivateCaches(); // nouvelle session, voir login()
     setToken(token, rememberMe);
     setUser(userData);
   };
@@ -58,6 +63,7 @@ export function AuthProvider({ children }) {
     const { data } = await authService.register(formData);
     // Si needsVerify, on ne stocke pas le token
     if (data.needsVerify) return data;
+    clearPrivateCaches(); // nouvelle session, voir login()
     setToken(data.token, true);
     setUser(data.user);
     return data.user;
@@ -65,6 +71,10 @@ export function AuthProvider({ children }) {
 
   const logout = () => {
     clearToken();
+    // Les réponses API mises en cache par le service worker ne doivent pas
+    // être resservies au prochain utilisateur du navigateur. Sans attente :
+    // la suppression ne rejette jamais et la navigation reste dans la SPA.
+    clearPrivateCaches();
     setUser(null);
   };
 

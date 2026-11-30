@@ -2,10 +2,18 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FiHome } from "react-icons/fi";
 import SiteNavbar from "../components/common/SiteNavbar.jsx";
+import { useDocumentMeta, NOINDEX_FOLLOW } from "../hooks/useDocumentMeta.js";
+import { BRAND_NAME } from "../constants/brand.js";
 import "./FormationsPage.css";
 
 export default function NotFound() {
   const { t } = useTranslation();
+  // Adresse inconnue : page utile au visiteur, mais à ne pas indexer.
+  useDocumentMeta({
+    title: `${t("notFound.title")} — ${BRAND_NAME}`,
+    description: t("notFound.subtitle"),
+    robots: NOINDEX_FOLLOW,
+  });
 
   return (
     <div className="fp-page">

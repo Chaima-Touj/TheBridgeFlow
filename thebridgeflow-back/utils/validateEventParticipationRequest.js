@@ -17,6 +17,6 @@ export const UPCOMING_INTEREST = "upcoming";
 // ? & % < > " sont refusés (aucune injection possible dans un lien mailto:).
 export const EMAIL_PATTERN = /^[a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,24}|xn--[a-z0-9-]{1,59})$/i;
 
-export function escapeRegex(text) {
-  return String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
+// Implémentation unique partagée (utils/escapeRegex.js), ré-exportée ici pour
+// les imports existants.
+export { escapeRegex } from "./escapeRegex.js";

@@ -4,6 +4,7 @@ dotenv.config();
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import compression from "compression";
 import rateLimit from "express-rate-limit";
 import cookieParser from "cookie-parser";
 import path from "path";
@@ -12,6 +13,11 @@ import { fileURLToPath } from "url";
 import connectDB from "./config/db.js";
 import Formation from "./models/formation.model.js";
 import Offer from "./models/offers.model.js";
+import Event from "./models/event.model.js";
+import News from "./models/news.model.js";
+import { publicOfferFilter } from "./utils/offerQuery.js";
+import { buildSitemapXml, createTtlCache, SITEMAP_CACHE_TTL_MS } from "./utils/sitemap.js";
+import { shouldSkipCompression } from "./utils/compressionFilter.js";
 import asyncHandler from "./utils/asyncHandler.js";
 import { verifyEmailConfig } from "./services/email.service.js";
 import { mongoSanitize } from "./middleware/sanitize.middleware.js";
@@ -44,10 +50,12 @@ import contactMessagesRoutes       from "./routes/contactMessages.routes.js";
 import pfePackRegistrationRoutes   from "./routes/pfePackRegistration.routes.js";
 import eventParticipationRoutes   from "./routes/eventParticipationRequests.routes.js";
 import mediaUploadRoutes          from "./routes/mediaUpload.routes.js";
+import linkPreviewRoutes          from "./routes/linkPreview.routes.js";
 import { cleanupUnusedUploads }   from "./controllers/siteSettings.controller.js";
 import { startNewsletterWorker } from "./services/newsletter.service.js";
 import { startEventReminderWorker } from "./services/eventReminder.service.js";
 import { migrateLegacyContactMessages } from "./services/legacyContactMigration.service.js";
+import { redactStoredPageVisitPaths } from "./services/pageVisitRedaction.service.js";
 
 const app = express();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -60,6 +68,14 @@ app.set("trust proxy", 1);
 
 // ─── Sécurité HTTP headers ────────────────────────────────────────────────────
 app.use(helmet());
+
+// ─── Compression gzip/brotli (JSON de l'API, sitemap.xml) ───────────────────
+// Jamais sur les vidéos (type video/*, /api/drive-video, /uploads/testimonials,
+// toute requête Range) : voir utils/compressionFilter.js. Le reste suit le
+// filtre par défaut (types compressibles uniquement).
+app.use(compression({
+  filter: (req, res) => !shouldSkipCompression(req, res) && compression.filter(req, res),
+}));
 
 // ─── CORS ─────────────────────────────────────────────────────────────────────
 const allowedOrigins = [
@@ -128,6 +144,16 @@ const videoLimiter = rateLimit({
 
 // Envoi des vidéos de témoignages depuis le PC (admin) : morceaux de 8 Mo, soit
 // ~40 requêtes pour une vidéo de 300 Mo — plafond dédié, indépendant de apiLimiter.
+// Aperçu des liens partagés : appelé par le nginx du front pour les robots
+// (WhatsApp, Facebook, LinkedIn…), toutes les requêtes arrivent donc de la
+// même adresse ; plafond dédié, indépendant de apiLimiter.
+const linkPreviewLimiter = rateLimit({
+  windowMs: 5 * 60 * 1000,
+  max: 600,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 const mediaUploadLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 600,
@@ -136,6 +162,10 @@ const mediaUploadLimiter = rateLimit({
 });
 
 // ─── Parsers ──────────────────────────────────────────────────────────────────
+// Suivi des visites : quelques champs de 200 caractères au plus, corps JSON
+// limité à 4 ko (déclaré avant le parseur global, qui ignore ensuite un corps
+// déjà lu). Au-delà : 413.
+app.use("/api/track", express.json({ limit: "4kb" }));
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -171,36 +201,32 @@ app.get("/", (req, res) => {
   res.json({ message: "🚀 9antra.tn API is running!" });
 });
 
-// ─── Sitemap XML — public, sans middleware protect, régénéré à chaque
-// requête (query live Formation/Offer) pour rester à jour automatiquement,
-// sans fichier statique à maintenir. Les <loc> pointent vers le FRONTEND
+// ─── Sitemap XML — public, sans middleware protect. Généré par
+// utils/sitemap.js à partir des contenus publics (mêmes filtres que les listes
+// publiques), gardé en mémoire 10 minutes. Les <loc> pointent vers le FRONTEND
 // (CLIENT_URL), pas vers cette API — même convention que les liens email
 // existants (voir email.service.js, auth.controller.js).
-const STATIC_SITEMAP_PATHS = [
-  "/", "/formations", "/offers", "/tarifs", "/blog", "/guides", "/aide",
-  "/mentions-legales", "/confidentialite", "/cgu",
-];
+const sitemapCache = createTtlCache(async () => {
+  const [formations, offers, events, news] = await Promise.all([
+    Formation.find().select("slug updatedAt").lean(),
+    // Même filtre que GET /api/offers (offers.controller.js getOffers).
+    Offer.find(publicOfferFilter()).select("_id updatedAt").lean(),
+    // Événements publiés uniquement (brouillons, annulés et archivés exclus).
+    Event.find({ status: "published" }).select("_id updatedAt").lean(),
+    // Même filtre que GET /api/news (news.controller.js getAllNews).
+    News.find({ $or: [{ status: "published" }, { status: { $exists: false } }] }).select("_id updatedAt").lean(),
+  ]);
+  return buildSitemapXml({
+    siteUrl: process.env.CLIENT_URL || "http://localhost:5173",
+    formations, offers, events, news,
+  });
+}, {
+  ttlMs: SITEMAP_CACHE_TTL_MS,
+  onStaleError: (error) => console.error("[sitemap] Régénération impossible, version précédente servie", { message: error.message }),
+});
 
 app.get("/sitemap.xml", asyncHandler(async (req, res) => {
-  const siteUrl = process.env.CLIENT_URL || "http://localhost:5173";
-
-  const [formations, offers] = await Promise.all([
-    Formation.find().select("slug").lean(),
-    Offer.find({ isActive: true }).select("_id").lean(),
-  ]);
-
-  const urls = [
-    ...STATIC_SITEMAP_PATHS.map((p) => `${siteUrl}${p}`),
-    ...formations.map((f) => `${siteUrl}/formations/${f.slug}`),
-    ...offers.map((o) => `${siteUrl}/offers/${o._id}`),
-  ];
-
-  const xml =
-    `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    urls.map((loc) => `  <url><loc>${loc}</loc></url>`).join("\n") +
-    `\n</urlset>\n`;
-
+  const xml = await sitemapCache.get();
   res.set("Content-Type", "application/xml");
   res.send(xml);
 }));
@@ -233,6 +259,7 @@ app.use("/api/contact-messages",    apiLimiter, contactMessagesRoutes);
 app.use("/api/pfe-pack/registrations", apiLimiter, pfePackRegistrationRoutes);
 app.use("/api/event-participation-requests", apiLimiter, eventParticipationRoutes);
 app.use("/api/media-uploads",       mediaUploadLimiter, mediaUploadRoutes);
+app.use("/api/link-preview",        linkPreviewLimiter, linkPreviewRoutes);
 
 
 // ─── Gestion des erreurs ──────────────────────────────────────────────────────
@@ -257,6 +284,14 @@ connectDB().then(() => {
       if (report.total) console.log("[migration] Messages du site :", report);
     })
     .catch((error) => console.error("[migration] Messages du site : échec", { message: error.message }));
+  // Anciennes visites enregistrées avec un jeton (réinitialisation, désinscription)
+  // ou un email (vérification) dans le chemin : réécrites sous forme masquée
+  // (idempotent, en arrière-plan : ne bloque pas le démarrage).
+  redactStoredPageVisitPaths()
+    .then((report) => {
+      if (report.total) console.log("[migration] Chemins de visites masqués :", report);
+    })
+    .catch((error) => console.error("[migration] Masquage des visites : échec", { message: error.message }));
   // Vidéos envoyées depuis le PC puis jamais enregistrées (formulaire annulé).
   cleanupUnusedUploads()
     .then((removed) => {

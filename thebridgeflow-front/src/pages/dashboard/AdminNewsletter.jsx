@@ -56,7 +56,7 @@ export default function AdminNewsletter() {
         cursor = data.nextCursor || "";
       } while (cursor);
       buildNewsletterSubscribersPdf(all)
-        .save("abonnes-newsletter-thebridgeflow.pdf");
+        .save("abonnes-newsletter-9antra.pdf");
     } catch (requestError) {
       setError(requestError.response?.data?.message || t("adminNewsletter.exportError"));
     } finally {

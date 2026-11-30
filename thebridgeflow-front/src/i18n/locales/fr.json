@@ -119,7 +119,9 @@
       "otherTechnology": "Vos autres technologies",
       "customLocation": "Votre lieu de stage souhaité"
     },
-    "locationModeRequired": "Veuillez choisir votre lieu de stage : à distance ou en présentiel."
+    "locationModeRequired": "Veuillez choisir votre lieu de stage : à distance ou en présentiel.",
+    "seoTitle": "Pack PFE : accompagnement de projet de fin d'études | 9antra.tn",
+    "seoDescription": "Pack PFE 9antra.tn : un accompagnement adapté à ton sujet et à tes technologies pour structurer ton projet de fin d'études et préparer ta soutenance."
   },
   "adminPfePack": {
     "title": "Pack PFE & Summer Camp",
@@ -331,7 +333,8 @@
     "participantDate": "Date de participation",
     "participantStatus": "Statut",
     "registrationStatuses": { "registered": "Inscrit", "cancelled": "Annulé" },
-    "noParticipants": "Aucune inscription pour cet événement."
+    "noParticipants": "Aucune inscription pour cet événement.",
+    "seoDescription": "Découvrez les événements de la communauté 9antra.tn : ateliers, sessions en ligne et rencontres. Consultez le programme et inscrivez-vous en ligne."
   },
   "formationDetail": {
     "monthFallback": "Mois {{n}}",
@@ -402,7 +405,7 @@
     "title": "Nos Dernières Actualités",
     "description": "Suivez les actualités, annonces et temps forts de 9antra.tn.",
     "seoTitle": "Actualités 9antra.tn — Nos dernières nouvelles",
-    "seoDescription": "Découvrez les dernières actualités, annonces et initiatives de 9antra.tn.",
+    "seoDescription": "Suivez les actualités de 9antra.tn : annonces, nouvelles formations, événements et temps forts de la communauté étudiante, publiés par notre équipe.",
     "loading": "Chargement des actualités...",
     "empty": "Aucune actualité n'est disponible pour le moment.",
     "loadError": "Impossible de charger les actualités. Veuillez réessayer plus tard.",
@@ -410,12 +413,13 @@
     "back": "Retour aux actualités",
     "readArticle": "Lire l’actualité",
     "conclusion": "Conclusion",
-    "faq": "Questions fréquentes"
+    "faq": "Questions fréquentes",
+    "notFoundTitle": "Actualité introuvable"
   },
   "formations": {
     "pageTitle": "Nos formations",
     "viewDetails": "Voir les détails",
-    "seoTitle": "Développez vos compétences avec nos formations | TheBridge",
+    "seoTitle": "Développez vos compétences avec nos formations | 9antra.tn",
     "seoDescription": "Découvrez nos formations en Tunisie et développez des compétences pratiques adaptées au marché. Choisissez votre parcours et préparez votre avenir.",
     "subtitle": "Découvrez des formations conçues pour développer des compétences pratiques et répondre aux besoins du marché. Explorez nos parcours et choisissez celui qui correspond à vos objectifs professionnels.",
     "tagline": "Devenez un professionnel recherché avec nos programmes intensifs et pratiques.",
@@ -625,8 +629,8 @@
     "filterLabel": "Filtres",
     "hero_title": "Nos offres de stage",
     "hero_subtitle": "Découvrez les offres de stage disponibles en Tunisie et trouvez une opportunité correspondant à votre domaine d’études, votre profil et vos objectifs professionnels.",
-    "seoTitle": "Trouvez votre offre de stage en Tunisie | TheBridge",
-    "seoDescription": "Découvrez les offres de stage en Tunisie sur TheBridge et trouvez une opportunité adaptée à votre profil. Consultez les annonces et postulez.",
+    "seoTitle": "Trouvez votre offre de stage en Tunisie | 9antra.tn",
+    "seoDescription": "Découvrez les offres de stage en Tunisie sur 9antra.tn et trouvez une opportunité adaptée à votre profil. Consultez les annonces et postulez.",
     "today": "Aujourd'hui",
     "yesterday": "Hier",
     "daysAgo": "Il y a {{count}} j.",
@@ -970,7 +974,7 @@
   },
   "landing": {
     "seoTitle": "9antra.tn | Formations, Stages et Encadrement PFE",
-    "seoDescription": "Découvrez les formations 9antra.tn, trouvez des offres de stage et de PFE et bénéficiez d’un accompagnement personnalisé pour réussir vos projets et développer vos compétences professionnelles.",
+    "seoDescription": "Formations pratiques, offres de stage et de PFE en Tunisie et accompagnement personnalisé : 9antra.tn vous aide à développer vos compétences.",
     "heroBadge": "Formation · Stage · Encadrement PFE",
     "heroTitle1": "Développez vos compétences",
     "heroTitle2": "et réussissez votre projet professionnel avec 9antra.tn",
@@ -998,7 +1002,7 @@
     "ceremonyCta": "Découvrir les projets",
     "ceremonyQrCaption": "Scannez pour voter",
     "aboutTitle": "Votre partenaire pour construire votre parcours professionnel",
-    "aboutSub": "TheBridge accompagne les étudiants et jeunes professionnels dans leur parcours, de la recherche d’un stage ou d’un PFE au développement de leurs compétences grâce à des formations adaptées aux besoins du marché.",
+    "aboutSub": "9antra.tn accompagne les étudiants et jeunes professionnels dans leur parcours, de la recherche d’un stage ou d’un PFE au développement de leurs compétences grâce à des formations adaptées aux besoins du marché.",
     "missionLabel": "Notre Mission",
     "missionText": "Faciliter l’accès aux opportunités professionnelles et aux compétences recherchées en connectant étudiants, candidats, entreprises et organismes de formation.",
     "visionLabel": "Notre Vision",
@@ -1097,7 +1101,9 @@
     "contactSuccess": "Message envoyé avec succès !",
     "contactSending": "Envoi en cours…",
     "contactError": "Le message n'a pas pu être envoyé. Veuillez réessayer.",
-    "footerContact": "Contact"
+    "footerContact": "Contact",
+    "aboutSeoDescription": "Découvrez 9antra.tn : formations pratiques, offres de stage et accompagnement PFE pour aider les étudiants à construire leur parcours professionnel.",
+    "contactSeoDescription": "Une question sur une formation, un stage ou le Pack PFE ? Contactez l'équipe 9antra.tn par formulaire, e-mail ou téléphone, à Tunis ou à Sousse."
   },
   "settings": {
     "pageTitle": "Paramètres",
@@ -2026,13 +2032,14 @@
   "testimonials": {
     "feedbackLabel": "Feedback",
     "openScreenshotAria": "Voir ce témoignage en grand",
-    "badgeCompany": "Stage chez 9antra-TheBridge",
+    "badgeCompany": "Stage chez 9antra.tn",
     "mute": "Activer le son",
     "unmute": "Couper le son",
     "prev": "Témoignage précédent",
     "next": "Témoignage suivant",
     "ctaDefault": "Je veux décrocher mon stage aussi",
-    "openAria": "Voir ce témoignage en plein écran"
+    "openAria": "Voir ce témoignage en plein écran",
+    "seoDescription": "Vidéos et retours d'étudiants passés par 9antra.tn : formations, Summer Camp et Pack PFE racontés par celles et ceux qui les ont suivis."
   },
   "aiAssistant": {
     "pageTitle": "SAGE — Assistant IA",
@@ -2345,7 +2352,8 @@
     "ipTitle": "Propriété intellectuelle",
     "ipText": "L'ensemble des contenus présents sur 9antra.tn (textes, logos, visuels, vidéos, structure du site) est protégé par le droit de la propriété intellectuelle. Toute reproduction ou représentation, totale ou partielle, sans autorisation préalable, est interdite.",
     "contactTitle": "Contact",
-    "contactText": "Pour toute question relative au site ou à son contenu, vous pouvez nous contacter à l'adresse contact@9antra.tn ou au +216 58 840 064."
+    "contactText": "Pour toute question relative au site ou à son contenu, vous pouvez nous contacter à l'adresse contact@9antra.tn ou au +216 58 840 064.",
+    "seoDescription": "Mentions légales de 9antra.tn : éditeur de la plateforme, coordonnées, hébergement, propriété intellectuelle et moyens de contacter notre équipe."
   },
   "cgu": {
     "title": "Conditions générales d'utilisation",
@@ -2363,7 +2371,8 @@
     "terminationText1": "Nous pouvons suspendre ou résilier l'accès à notre Service immédiatement, sans préavis ni responsabilité, pour quelque raison que ce soit, y compris, sans s'y limiter, si vous violez les Conditions.",
     "terminationText2": "Toutes les dispositions des Conditions qui, par leur nature, devraient survivre à la résiliation, survivront à la résiliation, y compris, sans s'y limiter, les dispositions relatives à la propriété, les exclusions de garantie, les indemnisations et les limitations de responsabilité.",
     "terminationText3": "Nous pouvons suspendre ou résilier votre compte immédiatement, sans préavis ni responsabilité, pour quelque raison que ce soit, y compris, sans s'y limiter, si vous violez les Conditions.",
-    "terminationText4": "Après la résiliation, votre droit d'utiliser le Service cessera immédiatement. Si vous souhaitez résilier votre compte, vous pouvez simplement cesser d'utiliser le Service."
+    "terminationText4": "Après la résiliation, votre droit d'utiliser le Service cessera immédiatement. Si vous souhaitez résilier votre compte, vous pouvez simplement cesser d'utiliser le Service.",
+    "seoDescription": "Conditions générales d'utilisation de 9antra.tn : règles d'usage de la plateforme, comptes utilisateurs, liens externes et fin de l'accès au service."
   },
   "confidentialite": {
     "title": "Politique de confidentialité",
@@ -2400,7 +2409,8 @@
       }
     ],
     "protectTitle": "Comment nous protégeons vos informations",
-    "protectText": "Nous adoptons des pratiques de collecte, de stockage et de traitement des données appropriées, ainsi que des mesures de sécurité pour protéger contre tout accès non autorisé, altération, divulgation ou destruction de vos informations personnelles, nom d'utilisateur, mot de passe, informations de transaction et données stockées sur notre site."
+    "protectText": "Nous adoptons des pratiques de collecte, de stockage et de traitement des données appropriées, ainsi que des mesures de sécurité pour protéger contre tout accès non autorisé, altération, divulgation ou destruction de vos informations personnelles, nom d'utilisateur, mot de passe, informations de transaction et données stockées sur notre site.",
+    "seoDescription": "Politique de confidentialité de 9antra.tn : données personnelles collectées, cookies, utilisation de vos informations et mesures prises pour les protéger."
   },
   "cookieBanner": {
     "message": "Nous utilisons des cookies et un stockage local pour la connexion, vos préférences (thème, langue), des statistiques de visite (Google Analytics) et la connexion via Google ou Facebook.",
@@ -2410,8 +2420,8 @@
   },
   "ceremony": {
     "badge": "Cérémonie",
-    "seoTitle": "Projets étudiants : votez pour vos favoris | TheBridge",
-    "seoDescription": "Découvrez les projets des étudiants et votez pour vos 3 favoris lors de la cérémonie TheBridge. Soutenez les projets qui vous inspirent.",
+    "seoTitle": "Projets étudiants : votez pour vos favoris | 9antra.tn",
+    "seoDescription": "Découvrez les projets des étudiants et votez pour vos 3 favoris lors de la cérémonie 9antra.tn. Soutenez les projets qui vous inspirent.",
     "title": "Votez pour vos projets étudiants préférés",
     "subtitle": "Découvrez les projets présentés par les étudiants et votez pour vos 3 projets favoris. Explorez leurs réalisations et soutenez les initiatives qui vous inspirent.",
     "leaderboardTitle": "Classement en direct",
@@ -2997,6 +3007,8 @@
     "formTitle": "Demande d’information — Summer Camp",
     "formNotice": "Ce formulaire concerne uniquement le Summer Camp. Il ne crée pas de compte 9antra.tn.",
     "technologyInstructions": "Sélectionnez les technologies que vous souhaitez pratiquer pendant le Summer Camp. Choisissez-en une ou plusieurs.",
-    "successDescription": "Merci pour ton intérêt. Ta demande Summer Camp a bien été transmise à l’équipe."
+    "successDescription": "Merci pour ton intérêt. Ta demande Summer Camp a bien été transmise à l’équipe.",
+    "seoTitle": "Summer Camp : ton stage d'été accompagné | 9antra.tn",
+    "seoDescription": "Summer Camp 9antra.tn : profite de l’été pour te former, pratiquer et développer tes compétences techniques avec un accompagnement adapté à tes objectifs."
   }
 }

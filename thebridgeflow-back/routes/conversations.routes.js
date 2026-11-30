@@ -19,11 +19,9 @@ router.post(
   protect,
   (req, res, next) => {
     uploadMessageFile(req, res, (err) => {
-      if (err) {
-        const e = new Error(err.message);
-        e.statusCode = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
-        return next(e);
-      }
+      // Erreur transmise telle quelle : le middleware d'erreurs formate les
+      // erreurs Multer (413 en français avec la taille maximale réelle).
+      if (err) return next(err.name === "MulterError" || err.statusCode ? err : Object.assign(err, { statusCode: 400 }));
       next();
     });
   },

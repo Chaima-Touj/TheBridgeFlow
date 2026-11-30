@@ -1,6 +1,12 @@
 import Offer from "../models/offers.model.js";
 import Application from "../models/applications.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import {
+  offerSearchRegex, parseOfferPagination, publicOfferFilter, resolveOfferSort,
+} from "../utils/offerQuery.js";
+
+// Requête publique plafonnée : une recherche lente ne bloque jamais la base.
+const PUBLIC_QUERY_MAX_TIME_MS = 5000;
 
 const normalizeType = (value) => {
   if (!value) return "stage";
@@ -50,21 +56,22 @@ const normalizePayload = (body) => {
 
 // GET /api/offers
 export const getOffers = asyncHandler(async (req, res) => {
-  const { domain, type, location, search, page = 1, limit = 9, sort = "-createdAt" } = req.query;
+  const { domain, type, location, search, page, limit, sort } = req.query;
 
-  const filter = {
-    $or: [{ isActive: true }, { isActive: { $exists: false } }],
-  };
+  const filter = publicOfferFilter();
 
   if (domain)   filter.domain = domain;
   if (type)     filter.type   = normalizeType(type);
-  if (location) filter.location = { $regex: location, $options: "i" };
+  // search/location : texte seul, 100 caractères max, échappé (recherche
+  // littérale, pas d'expression régulière arbitraire venant du client).
+  const locationRegex = offerSearchRegex(location);
+  if (locationRegex) filter.location = locationRegex;
 
   // Recherche textuelle — corrigée et fonctionnelle
-  if (search && search.trim()) {
-    const regex = { $regex: search.trim(), $options: "i" };
+  const regex = offerSearchRegex(search);
+  if (regex) {
     filter.$and = [
-      { $or: [{ isActive: true }, { isActive: { $exists: false } }] },
+      publicOfferFilter(),
       {
         $or: [
           { title:       regex },
@@ -78,13 +85,12 @@ export const getOffers = asyncHandler(async (req, res) => {
     delete filter.$or;
   }
 
-  const pageNum  = Math.max(1, parseInt(page, 10));
-  const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10)));
-  const skip     = (pageNum - 1) * limitNum;
+  const { pageNum, limitNum, skip } = parseOfferPagination({ page, limit });
 
   const [offers, total] = await Promise.all([
-    Offer.find(filter).sort(sort).skip(skip).limit(limitNum).lean(),
-    Offer.countDocuments(filter),
+    Offer.find(filter).sort(resolveOfferSort(sort)).skip(skip).limit(limitNum)
+      .maxTimeMS(PUBLIC_QUERY_MAX_TIME_MS).lean(),
+    Offer.countDocuments(filter).maxTimeMS(PUBLIC_QUERY_MAX_TIME_MS),
   ]);
 
   res.json({

@@ -10,11 +10,9 @@ const router = express.Router();
 // reCAPTCHA vérifié avant l'upload : une requête refusée n'écrit aucun fichier sur le disque.
 router.post("/", protect, requireStudentPhone, verifyRecaptcha, (req, res, next) => {
   uploadApplicationFiles(req, res, (error) => {
-    if (error) {
-      const uploadError = new Error(error.message);
-      uploadError.statusCode = error.code === "LIMIT_FILE_SIZE" ? 413 : 400;
-      return next(uploadError);
-    }
+    // Erreur transmise telle quelle : le middleware d'erreurs formate les
+    // erreurs Multer (413 en français avec la taille maximale réelle).
+    if (error) return next(error.name === "MulterError" || error.statusCode ? error : Object.assign(error, { statusCode: 400 }));
     next();
   });
 }, createApplication);

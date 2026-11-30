@@ -15,6 +15,7 @@ import { settingsService } from "../services/settings.service.js";
 // Vidéo de SiteSettings.testimonialVideos → format attendu par VideoTestimonialCarousel (même mapping que LandingPage).
 import { toTestimonialItem } from "../utils/testimonialMedia.js";
 import { useRecaptchaCheckbox } from "../hooks/useRecaptchaCheckbox.jsx";
+import { useDocumentMeta } from "../hooks/useDocumentMeta.js";
 import "./PfePackPage.css";
 
 const STEPS = [
@@ -50,6 +51,8 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
   const config = PROGRAM_PAGES[programId];
   // Textes propres au programme (pfePack.* ou summerCamp.*) ; les libellés du formulaire restent partagés dans pfePack.*.
   const pt = (key) => t(`${config.textNamespace}.${key}`);
+  // Titre et description propres au programme (pfePack.* ou summerCamp.*).
+  useDocumentMeta({ title: pt("seoTitle"), description: pt("seoDescription") });
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [formData, setFormData] = useState({
     firstName: "",

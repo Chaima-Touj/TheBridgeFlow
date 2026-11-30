@@ -201,7 +201,7 @@ function exportFormationsPDF(rows, t) {
   });
 
   const fileDate = new Date().toISOString().slice(0, 10);
-  doc.save(`formations-stageflow-${fileDate}.pdf`);
+  doc.save(`formations-9antra-${fileDate}.pdf`);
 }
 
 function getPageNumbers(current, total) {

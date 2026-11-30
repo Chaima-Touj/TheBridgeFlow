@@ -220,9 +220,9 @@ function parsePositiveInt(value, fallback, max) {
   return number >= 1 && number <= max ? number : fallback;
 }
 
-export function escapeRegex(text) {
-  return String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
+// Implémentation unique partagée (utils/escapeRegex.js), ré-exportée ici pour
+// les imports existants.
+export { escapeRegex } from "./escapeRegex.js";
 
 export function parseListQuery(query = {}) {
   const search = queryString(query.search).trim().slice(0, MAX_SEARCH_LENGTH);

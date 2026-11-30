@@ -3,12 +3,20 @@ import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import SiteNavbar from "../components/common/SiteNavbar.jsx";
 import { newsletterService } from "../services/newsletter.service.js";
+import { useDocumentMeta, NOINDEX_FOLLOW } from "../hooks/useDocumentMeta.js";
+import { BRAND_NAME } from "../constants/brand.js";
 import "./Events.css";
 
 export default function NewsletterUnsubscribePage() {
   const { token } = useParams();
   const { t, i18n } = useTranslation();
   const [state, setState] = useState({ loading: false, message: "", error: "" });
+  // Lien personnel (jeton) reçu par e-mail : jamais indexé.
+  useDocumentMeta({
+    title: `${t("landing.unsubscribeTitle")} — ${BRAND_NAME}`,
+    description: t("landing.unsubscribeDescription"),
+    robots: NOINDEX_FOLLOW,
+  });
 
   const unsubscribe = async () => {
     if (state.loading || state.message) return;

@@ -52,7 +52,7 @@ export default function EventsPage() {
   const [alreadyRegisteredModal, setAlreadyRegisteredModal] = useState(false);
   const registrationsLoaded = user?.role !== "étudiant" || registrationsLoadedUserId === user?._id;
 
-  useDocumentMeta({ title: `${t("events.title")} — ${BRAND_NAME}`, description: t("events.description") });
+  useDocumentMeta({ title: `${t("events.title")} — ${BRAND_NAME}`, description: t("events.seoDescription") });
 
   useEffect(() => {
     let active = true;

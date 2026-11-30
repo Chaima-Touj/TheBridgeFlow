@@ -7,10 +7,14 @@ import LangFlags from "../../components/common/LangFlags.jsx";
 import BrandName from "../../components/common/BrandName.jsx";
 import api from "../../services/api.js";
 import { useRecaptchaCheckbox } from "../../hooks/useRecaptchaCheckbox.jsx";
+import { useDocumentMeta, NOINDEX_FOLLOW } from "../../hooks/useDocumentMeta.js";
+import { BRAND_NAME } from "../../constants/brand.js";
 import "./VerifyEmail.css";
 
 export default function VerifyEmail() {
   const { t } = useTranslation();
+  // Page de compte : utile aux visiteurs, sans intérêt dans les résultats de recherche.
+  useDocumentMeta({ title: `${t("verifyEmail.title")} — ${BRAND_NAME}`, robots: NOINDEX_FOLLOW });
   const navigate  = useNavigate();
   const location  = useLocation();
   const { loginWithToken } = useAuth();

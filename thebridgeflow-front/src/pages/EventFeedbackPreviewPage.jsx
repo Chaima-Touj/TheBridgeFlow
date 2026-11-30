@@ -20,7 +20,9 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { BRAND_NAME } from "../constants/brand.js";
+import { BRAND_NAME, BRAND_PREFIX } from "../constants/brand.js";
+import BrandName from "../components/common/BrandName.jsx";
+import { useDocumentMeta, NOINDEX_FOLLOW } from "../hooks/useDocumentMeta.js";
 import "./EventFeedbackPreviewPage.css";
 
 const feedbackExamples = [
@@ -157,7 +159,7 @@ function EventPreview({ onOpenFeedback, publishedFeedbacks }) {
           <div className="evp-hero-art__orb evp-hero-art__orb--two" />
           <div className="evp-hero-art__card">
             <div className="evp-hero-art__icon"><MonitorPlay size={31} /></div>
-            <span>THEBRIDGEFLOW</span>
+            <span>{BRAND_NAME}</span>
             <strong>Learn. Build. Connect.</strong>
             <div className="evp-hero-art__line" />
           </div>
@@ -371,7 +373,7 @@ function EmailPreview({ kind, onClose }) {
   return (
     <PreviewModal title={isFeedback ? "Email après l’événement" : "Rappel avant l’événement"} onClose={onClose} className="evp-email-modal">
       <div className="evp-email">
-        <div className="evp-email__from"><span className="evp-email__logo">B</span><span><strong>{BRAND_NAME}</strong><small>contact@thebridgeflow.tn</small></span></div>
+        <div className="evp-email__from"><span className="evp-email__logo">{BRAND_PREFIX[0]}</span><span><strong>{BRAND_NAME}</strong><small>contact@9antra.tn</small></span></div>
         <div className="evp-email__subject"><small>Objet</small><strong>{isFeedback ? "Votre avis sur l’Atelier IA Générative" : "Votre événement commence dans 6 heures"}</strong></div>
         <p>Bonjour Amira,</p>
         <p>{isFeedback
@@ -509,6 +511,8 @@ export default function EventFeedbackPreviewPage() {
   const [feedbacks, setFeedbacks] = useState(feedbackExamples);
   const [selectedEventId, setSelectedEventId] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
+  // Maquette de validation (données de démonstration) : jamais indexée.
+  useDocumentMeta({ title: `Aperçu feedback événement — ${BRAND_NAME}`, robots: NOINDEX_FOLLOW });
   const selectedFeedbacks = useMemo(
     () => feedbacks.filter((feedback) => selectedIds.includes(feedback.id) && (!selectedEventId || feedback.eventId === selectedEventId)),
     [feedbacks, selectedEventId, selectedIds],
@@ -567,7 +571,7 @@ export default function EventFeedbackPreviewPage() {
       <header className="evp-topbar">
         <a className="evp-brand" href="/" aria-label={`${BRAND_NAME}, accueil`}>
           <img src="/favicon.png" alt="" />
-          <span>TheBridge<span>Flow</span></span>
+          <BrandName />
         </a>
         <div className="evp-view-switch" role="tablist" aria-label="Aperçu selon le profil">
           <button type="button" role="tab" aria-selected={view === "student"} className={view === "student" ? "is-active" : ""} onClick={() => setView("student")}>

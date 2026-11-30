@@ -64,6 +64,9 @@ const userSchema = new mongoose.Schema(
     isVerified:        { type: Boolean, default: false },
     verifyCode:        { type: String,  select: false },
     verifyCodeExpires: { type: Date,    select: false },
+    // Codes erronés pour le code en cours (absent = 0) : remis à zéro à chaque
+    // nouveau code, le code est invalidé à la limite (voir auth.controller.js).
+    verifyCodeAttempts: { type: Number, min: 0, select: false },
 
     // ─── Réinitialisation de mot de passe ──────────────────────────────────
     // On stocke un hash SHA-256 du token envoyé par email, jamais le token en
@@ -147,6 +150,7 @@ userSchema.methods.toJSON = function () {
   delete obj.password;
   delete obj.verifyCode;
   delete obj.verifyCodeExpires;
+  delete obj.verifyCodeAttempts;
   delete obj.resetPasswordToken;
   delete obj.resetPasswordExpires;
   return obj;

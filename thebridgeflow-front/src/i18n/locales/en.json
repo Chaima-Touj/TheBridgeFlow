@@ -119,7 +119,9 @@
       "otherTechnology": "Your other technologies",
       "customLocation": "Your preferred internship location"
     },
-    "locationModeRequired": "Please choose your internship location: remote or on-site."
+    "locationModeRequired": "Please choose your internship location: remote or on-site.",
+    "seoTitle": "PFE Pack: final-year project mentoring | 9antra.tn",
+    "seoDescription": "9antra.tn PFE Pack: guidance tailored to your topic and technologies to structure your final-year project and prepare your defense with confidence."
   },
   "adminPfePack": {
     "title": "PFE Pack & Summer Camp",
@@ -331,7 +333,8 @@
     "participantDate": "Participation date",
     "participantStatus": "Status",
     "registrationStatuses": { "registered": "Registered", "cancelled": "Cancelled" },
-    "noParticipants": "No registrations for this event."
+    "noParticipants": "No registrations for this event.",
+    "seoDescription": "Discover 9antra.tn community events: workshops, online sessions and meetups. Browse upcoming and past events and register online in a few clicks."
   },
   "formationDetail": {
     "monthFallback": "Month {{n}}",
@@ -402,7 +405,7 @@
     "title": "Our Latest News",
     "description": "Follow the latest news, announcements, and highlights from 9antra.tn.",
     "seoTitle": "9antra.tn News — Latest updates",
-    "seoDescription": "Discover the latest news, announcements, and initiatives from 9antra.tn.",
+    "seoDescription": "Follow 9antra.tn news: announcements, new training programs, events and highlights from the student community, published by our team.",
     "loading": "Loading news...",
     "empty": "There is no news available at the moment.",
     "loadError": "Unable to load the news. Please try again later.",
@@ -410,12 +413,13 @@
     "back": "Back to news",
     "readArticle": "Read article",
     "conclusion": "Conclusion",
-    "faq": "Frequently asked questions"
+    "faq": "Frequently asked questions",
+    "notFoundTitle": "News article not found"
   },
   "formations": {
     "pageTitle": "Our training courses",
     "viewDetails": "View details",
-    "seoTitle": "Develop your skills with our training programs | TheBridge",
+    "seoTitle": "Develop your skills with our training programs | 9antra.tn",
     "seoDescription": "Discover training programs in Tunisia and develop practical skills suited to the market. Choose your path and prepare for your future.",
     "subtitle": "Discover training programs designed to develop practical skills and meet market needs. Explore our paths and choose the one that matches your professional goals.",
     "tagline": "Become a sought-after professional with our intensive, practical programs.",
@@ -625,8 +629,8 @@
     "filterLabel": "Filters",
     "hero_title": "Our internship offers",
     "hero_subtitle": "Discover internship offers available in Tunisia and find an opportunity that matches your field of study, profile, and professional goals.",
-    "seoTitle": "Find an internship offer in Tunisia | TheBridge",
-    "seoDescription": "Explore internship offers in Tunisia on TheBridge and find an opportunity suited to your profile. Browse listings and apply.",
+    "seoTitle": "Find an internship offer in Tunisia | 9antra.tn",
+    "seoDescription": "Explore internship offers in Tunisia on 9antra.tn and find an opportunity suited to your profile. Browse listings and apply.",
     "today": "Today",
     "yesterday": "Yesterday",
     "daysAgo": "{{count}} days ago",
@@ -970,7 +974,7 @@
   },
   "landing": {
     "seoTitle": "9antra.tn | Training, Internships and Capstone Project Mentoring",
-    "seoDescription": "Explore 9antra.tn training programs, find internship and capstone project opportunities, and get personalized support to complete your projects and develop your professional skills.",
+    "seoDescription": "Hands-on training, internship and final-year project offers in Tunisia, plus personalized mentoring: 9antra.tn helps you build your skills.",
     "heroBadge": "Training · Internships · Capstone Mentoring",
     "heroTitle1": "Develop your skills",
     "heroTitle2": "and succeed in your professional journey with 9antra.tn",
@@ -998,7 +1002,7 @@
     "ceremonyCta": "Discover the projects",
     "ceremonyQrCaption": "Scan to vote",
     "aboutTitle": "Your partner in building your professional journey",
-    "aboutSub": "TheBridge supports students and young professionals throughout their journey, from finding an internship or capstone project to developing their skills through training suited to market needs.",
+    "aboutSub": "9antra.tn supports students and young professionals throughout their journey, from finding an internship or capstone project to developing their skills through training suited to market needs.",
     "missionLabel": "Our Mission",
     "missionText": "Make professional opportunities and in-demand skills more accessible by connecting students, candidates, companies, and training providers.",
     "visionLabel": "Our Vision",
@@ -1097,7 +1101,9 @@
     "contactSuccess": "Message sent successfully!",
     "contactSending": "Sending…",
     "contactError": "The message could not be sent. Please try again.",
-    "footerContact": "Contact"
+    "footerContact": "Contact",
+    "aboutSeoDescription": "Discover 9antra.tn: hands-on training, internship offers and final-year project support that help students build their professional journey.",
+    "contactSeoDescription": "A question about a training program, an internship or the PFE Pack? Contact the 9antra.tn team by form, email or phone, in Tunis or Sousse."
   },
   "settings": {
     "pageTitle": "Settings",
@@ -2026,13 +2032,14 @@
   "testimonials": {
     "feedbackLabel": "Feedback",
     "openScreenshotAria": "View this testimonial full size",
-    "badgeCompany": "Internship at 9antra-TheBridge",
+    "badgeCompany": "Internship at 9antra.tn",
     "mute": "Unmute",
     "unmute": "Mute",
     "prev": "Previous testimonial",
     "next": "Next testimonial",
     "ctaDefault": "I want to land my internship too",
-    "openAria": "Watch this testimonial in full screen"
+    "openAria": "Watch this testimonial in full screen",
+    "seoDescription": "Videos and feedback from students who chose 9antra.tn: training programs, Summer Camp and the PFE Pack, told by the people who took part."
   },
   "aiAssistant": {
     "pageTitle": "SAGE — AI Assistant",
@@ -2345,7 +2352,8 @@
     "ipTitle": "Intellectual Property",
     "ipText": "All content on 9antra.tn (text, logos, visuals, videos, site structure) is protected by intellectual property law. Any reproduction or representation, in whole or in part, without prior authorization, is prohibited.",
     "contactTitle": "Contact",
-    "contactText": "For any question regarding the site or its content, you can contact us at contact@9antra.tn or on +216 58 840 064."
+    "contactText": "For any question regarding the site or its content, you can contact us at contact@9antra.tn or on +216 58 840 064.",
+    "seoDescription": "9antra.tn legal notice: platform publisher, contact details, hosting, intellectual property and how to reach our team with any question."
   },
   "cgu": {
     "title": "Terms of Use",
@@ -2363,7 +2371,8 @@
     "terminationText1": "We may suspend or terminate access to our Service immediately, without prior notice or liability, for any reason whatsoever, including, without limitation, if you breach the Terms.",
     "terminationText2": "All provisions of the Terms which, by their nature, should survive termination shall survive termination, including, without limitation, ownership provisions, warranty disclaimers, indemnity, and limitations of liability.",
     "terminationText3": "We may suspend or terminate your account immediately, without prior notice or liability, for any reason whatsoever, including, without limitation, if you breach the Terms.",
-    "terminationText4": "Upon termination, your right to use the Service will cease immediately. If you wish to terminate your account, you may simply discontinue using the Service."
+    "terminationText4": "Upon termination, your right to use the Service will cease immediately. If you wish to terminate your account, you may simply discontinue using the Service.",
+    "seoDescription": "9antra.tn terms of use: rules for using the platform, user accounts, external links and the conditions under which access may be terminated."
   },
   "confidentialite": {
     "title": "Privacy Policy",
@@ -2400,7 +2409,8 @@
       }
     ],
     "protectTitle": "How We Protect Your Information",
-    "protectText": "We adopt appropriate data collection, storage, and processing practices, as well as security measures, to protect against unauthorized access, alteration, disclosure, or destruction of your personal information, username, password, transaction information, and data stored on our site."
+    "protectText": "We adopt appropriate data collection, storage, and processing practices, as well as security measures, to protect against unauthorized access, alteration, disclosure, or destruction of your personal information, username, password, transaction information, and data stored on our site.",
+    "seoDescription": "9antra.tn privacy policy: the personal data we collect, cookies, how your information is used and the measures we take to keep it protected."
   },
   "cookieBanner": {
     "message": "We use cookies and local storage for sign-in, your preferences (theme, language), visit statistics (Google Analytics), and sign-in via Google or Facebook.",
@@ -2410,8 +2420,8 @@
   },
   "ceremony": {
     "badge": "Ceremony",
-    "seoTitle": "Student projects: vote for your favorites | TheBridge",
-    "seoDescription": "Discover student projects and vote for your 3 favorites at TheBridge ceremony. Support the projects that inspire you.",
+    "seoTitle": "Student projects: vote for your favorites | 9antra.tn",
+    "seoDescription": "Discover student projects and vote for your 3 favorites at the 9antra.tn ceremony. Support the projects that inspire you.",
     "title": "Vote for your favorite student projects",
     "subtitle": "Discover the projects presented by students and vote for your 3 favorite projects. Explore their work and support the initiatives that inspire you.",
     "leaderboardTitle": "Live leaderboard",
@@ -2997,6 +3007,8 @@
     "formTitle": "Information request — Summer Camp",
     "formNotice": "This form is only for the Summer Camp. It does not create a 9antra.tn account.",
     "technologyInstructions": "Select the technologies you want to work with during the Summer Camp. Choose one or more.",
-    "successDescription": "Thank you for your interest. Your Summer Camp request has been sent to the team."
+    "successDescription": "Thank you for your interest. Your Summer Camp request has been sent to the team.",
+    "seoTitle": "Summer Camp: your summer internship, with guidance | 9antra.tn",
+    "seoDescription": "9antra.tn Summer Camp: make the most of your summer to train, practice and develop your technical skills with guidance tailored to your goals."
   }
 }
