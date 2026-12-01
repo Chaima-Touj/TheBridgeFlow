@@ -6,6 +6,8 @@ import User from "../models/users.model.js";
 import Notification from "../models/notification.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import emailService from "../services/email.service.js";
+import { forgetStoredImage, resolveStoredImageInput } from "../services/storedImage.service.js";
+import { publicCeremonyProject } from "../utils/storedImage.js";
 
 const AUTHOR_SELECT = "name avatarUrl";
 
@@ -47,7 +49,8 @@ export const createProject = asyncHandler(async (req, res) => {
     title: title.trim(),
     description,
     technologies,
-    coverImage,
+    // Jamais d'adresse /api/images en base : remplacée par l'image désignée.
+    coverImage: await resolveStoredImageInput(coverImage, { kind: "ceremony" }),
     driveAppUrl,
     driveVideoUrl,
     githubUrl,
@@ -64,13 +67,15 @@ export const createProject = asyncHandler(async (req, res) => {
 
 // GET /api/ceremony/projects — public, uniquement les projets approuvés de
 // l'édition en cours (une édition passée ne se consulte que via /archives).
+// Sur toutes les routes publiques, coverImage base64 → adresse /api/images
+// (voir utils/storedImage.js) ; my-projects et les routes admin gardent le base64.
 export const getProjects = asyncHandler(async (req, res) => {
   const edition = await getCurrentEdition();
   const projects = await CeremonyProject.find({ status: "approuvé", edition })
     .populate("studentId", AUTHOR_SELECT)
     .sort({ createdAt: -1 })
     .lean();
-  res.json({ projects });
+  res.json({ projects: projects.map(publicCeremonyProject) });
 });
 
 // GET /api/ceremony/projects/:id — public, uniquement si approuvé ET de
@@ -87,7 +92,7 @@ export const getProject = asyncHandler(async (req, res) => {
     err.statusCode = 404;
     throw err;
   }
-  res.json(project);
+  res.json(publicCeremonyProject(project));
 });
 
 // GET /api/ceremony/my-projects — étudiant connecté, tous ses projets de
@@ -110,7 +115,7 @@ export const getLeaderboard = asyncHandler(async (req, res) => {
     .populate("studentId", AUTHOR_SELECT)
     .sort({ voteCount: -1, createdAt: 1 })
     .lean();
-  res.json({ projects });
+  res.json({ projects: projects.map(publicCeremonyProject) });
 });
 
 // GET /api/ceremony/settings — public (la page de vote a besoin de savoir si
@@ -221,6 +226,8 @@ async function setProjectStatus(id, status) {
   }
   project.status = status;
   await project.save();
+  // Visibilité changée : l'image servie par /api/images est relue.
+  forgetStoredImage("ceremony", project._id);
   return project;
 }
 
@@ -394,7 +401,8 @@ export const resetVotes = asyncHandler(async (req, res) => {
    Public. Liste résumée des éditions passées (edition < édition en cours) —
    voir décision actée : pas de tracking d'isVoteClosed par édition (singleton
    CeremonySettings), une édition devient "archivée" dès qu'une édition plus
-   récente existe. */
+   récente existe. coverImage n'est jamais lu ici : la page n'affiche que le
+   titre du gagnant, le nombre de projets et le total des votes. */
 export const getCeremonyArchives = asyncHandler(async (req, res) => {
   const currentEdition = await getCurrentEdition();
   const editions = await CeremonyProject.distinct("edition", { edition: { $lt: currentEdition } });
@@ -402,6 +410,7 @@ export const getCeremonyArchives = asyncHandler(async (req, res) => {
   const summaries = await Promise.all(
     editions.sort((a, b) => b - a).map(async (edition) => {
       const projects = await CeremonyProject.find({ edition, status: "approuvé" })
+        .select("-coverImage")
         .populate("studentId", AUTHOR_SELECT)
         .sort({ voteCount: -1 })
         .lean();
@@ -441,5 +450,5 @@ export const getCeremonyArchiveEdition = asyncHandler(async (req, res) => {
     throw err;
   }
 
-  res.json({ edition, projects });
+  res.json({ edition, projects: projects.map(publicCeremonyProject) });
 });

@@ -13,8 +13,10 @@ import { isSafeContentUrl } from "../../utils/safeContentUrl.js";
 import { buildNewsDuplicateDraft } from "../../utils/newsDuplication.js";
 import { isGoogleDriveUrl, resolveDriveUrl } from "../../constants/videoUrls.js";
 import "./StudentDashboard.css";
+import "../NewsDetailPage.css";
 import "./AdminFormations.css";
 import "./AdminNews.css";
+import "./AdminStatistics.css";
 
 const CATEGORY_SUGGESTIONS = ["Événements", "Summer Camp", "Éducation"];
 

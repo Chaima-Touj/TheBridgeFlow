@@ -1,19 +1,24 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FiImage } from "react-icons/fi";
 import { compressImageToBase64 } from "../../utils/imageCompression.js";
 import { isGoogleDriveUrl, resolveDriveUrl } from "../../constants/videoUrls.js";
+// Styles des champs (af-*, an-*, afd-*) : importés ici, car ce composant est
+// partagé entre plusieurs pages chargées séparément.
+import "../../pages/dashboard/AdminFormations.css";
+import "../../pages/dashboard/AdminNews.css";
+import "../../pages/dashboard/AdminFeedbacks.css";
 
 export default function DriveOrUploadField({ value = "", onChange, onBusyChange, label, hint }) {
   const { t } = useTranslation();
-  const [mode, setMode] = useState(value?.startsWith("data:image/") ? "upload" : "drive");
+  // Mode choisi pour une valeur donnée : si la valeur devient une image du PC
+  // (miniature prise automatiquement), le champ passe en mode « PC ».
+  const [choice, setChoice] = useState(() => ({ mode: value?.startsWith("data:image/") ? "upload" : "drive", forValue: value }));
+  const mode = choice.forValue !== value && value?.startsWith("data:image/") ? "upload" : choice.mode;
+  const setMode = (next) => setChoice({ mode: next, forValue: value });
   const [compressing, setCompressing] = useState(false);
   const [error, setError] = useState("");
   const fileInputRef = useRef(null);
-
-  useEffect(() => {
-    if (value?.startsWith("data:image/")) setMode("upload");
-  }, [value]);
 
   const handleFileChange = async (event) => {
     const file = event.target.files?.[0];

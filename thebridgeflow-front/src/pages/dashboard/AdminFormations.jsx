@@ -16,6 +16,8 @@ import { compressImageToBase64 } from "../../utils/imageCompression.js";
 import { isGoogleDriveUrl, resolveDriveUrl } from "../../constants/videoUrls.js";
 import "./StudentDashboard.css";
 import "./AdminFormations.css";
+import "./AdminNews.css";
+import "./AdminStatistics.css";
 
 const MODES = ["Présentiel", "En ligne", "Hybride"];
 

@@ -115,7 +115,9 @@ export const getOffer = asyncHandler(async (req, res) => {
     throw err;
   }
 
-  await Offer.findByIdAndUpdate(req.params.id, { $inc: { views: 1 } }, { runValidators: false });
+  // Compteur de vues sans toucher updatedAt : une lecture n'est pas une
+  // modification (date reprise par le sitemap).
+  await Offer.updateOne({ _id: offer._id }, { $inc: { views: 1 } }, { timestamps: false });
   res.json({ offer });
 });
 

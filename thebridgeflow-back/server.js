@@ -59,6 +59,7 @@ import { startNewsletterWorker } from "./services/newsletter.service.js";
 import { startEventReminderWorker } from "./services/eventReminder.service.js";
 import { migrateLegacyContactMessages } from "./services/legacyContactMigration.service.js";
 import { redactStoredPageVisitPaths } from "./services/pageVisitRedaction.service.js";
+import { isPrivateUploadPath } from "./utils/privateUploads.js";
 
 const app = express();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -209,8 +210,9 @@ app.use("/uploads/testimonials", express.static(path.join(__dirname, "uploads", 
 }));
 // Les documents privés et les morceaux incomplets ne sont jamais servis par
 // la racine statique. Les téléchargements passent par les routes protégées.
-app.use("/uploads/private", (req, res) => res.status(404).end());
-app.use("/uploads/tmp-uploads", (req, res) => res.status(404).end());
+// Le chemin est décodé et normalisé comme le fait express.static, sinon
+// « /uploads/%70rivate/… » ou « /uploads/./private/… » passerait ce filtre.
+app.use("/uploads", (req, res, next) => isPrivateUploadPath(req.path) ? res.status(404).end() : next());
 app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
   setHeaders: (res) => {
     res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");

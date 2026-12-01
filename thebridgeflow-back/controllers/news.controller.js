@@ -3,6 +3,8 @@ import asyncHandler from "../utils/asyncHandler.js";
 import { normalizeDriveUrl, isBase64Image } from "../utils/driveHelper.js";
 import { containsRawHtml } from "../utils/markdownContent.js";
 import { processNewsletterJobs } from "../services/newsletter.service.js";
+import { forgetStoredImage, resolveStoredImageInput } from "../services/storedImage.service.js";
+import { publicNews } from "../utils/storedImage.js";
 
 // image peut être un lien Google Drive (normalisé) ou une image base64
 // (compression côté client, voir imageCompression.js — jamais passée à
@@ -120,6 +122,8 @@ function validateNewsFields(body, { partial = false } = {}) {
 }
 
 // GET /api/news?limit=3 — public, triée par date de publication décroissante.
+// Image base64 remplacée par son adresse /api/images (voir utils/storedImage.js) ;
+// documents Mongoose (pas lean) : les valeurs par défaut restent appliquées.
 export const getAllNews = asyncHandler(async (req, res) => {
   const limit = Number(req.query.limit) || 0;
   let query = News.find({
@@ -127,7 +131,7 @@ export const getAllNews = asyncHandler(async (req, res) => {
   }).sort({ publishedAt: -1 }).select("-__v");
   if (limit > 0) query = query.limit(limit);
   const news = await query;
-  res.json(news);
+  res.json(news.map((article) => publicNews(article.toJSON())));
 });
 
 export const getNewsById = asyncHandler(async (req, res) => {
@@ -136,9 +140,10 @@ export const getNewsById = asyncHandler(async (req, res) => {
     $or: [{ status: "published" }, { status: { $exists: false } }],
   }).select("-__v");
   if (!article) return res.status(404).json({ message: "Actualité introuvable." });
-  res.json(article);
+  res.json(publicNews(article.toJSON()));
 });
 
+// GET /api/news/admin — réservé admin : tous statuts, image base64 comprise.
 export const getAdminNews = asyncHandler(async (req, res) => {
   const news = await News.find().sort({ updatedAt: -1 }).select("-__v").lean();
   res.json(news);
@@ -153,7 +158,10 @@ export const createNews = asyncHandler(async (req, res) => {
   const body = req.body || {};
   const fields = validateNewsFields(body);
   validateCta(fields.ctaLabel, fields.ctaUrl);
-  const image = validateText(body.image, "image", { required: true, maxLength: 5_000_000 });
+  const image = await resolveStoredImageInput(
+    validateText(body.image, "image", { required: true, maxLength: 5_000_000 }),
+    { kind: "news" },
+  );
 
   const article = await News.create({
     ...fields,
@@ -185,7 +193,10 @@ export const updateNews = asyncHandler(async (req, res) => {
   Object.assign(article, fields);
   validateCta(article.ctaLabel, article.ctaUrl);
   if (body.image !== undefined) {
-    const image = validateText(body.image, "image", { required: true, maxLength: 5_000_000 });
+    const image = await resolveStoredImageInput(
+      validateText(body.image, "image", { required: true, maxLength: 5_000_000 }),
+      { kind: "news", id: article._id, current: article.image },
+    );
     article.image = normalizeNewsImage(image);
   }
 
@@ -194,6 +205,7 @@ export const updateNews = asyncHandler(async (req, res) => {
     article.newsletterCampaignEligibleAt = new Date();
   }
   await article.save();
+  forgetStoredImage("news", article._id);
   if (previousStatus !== "published" && article.status === "published") void processNewsletterJobs();
   res.json(article);
 });
@@ -206,5 +218,6 @@ export const deleteNews = asyncHandler(async (req, res) => {
     throw err;
   }
   await article.deleteOne();
+  forgetStoredImage("news", article._id);
   res.json({ message: "Actualité supprimée.", id: article._id });
 });

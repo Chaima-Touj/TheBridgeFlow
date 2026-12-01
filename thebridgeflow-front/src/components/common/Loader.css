@@ -54,6 +54,11 @@
 .tbf-loader--lg .tbf-loader__ring { border-width: 4px; }
 .tbf-loader--lg .tbf-loader__label  { font-size: 1rem; }
 
+/* Mouvements réduits : rotation lente plutôt qu'arrêt complet (indicateur de
+   chargement). !important pour passer devant le blocage global d'index.css. */
 @media (prefers-reduced-motion: reduce) {
-  .tbf-loader__ring { animation-duration: 4s; }
+  .tbf-loader__ring {
+    animation-duration:        4s !important;
+    animation-iteration-count: infinite !important;
+  }
 }

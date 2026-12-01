@@ -1,4 +1,90 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+/* ─── Police Inter auto-hébergée ─────────────────────────────────────────────
+   Fichiers variables officiels (Inter v20, identiques à ceux de Google Fonts,
+   licence SIL OFL : public/fonts/OFL.txt), sous-ensembles latin et latin-ext
+   avec les mêmes unicode-range que Google. Une règle par graisse (400 à 800)
+   pointant vers le même fichier, comme le faisait Google : les graisses
+   intermédiaires (650, 750, 850...) gardent le même rendu qu'avant (graisse
+   déclarée la plus proche). Le fichier latin est préchargé dans index.html. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    BREAKPOINT SCALE — single source of truth (CSS side)
@@ -44,17 +130,26 @@
   --primary-light: #EFF6FF;
   --secondary:     #10B981;
   --warning:       #F59E0B;
-  --danger:        #EF4444;
+  --danger:        #DC2626; /* #EF4444 avant : 3,76:1 en texte sur blanc (WCAG AA) */
   --purple:        #8B5CF6;
+
+  /* Couleurs de texte lisibles (contraste AA ≥ 4,5:1) : à utiliser pour du
+     texte à la place de --primary / --danger, qui restent les couleurs de
+     fond et de bordure. */
+  --primary-text:  #2563EB;
+  --danger-text:   #B91C1C;
 
   --bg:            #F8FAFC;
   --bg-card:       #FFFFFF;
   --bg-sidebar:    #FFFFFF;
   --border:        #E2E8F0;
+  --border-input:  #7C8BA1; /* contour des champs de formulaire (≥ 3:1) */
+  --focus-ring:    #1D4ED8; /* anneau de focus clavier */
   --text:          #0F172A;
   --text-secondary:#64748B;
-  --text-muted:    #94A3B8;
-  --shadow:        0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --text-muted:    #5F6E84; /* #94A3B8 avant : 2,56:1 sur blanc (WCAG AA) */
+  --text-disabled: #94A3B8; /* ancien --text-muted : contrôles désactivés uniquement */
+  --shadow:       0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
   --shadow-md:     0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.05);
   --shadow-lg:     0 10px 15px rgba(0,0,0,0.08), 0 4px 6px rgba(0,0,0,0.04);
   --radius:        12px;
@@ -101,11 +196,17 @@
   --border:        #334155;
   --text:          #F1F5F9;
   --text-secondary:#94A3B8;
-  --text-muted:    #64748B;
+  --text-muted:    #8A98AD; /* #64748B avant : 3,07:1 sur --bg-card */
+  --text-disabled: #64748B; /* ancien --text-muted sombre */
   --shadow:        0 1px 3px rgba(0,0,0,0.3);
   --shadow-md:     0 4px 6px rgba(0,0,0,0.3);
   --shadow-lg:     0 10px 15px rgba(0,0,0,0.3);
   --primary-light: #1E3A5F;
+  --primary-text:  #60A5FA;
+  --danger:        #EF4444; /* inchangé en sombre */
+  --danger-text:   #F87171;
+  --border-input:  #64748B;
+  --focus-ring:    #93C5FD;
 }
 
 /* ─── Reset ────────────────────────────────────────────────────────────────── */
@@ -124,6 +225,11 @@ button:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
 }
 
 html { scroll-behavior: smooth; }
+
+/* Pages publiques : la navbar fixe (.lp-nav) ne doit pas masquer une ancre
+   ou un élément qui reçoit le focus clavier (WCAG 2.4.11). Limité aux pages
+   qui affichent cette navbar : le tableau de bord n'est pas concerné. */
+html:has(.lp-nav) { scroll-padding-top: calc(var(--public-nav-h) + 1rem); }
 
 [data-font-size="small"]  { font-size: 13px; }
 [data-font-size="medium"] { font-size: 15px; }
@@ -147,8 +253,80 @@ body {
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 
-/* ─── Utilitaires ──────────────────────────────────────────────────────────── */
-.card {
+/* ─── Accessibilité : utilitaires globaux ──────────────────────────────────── */
+/* Masqué à l'écran, toujours lu par les lecteurs d'écran. */
+html .sr-only {
+  position:    absolute;
+  width:       1px;
+  height:      1px;
+  padding:     0;
+  margin:      -1px;
+  overflow:    hidden;
+  clip:        rect(0 0 0 0);
+  clip-path:   inset(50%);
+  white-space: nowrap;
+  border:      0;
+}
+
+/* Lien d'évitement : premier élément focusable, visible seulement au focus. */
+html .skip-link {
+  position:      fixed;
+  top:           -200px;
+  inset-inline-start: 1rem;
+  z-index:       10000; /* au-dessus de tout, toasts compris */
+  padding:       0.75rem 1rem;
+  background:    var(--bg-card);
+  color:         var(--text);
+  border:        2px solid var(--primary);
+  border-radius: var(--radius-sm);
+  font-weight:   700;
+  text-decoration: none;
+  box-shadow:    var(--shadow-lg);
+}
+html .skip-link:focus {
+  top:            1rem;
+  outline:        3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Cible du lien d'évitement et du focus après navigation (tabIndex -1) :
+   pas de contour sur le bloc entier. */
+#main-content:focus { outline: none; }
+
+/* Message de secours de l'ErrorBoundary (erreur de rendu, chunk introuvable). */
+html .app-error {
+  min-height:      100vh;
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  padding:         2rem 1.5rem;
+}
+html .app-error__box {
+  max-width:      480px;
+  display:        flex;
+  flex-direction: column;
+  align-items:    center;
+  gap:            1rem;
+  text-align:     center;
+}
+html .app-error__title { font-size: 1.5rem; font-weight: 800; color: var(--text); }
+html .app-error__text  { color: var(--text-secondary); }
+html .app-error__actions {
+  display:         flex;
+  flex-wrap:       wrap;
+  justify-content: center;
+  gap:             0.75rem;
+}
+
+/* ─── Utilitaires ──────────────────────────────────────────────────────────────
+   Préfixe « html » : une feuille de page chargée à la demande (React.lazy)
+   arrive APRÈS ce fichier ; avant le découpage, index.css était chargé en
+   dernier et gagnait les égalités de spécificité (.btn contre .btn-lg,
+   .ev-participate-btn, .label d'Auth.css...). « html » ajoute juste un
+   sélecteur de type (0,0,1) : ces règles gagnent toujours ces égalités, sans
+   battre une règle de page plus spécifique. À conserver sur toute nouvelle
+   règle globale de ce fichier. */
+html .card {
   background:    var(--bg-card);
   border:        1px solid var(--border);
   border-radius: var(--radius);
@@ -157,9 +335,9 @@ body {
   transition:    var(--transition);
 }
 
-.card:hover { box-shadow: var(--shadow-md); }
+html .card:hover { box-shadow: var(--shadow-md); }
 
-.btn {
+html .btn {
   display:         inline-flex;
   align-items:     center;
   gap:             0.5rem;
@@ -173,26 +351,26 @@ body {
   text-decoration: none;
 }
 
-.btn-primary {
+html .btn-primary {
   background: var(--primary);
   color:      white;
 }
-.btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+html .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
 
-.btn-outline {
+html .btn-outline {
   background: transparent;
   color:      var(--primary);
   border:     2px solid var(--primary);
 }
-.btn-outline:hover { background: var(--primary); color: white; }
+html .btn-outline:hover { background: var(--primary); color: white; }
 
-.btn-ghost {
+html .btn-ghost {
   background: transparent;
   color:      var(--text-secondary);
 }
-.btn-ghost:hover { background: var(--bg); color: var(--text); }
+html .btn-ghost:hover { background: var(--bg); color: var(--text); }
 
-.badge {
+html .badge {
   display:       inline-flex;
   align-items:   center;
   padding:       0.25rem 0.75rem;
@@ -201,18 +379,18 @@ body {
   font-weight:   600;
 }
 
-.badge-primary  { background: var(--primary-light); color: var(--primary); }
-.badge-success  { background: #D1FAE5; color: #059669; }
-.badge-warning  { background: #FEF3C7; color: #D97706; }
-.badge-danger   { background: #FEE2E2; color: #DC2626; }
-.badge-purple   { background: #EDE9FE; color: #7C3AED; }
+html .badge-primary  { background: var(--primary-light); color: var(--primary); }
+html .badge-success  { background: #D1FAE5; color: #059669; }
+html .badge-warning  { background: #FEF3C7; color: #D97706; }
+html .badge-danger   { background: #FEE2E2; color: #DC2626; }
+html .badge-purple   { background: #EDE9FE; color: #7C3AED; }
 
-[data-theme="dark"] .badge-success { background: #064E3B; color: #34D399; }
-[data-theme="dark"] .badge-warning { background: #78350F; color: #FCD34D; }
-[data-theme="dark"] .badge-danger  { background: #7F1D1D; color: #FCA5A5; }
-[data-theme="dark"] .badge-purple  { background: #4C1D95; color: #C4B5FD; }
+html[data-theme="dark"] .badge-success { background: #064E3B; color: #34D399; }
+html[data-theme="dark"] .badge-warning { background: #78350F; color: #FCD34D; }
+html[data-theme="dark"] .badge-danger  { background: #7F1D1D; color: #FCA5A5; }
+html[data-theme="dark"] .badge-purple  { background: #4C1D95; color: #C4B5FD; }
 
-.input {
+html .input {
   width:         100%;
   padding:       0.625rem 1rem;
   border:        1px solid var(--border);
@@ -223,9 +401,11 @@ body {
   transition:    var(--transition);
   outline:       none;
 }
-.input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+html .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+/* outline:none ci-dessus : anneau visible pour la navigation au clavier. */
+html .input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
-.label {
+html .label {
   display:     block;
   font-size:   0.875rem;
   font-weight: 500;
@@ -233,15 +413,59 @@ body {
   margin-bottom: 0.375rem;
 }
 
+/* ─── Boutons et champs : styles hérités d'ApplyOffer.css / ProfileEditor.css ─
+   Ces deux feuilles déclaraient .btn, .btn-primary, .input... sans portée.
+   Avec un seul bundle CSS, elles s'appliquaient à TOUS les boutons et champs
+   du site ; leurs sélecteurs sont maintenant limités à leur page. Les
+   déclarations qui étaient réellement visibles partout sont reprises ici,
+   avec leur spécificité d'origine (sans préfixe « html » : une règle de page
+   chargée ensuite garde la priorité, comme avant). L'ordre compte. */
+.btn {
+  justify-content: center;
+  white-space:     nowrap;
+  font-family:     inherit;
+}
+.btn-primary:hover { opacity: 0.88; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary:hover:not(:disabled) {
+  background:   var(--primary-dark, #1D4ED8);
+  border-color: var(--primary-dark, #1D4ED8);
+}
+.btn-outline:hover:not(:disabled) {
+  background:   var(--bg);
+  border-color: var(--primary);
+  color:        var(--primary);
+}
+.input { font-family: inherit; }
+.input::placeholder { color: var(--text-muted); }
+select.input {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2rem;
+}
+textarea.input {
+  resize: vertical;
+  min-height: 80px;
+}
+/* Mobile : boutons pleine largeur (ancienne règle d'ApplyOffer.css, appliquée
+   jusqu'ici à tous les .btn, landing comprise). Préfixe « html » : elle
+   l'emportait aussi sur des règles de pages chargées avant elle. */
+@media (max-width: 600px) {
+  html .btn { width: 100%; }
+}
+
 /* ─── Layout ───────────────────────────────────────────────────────────────── */
-.app-layout {
+html .app-layout {
   display: flex;
   min-height: 100vh;
   overflow-x: hidden;
 }
 
 
-.main-content {
+html .main-content {
 
   flex: 1;
   margin-left: 260px; /* fixed sidebar offset */
@@ -255,7 +479,7 @@ body {
 }
 
 
-.page-content {
+html .page-content {
   width: 100%;
   padding: 24px;
   overflow-x: hidden;
@@ -268,23 +492,23 @@ body {
 @keyframes slideIn { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @keyframes pulse   { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
-.fade-in  { animation: fadeIn  0.3s ease; }
-.slide-in { animation: slideIn 0.3s ease; }
+html .fade-in  { animation: fadeIn  0.3s ease; }
+html .slide-in { animation: slideIn 0.3s ease; }
 
 /* ─── RTL Support ──────────────────────────────────────────────────────────── */
-[dir="rtl"] .main-content { margin-left: 0; margin-right: 260px; }
+html[dir="rtl"] .main-content { margin-left: 0; margin-right: 260px; }
 
-[dir="rtl"] .btn { flex-direction: row-reverse; }
+html[dir="rtl"] .btn { flex-direction: row-reverse; }
 
 /* ─── Responsive ───────────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
-  .main-content  { margin-left: 0; }
-  .page-content  { padding: 1rem; }
-  [dir="rtl"] .main-content { margin-right: 0; }
+  html .main-content  { margin-left: 0; }
+  html .page-content  { padding: 1rem; }
+  html[dir="rtl"] .main-content { margin-right: 0; }
 }
 
 @media (max-width: 520px) {
-  .page-content {
+  html .page-content {
     padding-left: 0.75rem;
     padding-right: 0.75rem;
   }
@@ -292,16 +516,16 @@ body {
 
 
 /* ─── Dashboard commun ─────────────────────────────────────────────────────── */
-.stats-row {
+html .stats-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1.25rem;
   margin-bottom: 1.5rem;
 }
 
-.stat-box { display: flex; align-items: center; gap: 1rem; }
+html .stat-box { display: flex; align-items: center; gap: 1rem; }
 
-.stat-box-icon {
+html .stat-box-icon {
   width:           48px;
   height:          48px;
   border-radius:   var(--radius-sm);
@@ -312,20 +536,20 @@ body {
   flex-shrink:     0;
 }
 
-.stat-box-value { display: block; font-size: 1.625rem; font-weight: 800; color: var(--text); }
-.stat-box-label { display: block; font-size: 0.8125rem; color: var(--text-secondary); }
+html .stat-box-value { display: block; font-size: 1.625rem; font-weight: 800; color: var(--text); }
+html .stat-box-label { display: block; font-size: 0.8125rem; color: var(--text-secondary); }
 
-.section-card { margin-bottom: 1.5rem; }
+html .section-card { margin-bottom: 1.5rem; }
 
-.section-card-header {
+html .section-card-header {
   display:        flex;
   justify-content: space-between;
   align-items:    center;
   margin-bottom:  1.25rem;
 }
-.section-card-header h2 { font-size: 1rem; font-weight: 700; }
+html .section-card-header h2 { font-size: 1rem; font-weight: 700; }
 
-.link-more {
+html .link-more {
   display:         flex;
   align-items:     center;
   gap:             0.375rem;
@@ -335,31 +559,31 @@ body {
   text-decoration: none;
 }
 
-.card-title { font-size: 1rem; font-weight: 700; margin-bottom: 1.25rem; }
+html .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 1.25rem; }
 
-.dashboard-grid-2 {
+html .dashboard-grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.5rem;
 }
 
-.offers-grid {
+html .offers-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1.25rem;
 }
 
-.offer-mini-card {
+html .offer-mini-card {
   border:        1px solid var(--border);
   border-radius: var(--radius-sm);
   padding:       1.125rem;
   transition:    var(--transition);
 }
-.offer-mini-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+html .offer-mini-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
 
-.offer-mini-header { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; }
+html .offer-mini-header { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; }
 
-.offer-mini-logo {
+html .offer-mini-logo {
   width:           38px;
   height:          38px;
   border-radius:   var(--radius-sm);
@@ -372,10 +596,10 @@ body {
   flex-shrink:     0;
 }
 
-.offer-mini-header h4 { font-size: 0.875rem; font-weight: 700; }
-.offer-mini-header span { font-size: 0.75rem; color: var(--text-secondary); }
+html .offer-mini-header h4 { font-size: 0.875rem; font-weight: 700; }
+html .offer-mini-header span { font-size: 0.75rem; color: var(--text-secondary); }
 
-.offer-mini-location {
+html .offer-mini-location {
   display:       flex;
   align-items:   center;
   gap:           0.25rem;
@@ -384,26 +608,26 @@ body {
   margin-bottom: 0.75rem;
 }
 
-.offer-mini-skills { display: flex; gap: 0.375rem; flex-wrap: wrap; }
+html .offer-mini-skills { display: flex; gap: 0.375rem; flex-wrap: wrap; }
 
-.pie-wrapper { display: flex; align-items: center; gap: 1rem; }
+html .pie-wrapper { display: flex; align-items: center; gap: 1rem; }
 
-.pie-legend { display: flex; flex-direction: column; gap: 0.625rem; flex: 1; }
+html .pie-legend { display: flex; flex-direction: column; gap: 0.625rem; flex: 1; }
 
-.pie-legend-item {
+html .pie-legend-item {
   display:     flex;
   align-items: center;
   gap:         0.5rem;
   font-size:   0.8125rem;
   color:       var(--text-secondary);
 }
-.pie-legend-item strong { margin-left: auto; color: var(--text); }
+html .pie-legend-item strong { margin-left: auto; color: var(--text); }
 
-.pie-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+html .pie-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-.interview-list { display: flex; flex-direction: column; gap: 0.875rem; }
+html .interview-list { display: flex; flex-direction: column; gap: 0.875rem; }
 
-.interview-item {
+html .interview-item {
   display:       flex;
   align-items:   center;
   gap:           0.875rem;
@@ -412,15 +636,30 @@ body {
   border-radius: var(--radius-sm);
 }
 
-.interview-icon { font-size: 1.5rem; }
-.interview-item h4 { font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.125rem; }
-.interview-item span { font-size: 0.75rem; color: var(--text-secondary); }
-.interview-item .badge { margin-left: auto; }
+html .interview-icon { font-size: 1.5rem; }
+html .interview-item h4 { font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.125rem; }
+html .interview-item span { font-size: 0.75rem; color: var(--text-secondary); }
+html .interview-item .badge { margin-left: auto; }
 
 @media (max-width: 1024px) {
-  .stats-row, .offers-grid { grid-template-columns: repeat(2, 1fr); }
-  .dashboard-grid-2 { grid-template-columns: 1fr; }
+  html .stats-row, html .offers-grid { grid-template-columns: repeat(2, 1fr); }
+  html .dashboard-grid-2 { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .stats-row, .offers-grid { grid-template-columns: 1fr; }
+  html .stats-row, html .offers-grid { grid-template-columns: 1fr; }
+}
+
+/* ─── Mouvements réduits (WCAG 2.3.3 / 2.2.2) ──────────────────────────────────
+   Préférence système « réduire les animations » : ni animation, ni transition,
+   ni défilement fluide. Durée quasi nulle plutôt que « none » : les
+   événements animationend / transitionend restent émis. Les animations
+   framer-motion sont coupées par <MotionConfig reducedMotion="user"> (main.jsx). */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration:        0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration:       0.01ms !important;
+    scroll-behavior:           auto !important;
+  }
 }

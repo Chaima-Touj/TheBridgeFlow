@@ -12,6 +12,8 @@ import { offersService } from "../../services/offers.service.js";
 import "./StudentDashboard.css";
 import "./AdminFormations.css";
 import "./AdminOffers.css";
+import "./AdminUsers.css";
+import "./AdminStatistics.css";
 
 const TYPES = ["stage", "PFE", "alternance", "formation", "vidéo"];
 

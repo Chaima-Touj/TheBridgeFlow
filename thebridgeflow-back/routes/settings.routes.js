@@ -2,6 +2,7 @@ import express from "express";
 import { protect, authorize } from "../middleware/auth.middleware.js";
 import {
   getSettings,
+  getAdminSettings,
   updateSettings,
   addTestimonialVideo,
   updateTestimonialVideo,
@@ -12,7 +13,10 @@ import {
 const router = express.Router();
 
 // ─── Lecture — publique (landing page) ──────────────────────────────────────
+// Miniatures base64 remplacées par leur adresse /api/images (voir utils/storedImage.js).
 router.get("/", getSettings);
+// Document complet (base64 compris) pour les formulaires du dashboard.
+router.get("/admin", protect, authorize("admin"), getAdminSettings);
 
 // ─── Écriture — réservée à l'admin ──────────────────────────────────────────
 router.patch("/", protect, authorize("admin"), updateSettings);

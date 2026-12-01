@@ -4,7 +4,9 @@ import { useTranslation } from "react-i18next";
 import { CalendarDays, MapPin } from "lucide-react";
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import { eventsService } from "../../services/events.service.js";
+import "./StudentDashboard.css";
 import "../Events.css";
+import "./AdminStatistics.css";
 
 export default function MyEvents() {
   const { t, i18n } = useTranslation();

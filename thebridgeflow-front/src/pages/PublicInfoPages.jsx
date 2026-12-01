@@ -14,7 +14,7 @@ import { PHONE_NUMBER } from "../utils/phoneDisplay.jsx";
 import { useDocumentMeta } from "../hooks/useDocumentMeta.js";
 import { useRecaptchaCheckbox } from "../hooks/useRecaptchaCheckbox.jsx";
 import BrandName from "../components/common/BrandName.jsx";
-import { toTestimonialItem } from "../utils/testimonialMedia.js";
+import { resolveMediaUrl, toTestimonialItem } from "../utils/testimonialMedia.js";
 import { BRAND_NAME } from "../constants/brand.js";
 import "./PublicInfoPages.css";
 
@@ -35,7 +35,7 @@ export default function PublicInfoPage({ type }) {
   useEffect(() => {
     if (type !== "testimonials") return;
     settingsService.get().then(({ data }) => setVideos(data.testimonialVideos || [])).catch(() => setVideos([]));
-    feedbacksService.getScreenshots().then(({ data }) => setScreenshots(data.map((item) => ({ id: item._id, src: item.imageUrl })))).catch(() => setScreenshots([]));
+    feedbacksService.getScreenshots().then(({ data }) => setScreenshots(data.map((item) => ({ id: item._id, src: resolveMediaUrl(item.imageUrl) })))).catch(() => setScreenshots([]));
   }, [type]);
 
   const handleContact = async (event) => {
@@ -61,15 +61,18 @@ export default function PublicInfoPage({ type }) {
     }
   };
 
+  // Un seul <main> par page, titre h1 compris ; l'en-tête de page n'est pas un
+  // <header> (qui ferait une seconde bannière à côté de celle du site).
   return <div className="public-info-page">
     <SiteNavbar />
-    {type === "about" ? <AboutSection id="about-page" /> : <>
-      <header className={`public-info-hero${type === "contact" ? " public-info-hero--contact" : ""}${type === "testimonials" ? " public-info-hero--testimonials" : ""}`}>
+    <main id="main-content" tabIndex={-1}>
+    {type === "about" ? <AboutSection id="about-page" headingLevel={1} /> : <>
+      <div className={`public-info-hero${type === "contact" ? " public-info-hero--contact" : ""}${type === "testimonials" ? " public-info-hero--testimonials" : ""}`}>
         <span>{type === "testimonials" ? title : t("landing.contactBadge")}</span>
         <h1>{title}</h1>
         {type === "contact" && <p>{t("landing.contactSub")}</p>}
-      </header>
-      <main className={`public-info-content${type === "testimonials" ? " public-info-content--testimonials" : ""}`}>
+      </div>
+      <div className={`public-info-content${type === "testimonials" ? " public-info-content--testimonials" : ""}`}>
         {type === "testimonials" && <section className="pi-testimonials">
           {[["formation", t("landing.testiFormationTitle"), t("landing.testiFormationSub")], ["summer-camp", t("landing.testiSummerCampTitle"), t("landing.testiSummerCampSub")], ["pfe", t("landing.testiPfeTitle"), t("landing.testiPfeSub")]].map(([category, sectionTitle, subtitle]) => <VideoTestimonialCarousel key={category} sectionId={`public-testimonials-${category}`} items={videos.filter((item) => item.category === category).map((item) => toTestimonialItem(item))} title={sectionTitle} subtitle={subtitle} ctaLabel={t("testimonials.ctaDefault")} ctaHref="/formations" />)}
           <TestimonialsScreenshotCarousel title={t("landing.screenshotTestiTitle")} subtitle={t("landing.screenshotTestiSub")} items={screenshots} />
@@ -92,7 +95,7 @@ export default function PublicInfoPage({ type }) {
                 <span>{location.label}<small>{location.address}</small></span><FiArrowUpRight aria-hidden="true" />
               </a>)}
             </div>
-            <div className="pi-contact__socials" aria-label="Social media">
+            <div className="pi-contact__socials" role="group" aria-label={t("landing.socialLinks")}>
               <a href="https://www.facebook.com/9antra.tn" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FiFacebook /></a>
               <a href="https://www.linkedin.com/company/9antra-tn-the-bridge/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FiLinkedin /></a>
               <a href="https://www.instagram.com/9antra.tn_the_bridge/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><FiInstagram /></a>
@@ -109,7 +112,10 @@ export default function PublicInfoPage({ type }) {
               </div>
               <label>{t("landing.contactSubject")}<input required value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} placeholder={t("landing.contactSubject")} /></label>
               <label>{t("landing.contactMessage")}<textarea required rows={6} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder={t("landing.contactMessage")} /></label>
-              {sent && <p className="pi-contact__notice pi-contact__notice--success" role="status">{t("landing.contactSuccess")}</p>}
+              {/* Annonce du succès : zone toujours présente (sr-only, hors de la
+                  grille du formulaire) ; le message visible n'est pas relu. */}
+              <p className="sr-only" role="status">{sent ? t("landing.contactSuccess") : ""}</p>
+              {sent && <p className="pi-contact__notice pi-contact__notice--success" aria-hidden="true">{t("landing.contactSuccess")}</p>}
               {error && <p className="pi-contact__notice pi-contact__notice--error" role="alert">{error}</p>}
               {captcha.widget}
               <button className="btn btn-primary" type="submit" disabled={sending}>
@@ -118,7 +124,8 @@ export default function PublicInfoPage({ type }) {
             </form>
           </div>
         </section>}
-      </main>
+      </div>
     </>}
+    </main>
   </div>;
 }

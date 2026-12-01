@@ -43,7 +43,7 @@
 }
 .lp-footer__socials a:hover { background: var(--primary); color: white; }
 .lp-footer__col { display: flex; flex-direction: column; gap: 0.6rem; }
-.lp-footer__col h4 {
+.lp-footer__col .lp-footer__heading {
   position: relative;
   width: fit-content;
   font-size: 0.95rem;
@@ -52,7 +52,7 @@
   margin: 0 0 0.45rem;
   padding-bottom: 0.65rem;
 }
-.lp-footer__col h4::after {
+.lp-footer__col .lp-footer__heading::after {
   content: "";
   position: absolute;
   inset-inline-start: 0;

@@ -11,6 +11,9 @@ import { usePhoneRequirement } from "../hooks/usePhoneRequirement.jsx";
 import { useDocumentMeta } from "../hooks/useDocumentMeta.js";
 import { BRAND_NAME } from "../constants/brand.js";
 import { resolveDriveThumbnailProxyUrl, resolveDriveUrl } from "../constants/videoUrls.js";
+// En-tête « fp-hero » partagé avec la page Formations (avant Events.css, comme
+// dans l'ancien bundle unique) : nécessaire depuis le chargement page par page.
+import "./FormationsPage.css";
 import "./Events.css";
 
 function formatDate(value, language, timezone) {

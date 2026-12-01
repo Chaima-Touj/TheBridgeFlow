@@ -1,13 +1,28 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useLayoutEffect } from "react";
 
 const ThemeContext = createContext(null);
 
-export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
+// localStorage peut être bloqué (navigation privée stricte, cookies
+// désactivés) : le thème clair s'applique alors sans faire planter l'app.
+function readStoredTheme() {
+  try {
+    return localStorage.getItem("theme") === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
 
-  useEffect(() => {
+export function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState(readStoredTheme);
+
+  // Avant l'affichage (layout effect) : pas d'image claire furtive en mode sombre.
+  useLayoutEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("theme", theme);
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      // stockage indisponible : le thème vaut pour cette visite
+    }
   }, [theme]);
 
   const toggleTheme = () => setTheme((t) => (t === "light" ? "dark" : "light"));

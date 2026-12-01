@@ -446,7 +446,8 @@
     "close": "Close",
     "back": "Back",
     "clearSearch": "Clear search",
-    "whatsappPrefill": "Hello, welcome to 9antra.tn!\n- I'm interested in your platform, could you tell me more?\n- What exactly is 9antra.tn?\n- What trainings do you offer?"
+    "whatsappPrefill": "Hello, welcome to 9antra.tn!\n- I'm interested in your platform, could you tell me more?\n- What exactly is 9antra.tn?\n- What trainings do you offer?",
+    "skipToContent": "Skip to main content"
   },
   "sidebar": {
     "roles": {
@@ -478,6 +479,7 @@
       "events": "Events",
       "ceremony": "Ceremony",
       "feedbacks": "Feedbacks",
+      "studentWorks": "Presentations & reports",
       "messages": "Messaging",
       "pfePack": "PFE Pack",
       "notifications": "Notifications",
@@ -487,8 +489,7 @@
       "stats": "Statistics",
       "quickNewUser": "New user",
       "quickImportData": "Import data",
-      "contactMessages": "Website messages",
-      "studentWorks": "Presentations & reports",
+      "contactMessages": "Website messages"
     },
     "settings": "Settings",
     "quickActionsHeading": "QUICK ACTIONS",
@@ -1076,6 +1077,8 @@
     "footerTerms": "Terms",
     "footerFAQ": "FAQ",
     "footerNews": "News",
+    "footerPresentations": "PFE presentations",
+    "footerReports": "Internship & PFE reports",
     "footerGuides": "Guides",
     "footerHelp": "Help",
     "footerMentions": "Legal notices",
@@ -1104,9 +1107,7 @@
     "contactError": "The message could not be sent. Please try again.",
     "footerContact": "Contact",
     "aboutSeoDescription": "Discover 9antra.tn: hands-on training, internship offers and final-year project support that help students build their professional journey.",
-    "contactSeoDescription": "A question about a training program, an internship or the PFE Pack? Contact the 9antra.tn team by form, email or phone, in Tunis or Sousse.",
-    "footerPresentations": "PFE presentations",
-    "footerReports": "Internship & PFE reports",
+    "contactSeoDescription": "A question about a training program, an internship or the PFE Pack? Contact the 9antra.tn team by form, email or phone, in Tunis or Sousse."
   },
   "settings": {
     "pageTitle": "Settings",
@@ -2429,7 +2430,8 @@
     "message": "We use cookies and local storage for sign-in, your preferences (theme, language), visit statistics (Google Analytics), and sign-in via Google or Facebook.",
     "accept": "Accept",
     "refuse": "Decline",
-    "privacyLink": "Learn more"
+    "privacyLink": "Learn more",
+    "title": "Cookies"
   },
   "ceremony": {
     "badge": "Ceremony",
@@ -3024,6 +3026,11 @@
     "seoTitle": "Summer Camp: your summer internship, with guidance | 9antra.tn",
     "seoDescription": "9antra.tn Summer Camp: make the most of your summer to train, practice and develop your technical skills with guidance tailored to your goals."
   },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "message": "This page could not be displayed. Reload it to try again.",
+    "reload": "Reload the page"
+  },
   "studentWorks": {
     "presentationsSeoTitle": "PFE presentations — 9antra.tn",
     "presentationsTitle": "Our students’ PFE presentations",
@@ -3075,6 +3082,20 @@
     "loginToDownloadDescription": "Create a free account or sign in to download this report.",
     "createAccount": "Create account",
     "login": "Sign in",
-    "close": "Close dialog"
+    "close": "Close dialog",
+    "viewer": {
+      "label": "PDF reader: {{title}}",
+      "pageOf": "Page {{page}} of {{total}}",
+      "loading": "Loading the document…",
+      "error": "This PDF cannot be displayed right now.",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "page": "Page {{page}}"
+    }
+  },
+  "googleAuth": {
+    "continue": "Continue with Google",
+    "unavailable": "Google sign-in coming soon",
+    "error": "Google sign-in failed. Please try again."
   }
 }

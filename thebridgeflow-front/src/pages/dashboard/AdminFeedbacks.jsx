@@ -605,7 +605,7 @@ export default function AdminFeedbacks() {
   // ── Chargement initial (les 2 sources, une seule fois — la page bascule
   //    ensuite entre onglets sans refetch, sauf après une action CRUD) ──────
   const loadTestimonials = useCallback(() => {
-    settingsService.get()
+    settingsService.getAdmin()
       .then(({ data }) => {
         setTestimonials(data.testimonialVideos || []);
         const action = data.actionVideo || {};

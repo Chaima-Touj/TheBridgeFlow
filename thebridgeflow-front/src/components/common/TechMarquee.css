@@ -52,10 +52,38 @@
   width: max-content;
   animation: tm-scroll 38s linear infinite;
 }
-/* Pause au survol — vitesse lente par défaut, l'utilisateur peut "figer" pour lire */
-.tm-marquee:hover .tm-marquee__track {
+/* Pause au survol, au focus clavier (bouton) et via le bouton pause
+   (WCAG 2.2.2) — vitesse lente par défaut, l'utilisateur peut "figer" pour lire */
+.tm-marquee-wrap:hover .tm-marquee__track,
+.tm-marquee-wrap:focus-within .tm-marquee__track,
+.tm-marquee-wrap.is-paused .tm-marquee__track {
   animation-play-state: paused;
 }
+
+/* Bouton pause/lecture posé sur le bord en fondu de la bande (hors du
+   masque) : aucune hauteur ajoutée à la section. */
+.tm-marquee-wrap { position: relative; }
+.tm-marquee__toggle {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  inset-inline-end: 0.5rem;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border-input, #7C8BA1);
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+}
+.tm-marquee__toggle:hover { box-shadow: var(--shadow-md); }
+.tm-marquee__toggle:focus-visible { outline: 3px solid var(--focus-ring, #1D4ED8); outline-offset: 2px; }
+.tm-marquee__toggle svg { width: 14px; height: 14px; }
 
 @keyframes tm-scroll {
   from { transform: translateX(0); }
@@ -97,8 +125,10 @@
   white-space: nowrap;
 }
 
+/* Animation coupée : le bouton pause n'a plus d'utilité. */
 @media (prefers-reduced-motion: reduce) {
   .tm-marquee__track { animation: none; }
+  .tm-marquee__toggle { display: none; }
 }
 
 @media (max-width: 640px) {

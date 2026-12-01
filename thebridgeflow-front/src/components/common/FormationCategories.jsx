@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { FiChevronLeft, FiChevronRight, FiStar } from "react-icons/fi";
 import { FORMATION_CATEGORIES } from "../../constants/formationCategories.js";
+import { scrollBehavior } from "../../utils/scrollToSection.js";
 import "./FormationCategories.css";
 
 /**
@@ -47,7 +48,7 @@ export default function FormationCategories({ formations }) {
   }, [updateScrollState, formations]);
 
   const scrollByStep = (dir) => {
-    trackRef.current?.scrollBy({ left: dir * 200, behavior: "smooth" });
+    trackRef.current?.scrollBy({ left: dir * 200, behavior: scrollBehavior() });
   };
 
   return (
@@ -69,7 +70,7 @@ export default function FormationCategories({ formations }) {
 
         <div className="fcat-row">
           {hasOverflow && (
-            <button type="button" className="fcat-arrow" onClick={() => scrollByStep(-1)} aria-label={t("testimonials.prev")}>
+            <button type="button" className="fcat-arrow" onClick={() => scrollByStep(-1)} aria-label={t("landing.categoriesPrev")}>
               <FiChevronLeft size={18} />
             </button>
           )}
@@ -78,16 +79,16 @@ export default function FormationCategories({ formations }) {
             {FORMATION_CATEGORIES.map((cat) => {
               const Icon = cat.icon;
               return (
+                // Nom du lien = texte visible (catégorie + nombre de formations).
                 <Link
                   to="/formations"
                   key={cat.key}
                   className="fcat-item"
-                  aria-label={t(cat.labelKey)}
                 >
                   <span className="fcat-item__sparkle fcat-item__sparkle--1" aria-hidden="true"><FiStar /></span>
                   <span className="fcat-item__sparkle fcat-item__sparkle--2" aria-hidden="true"><FiStar /></span>
                   <span className="fcat-item__circle">
-                    <Icon size={34} />
+                    <Icon size={34} aria-hidden="true" />
                   </span>
                   <span className="fcat-item__label">{t(cat.labelKey)}</span>
                   <span className="fcat-item__count">({counts[cat.key] ?? 0})</span>
@@ -97,7 +98,7 @@ export default function FormationCategories({ formations }) {
           </div>
 
           {hasOverflow && (
-            <button type="button" className="fcat-arrow" onClick={() => scrollByStep(1)} aria-label={t("testimonials.next")}>
+            <button type="button" className="fcat-arrow" onClick={() => scrollByStep(1)} aria-label={t("landing.categoriesNext")}>
               <FiChevronRight size={18} />
             </button>
           )}

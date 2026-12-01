@@ -38,7 +38,8 @@ export function invalidateDriveVideoAllowlist() {
 
 async function getAllowedVideoIds() {
   if (Date.now() - allowlist.loadedAt < ALLOWLIST_TTL_MS) return allowlist.ids;
-  const settings = await SiteSettings.findOne().select("testimonialVideos").lean();
+  // Seuls les liens servent ici : jamais les miniatures (plusieurs Mo de base64).
+  const settings = await SiteSettings.findOne().select("testimonialVideos.url testimonialVideos.driveUrl").lean();
   const ids = new Set();
   for (const video of settings?.testimonialVideos || []) {
     for (const url of [video.url, video.driveUrl]) {

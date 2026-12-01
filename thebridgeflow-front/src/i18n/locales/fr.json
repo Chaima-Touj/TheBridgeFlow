@@ -446,7 +446,8 @@
     "close": "Fermer",
     "back": "Retour",
     "clearSearch": "Effacer la recherche",
-    "whatsappPrefill": "Bonjour, bienvenue chez 9antra.tn !\n- Je suis intéressé(e) par votre plateforme, pouvez-vous m'en dire plus ?\n- Qu'est-ce que 9antra.tn exactement ?\n- Quelles formations proposez-vous ?"
+    "whatsappPrefill": "Bonjour, bienvenue chez 9antra.tn !\n- Je suis intéressé(e) par votre plateforme, pouvez-vous m'en dire plus ?\n- Qu'est-ce que 9antra.tn exactement ?\n- Quelles formations proposez-vous ?",
+    "skipToContent": "Aller au contenu principal"
   },
   "sidebar": {
     "roles": {
@@ -478,6 +479,7 @@
       "events": "Événements",
       "ceremony": "Cérémonie",
       "feedbacks": "Feedbacks",
+      "studentWorks": "Présentations & rapports",
       "pfePack": "Pack PFE",
       "messages": "Messagerie",
       "notifications": "Notifications",
@@ -487,8 +489,7 @@
       "stats": "Statistiques",
       "quickNewUser": "Nouvel utilisateur",
       "quickImportData": "Importer données",
-      "contactMessages": "Messages du site",
-      "studentWorks": "Présentations & rapports",
+      "contactMessages": "Messages du site"
     },
     "settings": "Paramètres",
     "quickActionsHeading": "ACTIONS RAPIDES",
@@ -1076,6 +1077,8 @@
     "footerTerms": "Conditions",
     "footerFAQ": "FAQ",
     "footerNews": "Actualités",
+    "footerPresentations": "Présentations PFE",
+    "footerReports": "Rapports de stage & PFE",
     "footerGuides": "Guides",
     "footerHelp": "Aide",
     "footerMentions": "Mentions légales",
@@ -1104,9 +1107,7 @@
     "contactError": "Le message n'a pas pu être envoyé. Veuillez réessayer.",
     "footerContact": "Contact",
     "aboutSeoDescription": "Découvrez 9antra.tn : formations pratiques, offres de stage et accompagnement PFE pour aider les étudiants à construire leur parcours professionnel.",
-    "contactSeoDescription": "Une question sur une formation, un stage ou le Pack PFE ? Contactez l'équipe 9antra.tn par formulaire, e-mail ou téléphone, à Tunis ou à Sousse.",
-    "footerPresentations": "Présentations PFE",
-    "footerReports": "Rapports de stage & PFE",
+    "contactSeoDescription": "Une question sur une formation, un stage ou le Pack PFE ? Contactez l'équipe 9antra.tn par formulaire, e-mail ou téléphone, à Tunis ou à Sousse."
   },
   "settings": {
     "pageTitle": "Paramètres",
@@ -2429,7 +2430,8 @@
     "message": "Nous utilisons des cookies et un stockage local pour la connexion, vos préférences (thème, langue), des statistiques de visite (Google Analytics) et la connexion via Google ou Facebook.",
     "accept": "Accepter",
     "refuse": "Refuser",
-    "privacyLink": "En savoir plus"
+    "privacyLink": "En savoir plus",
+    "title": "Cookies"
   },
   "ceremony": {
     "badge": "Cérémonie",
@@ -3024,6 +3026,11 @@
     "seoTitle": "Summer Camp : ton stage d'été accompagné | 9antra.tn",
     "seoDescription": "Summer Camp 9antra.tn : profite de l’été pour te former, pratiquer et développer tes compétences techniques avec un accompagnement adapté à tes objectifs."
   },
+  "errorBoundary": {
+    "title": "Une erreur est survenue",
+    "message": "Cette page n'a pas pu s'afficher. Rechargez-la pour réessayer.",
+    "reload": "Recharger la page"
+  },
   "studentWorks": {
     "presentationsSeoTitle": "Présentations PFE — 9antra.tn",
     "presentationsTitle": "Présentations PFE de nos étudiants",
@@ -3075,6 +3082,20 @@
     "loginToDownloadDescription": "Créez un compte gratuit ou connectez-vous pour télécharger ce rapport.",
     "createAccount": "Créer un compte",
     "login": "Se connecter",
-    "close": "Fermer la fenêtre"
+    "close": "Fermer la fenêtre",
+    "viewer": {
+      "label": "Lecteur PDF : {{title}}",
+      "pageOf": "Page {{page}} sur {{total}}",
+      "loading": "Chargement du document…",
+      "error": "Impossible d’afficher ce PDF pour le moment.",
+      "zoomOut": "Réduire le zoom",
+      "zoomIn": "Augmenter le zoom",
+      "page": "Page {{page}}"
+    }
+  },
+  "googleAuth": {
+    "continue": "Continuer avec Google",
+    "unavailable": "Connexion Google bientôt disponible",
+    "error": "Connexion Google impossible. Réessayez."
   }
 }

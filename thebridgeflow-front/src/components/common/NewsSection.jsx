@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CalendarDays, ImageOff, Newspaper, UserRound } from "lucide-react";
 import { newsService } from "../../services/news.service.js";
 import { resolveDriveThumbnailProxyUrl, resolveDriveUrl } from "../../constants/videoUrls.js";
+import { resolveMediaUrl } from "../../utils/testimonialMedia.js";
+import { contentLangProps } from "../../utils/contentLang.js";
 import "./NewsSection.css";
 
 function formatDate(iso, lang) {
@@ -17,8 +19,11 @@ function formatDate(iso, lang) {
 
 function NewsCard({ article, lang, authorLabel, readLabel, standalone }) {
   const [imageFailed, setImageFailed] = useState(false);
-  const imageUrl = resolveDriveThumbnailProxyUrl(article.image) || resolveDriveUrl(article.image, "image");
+  // Drive : proxy de l'API ; image enregistrée en base : /api/images/… ; sinon inchangée.
+  const imageUrl = resolveDriveThumbnailProxyUrl(article.image) || resolveMediaUrl(resolveDriveUrl(article.image, "image"));
   const Heading = standalone ? "h2" : "h3";
+  // Articles saisis en français : langue indiquée hors interface FR.
+  const articleLang = contentLangProps(lang);
 
   return (
     <article className="news-card">
@@ -37,7 +42,7 @@ function NewsCard({ article, lang, authorLabel, readLabel, standalone }) {
                 onError={() => setImageFailed(true)}
               />
             : <div className="news-card__image-fallback" aria-hidden="true"><ImageOff size={30} /></div>}
-          <span className="news-card__category">{article.category}</span>
+          <span className="news-card__category" {...articleLang}>{article.category}</span>
         </div>
         <div className="news-card__body">
           <div className="news-card__meta">
@@ -50,8 +55,8 @@ function NewsCard({ article, lang, authorLabel, readLabel, standalone }) {
               {authorLabel}
             </span>
           </div>
-          <Heading className="news-card__title">{article.title}</Heading>
-          {article.excerpt && <p className="news-card__excerpt">{article.excerpt}</p>}
+          <Heading className="news-card__title" {...articleLang}>{article.title}</Heading>
+          {article.excerpt && <p className="news-card__excerpt" {...articleLang}>{article.excerpt}</p>}
           <span className="news-card__read-more">
             {readLabel}<ArrowRight size={16} aria-hidden="true" />
           </span>
@@ -85,7 +90,7 @@ export default function NewsSection({ lang = "fr", standalone = false, limit }) 
   if (!standalone && !loading && articles.length === 0) return null;
 
   return (
-    <section id="news" className={`news-section${standalone ? " news-section--standalone" : ""}`}>
+    <section id="news" className={`news-section${standalone ? " news-section--standalone" : ""}`} aria-busy={loading}>
       <div className="news-section__inner">
         <div className="news-header">
           {/* Étiquette gardée seulement en tête de la page /blog (titre h1) :
@@ -100,7 +105,8 @@ export default function NewsSection({ lang = "fr", standalone = false, limit }) 
         </div>
 
         {loading ? (
-          <div className="news-grid" aria-label={t("news.loading")}>
+          <div className="news-grid" role="status">
+            <span className="sr-only">{t("news.loading")}</span>
             {Array.from({ length: limit || 3 }).map((_, i) => (
               <div key={i} className="news-card news-card--skeleton" aria-hidden="true" />
             ))}

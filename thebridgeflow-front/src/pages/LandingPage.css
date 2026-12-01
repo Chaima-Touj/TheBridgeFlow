@@ -16,8 +16,8 @@
      visible sur mobile (barre d'adresse déployée), vh en repli. */
   min-height: min(100vh, 800px);
   min-height: min(100svh, 800px);
-  /* Reste le fond visible tant que la vidéo n'a pas chargé (connexion lente,
-     erreur réseau...) — fallback naturel, pas besoin d'image poster dédiée. */
+  /* Reste le fond visible tant que le poster (public/videos/hero-poster.webp)
+     ou la vidéo n'a pas chargé (connexion lente, erreur réseau...). */
   background: linear-gradient(160deg, #f0f7ff 0%, #e8f4fd 40%, #f0f0ff 100%);
   display: flex;
   align-items: center;
@@ -35,6 +35,45 @@
   object-fit:    cover;
   z-index:       0;
   pointer-events: none;
+}
+
+/* Bouton lecture/pause de la vidéo d'arrière-plan (WCAG 2.2.2) : coin bas de
+   la zone vidéo (sans texte) sur desktop, au-dessus de l'overlay. */
+.lp-hero__video-toggle {
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: 1.25rem;
+  bottom: 1.25rem;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(15, 23, 42, 0.28);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  color: #0F172A;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.12);
+  transition: background 0.2s ease;
+}
+.lp-hero__video-toggle:hover { background: #fff; }
+.lp-hero__video-toggle:focus-visible { outline: 3px solid var(--focus-ring, #1D4ED8); outline-offset: 2px; }
+.lp-hero__video-toggle svg { width: 18px; height: 18px; }
+[data-theme="dark"] .lp-hero__video-toggle {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(15, 23, 42, 0.82);
+  color: #F1F5F9;
+}
+[data-theme="dark"] .lp-hero__video-toggle:hover { background: #0F172A; }
+/* Sous 900px le texte occupe toute la largeur : coin haut, sous la navbar. */
+@media (max-width: 900px) {
+  .lp-hero__video-toggle {
+    top: calc(var(--public-nav-h) + 0.75rem);
+    bottom: auto;
+    inset-inline-end: 0.75rem;
+    width: 38px;
+    height: 38px;
+  }
 }
 
 /* Overlay dégradé clair (mêmes tons que le fond .lp-hero d'origine),
@@ -598,23 +637,27 @@
 }
 .lp-newsletter__icon  { font-size: 1.75rem; margin-bottom: 0.35rem; }
 .lp-newsletter__title { font-size: 1.25rem; font-weight: 700; color: white; margin-bottom: 0.25rem; }
-.lp-newsletter__sub   { font-size: 0.875rem; color: rgba(255,255,255,0.8); }
+/* Blanc plein : 0.8 d'opacité donnait 3,9:1 sur le bleu (WCAG AA 4,5:1). */
+.lp-newsletter__sub   { font-size: 0.875rem; color: #fff; }
 .lp-newsletter__form  { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 /* Case « Je ne suis pas un robot » sur sa propre ligne, sous le champ et le bouton */
 .lp-newsletter__form .recaptcha-checkbox { flex-basis: 100%; margin: 0; align-items: flex-start; }
 .lp-newsletter__form .recaptcha-checkbox__widget { justify-content: flex-start; }
+/* Contraste WCAG AA : fond bleu foncé opaque (texte blanc 8,7:1, placeholder
+   7,1:1) et contour visible (≥ 3:1) ; même taille qu'avant (padding - 1px
+   pour la bordure). Anneau de focus blanc, visible sur le bleu. */
 .lp-newsletter__input {
-  padding: 0.75rem 1.25rem;
-  border: none;
+  padding: calc(0.75rem - 1px) calc(1.25rem - 1px);
+  border: 1px solid rgba(255,255,255,0.7);
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
   min-width: min(260px, 100%); /* never wider than its container on narrow phones */
   outline: none;
-  background: rgba(255,255,255,0.15);
+  background: #1E40AF;
   color: white;
-  backdrop-filter: blur(4px);
 }
-.lp-newsletter__input::placeholder { color: rgba(255,255,255,0.7); }
+.lp-newsletter__input::placeholder { color: #DBEAFE; opacity: 1; }
+.lp-newsletter__input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .lp-newsletter .btn-primary { background: white; color: var(--primary); font-weight: 700; }
 .lp-newsletter .btn-primary:hover { background: #f0f9ff; }
 

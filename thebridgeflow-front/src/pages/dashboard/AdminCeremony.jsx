@@ -9,7 +9,9 @@ import { downloadCSV, exportSingleTablePDF } from "../../utils/exportTable.js";
 import { ceremonyService } from "../../services/ceremony.service.js";
 import "./StudentDashboard.css";
 import "./AdminFormations.css";
+import "./MesDemandes.css";
 import "./AdminUsers.css";
+import "./AdminStatistics.css";
 
 const STATUS_BADGE = {
   en_attente: "badge-warning",

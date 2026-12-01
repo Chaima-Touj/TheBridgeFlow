@@ -54,8 +54,9 @@ export const getFormationBySlug = asyncHandler(async (req, res) => {
   const formation = await Formation.findOne({ slug: req.params.slug }).select("-__v");
   if (!formation) return res.status(404).json({ message: "Formation introuvable." });
 
-  // Incrémenter le compteur de vues
-  await Formation.findByIdAndUpdate(formation._id, { $inc: { views: 1 } }, { runValidators: false });
+  // Incrémenter le compteur de vues — sans toucher updatedAt : une lecture
+  // n'est pas une modification (date reprise par le sitemap).
+  await Formation.updateOne({ _id: formation._id }, { $inc: { views: 1 } }, { timestamps: false });
 
   res.json(formation);
 });
@@ -64,8 +65,8 @@ export const getFormationById = asyncHandler(async (req, res) => {
   const formation = await Formation.findById(req.params.id).select("-__v");
   if (!formation) return res.status(404).json({ message: "Formation introuvable." });
 
-  // Incrémenter le compteur de vues
-  await Formation.findByIdAndUpdate(formation._id, { $inc: { views: 1 } }, { runValidators: false });
+  // Incrémenter le compteur de vues (sans toucher updatedAt, voir ci-dessus).
+  await Formation.updateOne({ _id: formation._id }, { $inc: { views: 1 } }, { timestamps: false });
 
   res.json(formation);
 });

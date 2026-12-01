@@ -10,6 +10,8 @@ import { useDocumentMeta, truncateForSEO, NOINDEX_FOLLOW } from "../hooks/useDoc
 import { brandedTitle } from "../utils/seoMeta.js";
 import { resolveDriveThumbnailProxyUrl, resolveDriveUrl } from "../constants/videoUrls.js";
 import { isSafeContentUrl } from "../utils/safeContentUrl.js";
+import { resolveMediaUrl } from "../utils/testimonialMedia.js";
+import { contentLangProps } from "../utils/contentLang.js";
 import { BRAND_NAME } from "../constants/brand.js";
 import "./NewsDetailPage.css";
 
@@ -20,19 +22,21 @@ function formatDate(value, language) {
   return new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(date);
 }
 
+// Image d'illustration : même texte que le titre h1 juste en dessous → alt vide.
 function NewsArticleImage({ article }) {
   const [failed, setFailed] = useState(false);
-  const imageUrl = resolveDriveThumbnailProxyUrl(article.image) || resolveDriveUrl(article.image, "image");
+  // Drive : proxy de l'API ; image enregistrée en base : /api/images/… ; sinon inchangée.
+  const imageUrl = resolveDriveThumbnailProxyUrl(article.image) || resolveMediaUrl(resolveDriveUrl(article.image, "image"));
 
   return article.image && !failed
     ? <img
         className="news-detail__image"
         src={imageUrl}
-        alt={article.title}
+        alt=""
         onError={() => setFailed(true)}
       />
-    : <div className="news-detail__image-fallback" aria-label={article.title}>
-        <ImageOff size={42} aria-hidden="true" />
+    : <div className="news-detail__image-fallback" aria-hidden="true">
+        <ImageOff size={42} />
       </div>;
 }
 
@@ -44,6 +48,8 @@ export default function NewsDetailPage() {
   const [loadedId, setLoadedId] = useState(null);
   const [errorKey, setErrorKey] = useState("");
   const isLoading = loading || loadedId !== id;
+  // Article saisi en français : langue indiquée hors interface FR.
+  const articleLang = contentLangProps(i18n.language);
 
   // Article affiché seulement (pas le précédent pendant un chargement).
   // Actualité introuvable ou erreur : page non indexée.
@@ -83,7 +89,7 @@ export default function NewsDetailPage() {
   return (
     <div className="news-detail-page">
       <SiteNavbar />
-      <main className="news-detail-main">
+      <main id="main-content" tabIndex={-1} className="news-detail-main">
         {isLoading ? (
           <div className="news-detail__state" role="status">
             <Loader size="lg" label={t("news.loading")} />
@@ -102,24 +108,24 @@ export default function NewsDetailPage() {
               <Link to="/blog" className="news-detail__back">
                 <ArrowLeft size={17} aria-hidden="true" />{t("news.back")}
               </Link>
-              <span className="news-detail__category">{article.category}</span>
-              <h1>{article.title}</h1>
+              <span className="news-detail__category" {...articleLang}>{article.category}</span>
+              <h1 {...articleLang}>{article.title}</h1>
               <div className="news-detail__meta">
                 <span><CalendarDays size={17} aria-hidden="true" />
                   <time dateTime={article.publishedAt}>{formatDate(article.publishedAt, i18n.language)}</time>
                 </span>
                 <span><UserRound size={17} aria-hidden="true" />{t("landing.newsByAuthor", { author: article.author })}</span>
               </div>
-              {article.excerpt && <p className="news-detail__excerpt">{article.excerpt}</p>}
-              {article.content && <NewsArticleBody content={article.content} className="news-detail__body" />}
+              {article.excerpt && <p className="news-detail__excerpt" {...articleLang}>{article.excerpt}</p>}
+              {article.content && <NewsArticleBody content={article.content} className="news-detail__body" {...articleLang} />}
               {article.conclusion && (
                 <section className="news-detail__section">
                   <h2>{t("news.conclusion")}</h2>
-                  <NewsArticleBody content={article.conclusion} />
+                  <NewsArticleBody content={article.conclusion} {...articleLang} />
                 </section>
               )}
               {article.ctaLabel && isSafeContentUrl(article.ctaUrl) && (
-                <a className="btn btn-primary news-detail__cta" href={article.ctaUrl}>
+                <a className="btn btn-primary news-detail__cta" href={article.ctaUrl} {...articleLang}>
                   {article.ctaLabel}
                 </a>
               )}
@@ -127,7 +133,7 @@ export default function NewsDetailPage() {
                 <section className="news-detail__faq">
                   <h2>{t("news.faq")}</h2>
                   {article.faq.filter(({ question, answer }) => question && answer).map(({ _id, question, answer }, index) => (
-                    <details key={_id || `${question}-${index}`}>
+                    <details key={_id || `${question}-${index}`} {...articleLang}>
                       <summary>{question}</summary>
                       <NewsArticleBody content={answer} />
                     </details>

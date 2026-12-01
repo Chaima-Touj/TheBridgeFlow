@@ -16,6 +16,9 @@ import { buildSkillFormationMatcher } from "../utils/techMatch.js";
 import { offersService, localizeOffer } from "../services/offers.service.js";
 import { usePhoneRequirement } from "../hooks/usePhoneRequirement.jsx";
 import { BRAND_NAME } from "../constants/brand.js";
+// Boutons « op-btn » partagés avec la liste des offres (avant la feuille de la
+// page, comme dans l'ancien bundle unique).
+import "./OffersPage.css";
 import "./PublicOfferDetail.css";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

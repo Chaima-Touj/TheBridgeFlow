@@ -1,8 +1,10 @@
 /* Vidéos de témoignages (SiteSettings.testimonialVideos / actionVideo) :
    lien Google Drive, ou vidéo envoyée depuis le PC de l'admin, enregistrée
-   par le backend sous la forme « /uploads/testimonials/<id>.mp4 ». Ce chemin
-   est servi par le serveur de l'API : on le préfixe par son origine
-   (https://9antra.tn en production, http://localhost:5000 en local). */
+   par le backend sous la forme « /uploads/testimonials/<id>.mp4 ». Images
+   enregistrées en base (base64) : les réponses publiques de l'API donnent
+   à la place leur adresse « /api/images/<type>/<id>?v=<version> ». Ces
+   chemins sont servis par le serveur de l'API : on les préfixe par son
+   origine (https://9antra.tn en production, http://localhost:5000 en local). */
 
 const DEFAULT_API_URL = "http://localhost:5000/api";
 
@@ -15,9 +17,12 @@ const currentApiUrl = () => (typeof import.meta !== "undefined" && import.meta.e
 
 export const isUploadedMedia = (url) => typeof url === "string" && url.startsWith("/uploads/");
 
-// Adresse lisible par le navigateur ; les liens Drive et autres restent inchangés.
+// Image enregistrée en base, servie par GET /api/images/<type>/<id>.
+export const isStoredImagePath = (url) => typeof url === "string" && url.startsWith("/api/images/");
+
+// Adresse lisible par le navigateur ; les liens Drive, base64 et autres restent inchangés.
 export function resolveMediaUrl(url, apiUrl = currentApiUrl()) {
-  return isUploadedMedia(url) ? `${apiOrigin(apiUrl)}${url}` : url;
+  return isUploadedMedia(url) || isStoredImagePath(url) ? `${apiOrigin(apiUrl)}${url}` : url;
 }
 
 // Témoignage vidéo → format attendu par VideoTestimonialCarousel. Options en
@@ -26,7 +31,7 @@ export function toTestimonialItem(video, { apiUrl = currentApiUrl() } = {}) {
   return {
     id: video?._id,
     videoUrl: resolveMediaUrl(video?.url, apiUrl),
-    posterUrl: video?.thumbnail,
+    posterUrl: resolveMediaUrl(video?.thumbnail, apiUrl),
     category: video?.category,
   };
 }

@@ -1,80 +1,108 @@
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { initGA, trackPageView, trackPageVisit } from "./utils/analytics.js";
+import { getConsent, onConsentChange } from "./utils/consent.js";
 import { useAuth } from "./context/AuthContext.jsx";
 import SiteFooter from "./components/common/SiteFooter.jsx";
 import ScrollToTop from "./components/common/ScrollToTop.jsx";
 import CookieBanner from "./components/common/CookieBanner.jsx";
 import Loader from "./components/common/Loader.jsx";
-import LandingPage from "./pages/LandingPage.jsx";
-import Login    from "./pages/auth/Login.jsx";
-import Register from "./pages/auth/Register.jsx";
-import StudentDashboard from "./pages/dashboard/StudentDashboard.jsx";
-import OffersList  from "./pages/offers/OffersList.jsx";
-import OfferDetail from "./pages/offers/OfferDetail.jsx";
-import ApplyOffer  from "./pages/offers/ApplyOffer.jsx";
-import MyApplications from "./pages/applications/MyApplications.jsx";
-import Interviews from "./pages/interviews/Interviews.jsx";
-import Profile from "./pages/dashboard/Profile.jsx";
-import VerifyEmail from "./pages/auth/VerifyEmail.jsx";
-import ForgotPassword from "./pages/auth/ForgotPassword.jsx";
-import ResetPassword from "./pages/auth/ResetPassword.jsx";
-import AIAssistant        from "./pages/ai/AIAssistant.jsx";
-import Settings           from "./pages/settings/Settings.jsx";
-import NotificationsPage  from "./pages/notifications/NotificationsPage.jsx";
-import MessagingPage      from "./pages/messages/MessagingPage.jsx";
-import FormationsPage           from "./pages/FormationsPage";
-import { StudentWorksListPage, StudentWorkDetailPage } from "./pages/StudentWorksPage.jsx";
-import FormationDetail          from "./pages/FormationDetail";
-import OffersPage               from "./pages/OffersPage";
-import PublicOfferDetail        from "./pages/PublicOfferDetail";
-import BlogPage                 from "./pages/BlogPage.jsx";
-import NewsDetailPage           from "./pages/NewsDetailPage.jsx";
-import PricingPage              from "./pages/PricingPage.jsx";
-import PublicInfoPage           from "./pages/PublicInfoPages.jsx";
-import PrivacyPolicy            from "./pages/legal/PrivacyPolicy.jsx";
-import TermsOfUse               from "./pages/legal/TermsOfUse.jsx";
-import LegalNotice              from "./pages/legal/LegalNotice.jsx";
-import GuidesPage                from "./pages/legal/GuidesPage.jsx";
-import HelpPage                 from "./pages/legal/HelpPage.jsx";
-import NotFound                 from "./pages/NotFound.jsx";
-import CeremonyPage             from "./pages/CeremonyPage.jsx";
-import CeremonyProjectDetail    from "./pages/CeremonyProjectDetail.jsx";
-import CeremonyArchives         from "./pages/CeremonyArchives.jsx";
-import CeremonyArchiveDetail    from "./pages/CeremonyArchiveDetail.jsx";
-import EventsPage               from "./pages/EventsPage.jsx";
-import EventDetailPage          from "./pages/EventDetailPage.jsx";
-import EventFeedbackPreviewPage from "./pages/EventFeedbackPreviewPage.jsx";
-import EventSessionAccessPage   from "./pages/EventSessionAccessPage.jsx";
-import NewsletterUnsubscribePage from "./pages/NewsletterUnsubscribePage.jsx";
-import AdminNewsletter from "./pages/dashboard/AdminNewsletter.jsx";
-import PfePackPage from "./pages/PfePackPage.jsx";
-import AdminPfePack from "./pages/dashboard/AdminPfePack.jsx";
-import AdminEvents              from "./pages/dashboard/AdminEvents.jsx";
-import MyEvents                 from "./pages/dashboard/MyEvents.jsx";
-import MyCeremonyProjects       from "./pages/dashboard/MyCeremonyProjects.jsx";
-import DashboardFormations      from "./pages/dashboard/DashboardFormations.jsx";
-import DashboardFormationDetail from "./pages/dashboard/DashboardFormationDetail.jsx";
-import MesDemandes              from "./pages/dashboard/MesDemandes.jsx";
-import AdminDashboard           from "./pages/dashboard/AdminDashboard.jsx";
-import AdminFormations          from "./pages/dashboard/AdminFormations.jsx";
-import AdminOffers              from "./pages/dashboard/AdminOffers.jsx";
-import AdminNews                from "./pages/dashboard/AdminNews.jsx";
-import AdminCeremony            from "./pages/dashboard/AdminCeremony.jsx";
-import AdminFeedbacks           from "./pages/dashboard/AdminFeedbacks.jsx";
-import AdminStudentWorks from "./pages/dashboard/AdminStudentWorks.jsx";
-import AdminUsers               from "./pages/dashboard/AdminUsers.jsx";
-import AdminUserDetail          from "./pages/dashboard/AdminUserDetail.jsx";
-import AdminApplications        from "./pages/dashboard/AdminApplications.jsx";
-import AdminCandidateDossier    from "./pages/dashboard/AdminCandidateDossier.jsx";
-import AdminEnrollmentRequests  from "./pages/dashboard/AdminEnrollmentRequests.jsx";
-import AdminEnrollments         from "./pages/dashboard/AdminEnrollments.jsx";
-import AdminStatistics          from "./pages/dashboard/AdminStatistics.jsx";
-import AdminProfile             from "./pages/dashboard/AdminProfile.jsx";
-import AdminSettings            from "./pages/dashboard/AdminSettings.jsx";
-import AdminParticipationRequests from "./pages/dashboard/AdminParticipationRequests.jsx";
+import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
 
+// Chaque page est un chunk séparé, téléchargé à la première visite de sa
+// route : un visiteur de l'accueil ne charge ni le tableau de bord ni
+// l'administration. Si un chunk manque après un déploiement, main.jsx
+// recharge la page et l'import se résout sans module : on reste alors sur le
+// loader jusqu'au rechargement au lieu d'afficher une erreur.
+const lazyPage = (load) => lazy(() => load().then((mod) => mod ?? new Promise(() => {})));
 
+const LandingPage = lazyPage(() => import("./pages/LandingPage.jsx"));
+const Login    = lazyPage(() => import("./pages/auth/Login.jsx"));
+const Register = lazyPage(() => import("./pages/auth/Register.jsx"));
+const StudentDashboard = lazyPage(() => import("./pages/dashboard/StudentDashboard.jsx"));
+const OffersList  = lazyPage(() => import("./pages/offers/OffersList.jsx"));
+const OfferDetail = lazyPage(() => import("./pages/offers/OfferDetail.jsx"));
+const ApplyOffer  = lazyPage(() => import("./pages/offers/ApplyOffer.jsx"));
+const MyApplications = lazyPage(() => import("./pages/applications/MyApplications.jsx"));
+const Interviews = lazyPage(() => import("./pages/interviews/Interviews.jsx"));
+const Profile = lazyPage(() => import("./pages/dashboard/Profile.jsx"));
+const VerifyEmail = lazyPage(() => import("./pages/auth/VerifyEmail.jsx"));
+const ForgotPassword = lazyPage(() => import("./pages/auth/ForgotPassword.jsx"));
+const ResetPassword = lazyPage(() => import("./pages/auth/ResetPassword.jsx"));
+const AIAssistant        = lazyPage(() => import("./pages/ai/AIAssistant.jsx"));
+const Settings           = lazyPage(() => import("./pages/settings/Settings.jsx"));
+const NotificationsPage  = lazyPage(() => import("./pages/notifications/NotificationsPage.jsx"));
+const MessagingPage      = lazyPage(() => import("./pages/messages/MessagingPage.jsx"));
+const FormationsPage           = lazyPage(() => import("./pages/FormationsPage"));
+const StudentWorksListPage    = lazyPage(() => import("./pages/StudentWorksPage.jsx").then((module) => ({ default: module.StudentWorksListPage })));
+const StudentWorkDetailPage   = lazyPage(() => import("./pages/StudentWorksPage.jsx").then((module) => ({ default: module.StudentWorkDetailPage })));
+const FormationDetail          = lazyPage(() => import("./pages/FormationDetail"));
+const OffersPage               = lazyPage(() => import("./pages/OffersPage"));
+const PublicOfferDetail        = lazyPage(() => import("./pages/PublicOfferDetail"));
+const BlogPage                 = lazyPage(() => import("./pages/BlogPage.jsx"));
+const NewsDetailPage           = lazyPage(() => import("./pages/NewsDetailPage.jsx"));
+const PricingPage              = lazyPage(() => import("./pages/PricingPage.jsx"));
+const PublicInfoPage           = lazyPage(() => import("./pages/PublicInfoPages.jsx"));
+const PrivacyPolicy            = lazyPage(() => import("./pages/legal/PrivacyPolicy.jsx"));
+const TermsOfUse               = lazyPage(() => import("./pages/legal/TermsOfUse.jsx"));
+const LegalNotice              = lazyPage(() => import("./pages/legal/LegalNotice.jsx"));
+const GuidesPage                = lazyPage(() => import("./pages/legal/GuidesPage.jsx"));
+const HelpPage                 = lazyPage(() => import("./pages/legal/HelpPage.jsx"));
+const NotFound                 = lazyPage(() => import("./pages/NotFound.jsx"));
+const CeremonyPage             = lazyPage(() => import("./pages/CeremonyPage.jsx"));
+const CeremonyProjectDetail    = lazyPage(() => import("./pages/CeremonyProjectDetail.jsx"));
+const CeremonyArchives         = lazyPage(() => import("./pages/CeremonyArchives.jsx"));
+const CeremonyArchiveDetail    = lazyPage(() => import("./pages/CeremonyArchiveDetail.jsx"));
+const EventsPage               = lazyPage(() => import("./pages/EventsPage.jsx"));
+const EventDetailPage          = lazyPage(() => import("./pages/EventDetailPage.jsx"));
+const EventFeedbackPreviewPage = lazyPage(() => import("./pages/EventFeedbackPreviewPage.jsx"));
+const EventSessionAccessPage   = lazyPage(() => import("./pages/EventSessionAccessPage.jsx"));
+const NewsletterUnsubscribePage = lazyPage(() => import("./pages/NewsletterUnsubscribePage.jsx"));
+const AdminNewsletter = lazyPage(() => import("./pages/dashboard/AdminNewsletter.jsx"));
+const PfePackPage = lazyPage(() => import("./pages/PfePackPage.jsx"));
+const AdminPfePack = lazyPage(() => import("./pages/dashboard/AdminPfePack.jsx"));
+const AdminEvents              = lazyPage(() => import("./pages/dashboard/AdminEvents.jsx"));
+const MyEvents                 = lazyPage(() => import("./pages/dashboard/MyEvents.jsx"));
+const MyCeremonyProjects       = lazyPage(() => import("./pages/dashboard/MyCeremonyProjects.jsx"));
+const DashboardFormations      = lazyPage(() => import("./pages/dashboard/DashboardFormations.jsx"));
+const DashboardFormationDetail = lazyPage(() => import("./pages/dashboard/DashboardFormationDetail.jsx"));
+const MesDemandes              = lazyPage(() => import("./pages/dashboard/MesDemandes.jsx"));
+const AdminDashboard           = lazyPage(() => import("./pages/dashboard/AdminDashboard.jsx"));
+const AdminFormations          = lazyPage(() => import("./pages/dashboard/AdminFormations.jsx"));
+const AdminOffers              = lazyPage(() => import("./pages/dashboard/AdminOffers.jsx"));
+const AdminNews                = lazyPage(() => import("./pages/dashboard/AdminNews.jsx"));
+const AdminCeremony            = lazyPage(() => import("./pages/dashboard/AdminCeremony.jsx"));
+const AdminFeedbacks           = lazyPage(() => import("./pages/dashboard/AdminFeedbacks.jsx"));
+const AdminStudentWorks        = lazyPage(() => import("./pages/dashboard/AdminStudentWorks.jsx"));
+const AdminUsers               = lazyPage(() => import("./pages/dashboard/AdminUsers.jsx"));
+const AdminUserDetail          = lazyPage(() => import("./pages/dashboard/AdminUserDetail.jsx"));
+const AdminApplications        = lazyPage(() => import("./pages/dashboard/AdminApplications.jsx"));
+const AdminCandidateDossier    = lazyPage(() => import("./pages/dashboard/AdminCandidateDossier.jsx"));
+const AdminEnrollmentRequests  = lazyPage(() => import("./pages/dashboard/AdminEnrollmentRequests.jsx"));
+const AdminEnrollments         = lazyPage(() => import("./pages/dashboard/AdminEnrollments.jsx"));
+const AdminStatistics          = lazyPage(() => import("./pages/dashboard/AdminStatistics.jsx"));
+const AdminProfile             = lazyPage(() => import("./pages/dashboard/AdminProfile.jsx"));
+const AdminSettings            = lazyPage(() => import("./pages/dashboard/AdminSettings.jsx"));
+const AdminParticipationRequests = lazyPage(() => import("./pages/dashboard/AdminParticipationRequests.jsx"));
+
+// Affiché pendant le téléchargement du chunk d'une page (accès direct ou
+// rechargement ; une navigation interne garde l'ancienne page à l'écran).
+const pageFallback = (
+  <div style={{display:"flex",justifyContent:"center",alignItems:"center",minHeight:"100vh"}}>
+    <Loader size="lg" />
+  </div>
+);
+
+// Lien d'évitement : focus sur le contenu principal de la page. Repli sur le
+// premier <main> si une page n'a pas encore d'id="main-content".
+function skipToContent(event) {
+  const target = document.getElementById("main-content") || document.querySelector("main");
+  if (!target) return;
+  event.preventDefault();
+  if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+  target.focus();
+}
 
 function ProtectedRoute({ children, role }) {
   const location = useLocation();
@@ -87,13 +115,22 @@ function ProtectedRoute({ children, role }) {
 
 export default function App() {
   const location = useLocation();
+  const { t } = useTranslation();
 
-  // Initialisation GA4 — une seule fois au montage
+  // GA4 seulement avec le consentement : au démarrage si « Accepter » a déjà
+  // été choisi, sinon dès le clic (avec la page vue en cours). Déclaré avant
+  // l'effet de suivi des pages : l'initialisation passe en premier.
   useEffect(() => {
-    initGA();
+    if (getConsent() === "accepted") initGA();
+    return onConsentChange((value) => {
+      if (value !== "accepted") return;
+      initGA();
+      const { pathname } = window.location;
+      if (!pathname.startsWith("/preview/")) trackPageView(pathname);
+    });
   }, []);
 
-  // Tracking de page à chaque changement de route
+  // Tracking de page à chaque changement de route (GA4 ignoré sans consentement)
   useEffect(() => {
     if (location.pathname.startsWith("/preview/")) return;
     trackPageView(location.pathname);
@@ -102,8 +139,11 @@ export default function App() {
 
   return (
     <>
+    <a href="#main-content" className="skip-link" onClick={skipToContent}>{t("common.skipToContent")}</a>
     <ScrollToTop />
     <CookieBanner />
+    <ErrorBoundary resetKey={location.pathname}>
+    <Suspense fallback={pageFallback}>
     <Routes>
       <Route path="/"         element={<LandingPage />} />
       <Route path="/login"    element={<Login />} />
@@ -233,9 +273,9 @@ export default function App() {
       }/>
 
       <Route path="/formations"        element={<FormationsPage />} />
-      <Route path="/presentations-pfe" element={<StudentWorksListPage kind="presentation" />} />
+      <Route path="/presentations-pfe" element={<StudentWorksListPage key="presentation" kind="presentation" />} />
       <Route path="/presentations-pfe/:id" element={<StudentWorkDetailPage kind="presentation" />} />
-      <Route path="/rapports-stage-pfe" element={<StudentWorksListPage kind="report" />} />
+      <Route path="/rapports-stage-pfe" element={<StudentWorksListPage key="report" kind="report" />} />
       <Route path="/rapports-stage-pfe/:id" element={<StudentWorkDetailPage kind="report" />} />
       <Route path="/pack-pfe"          element={<PfePackPage key="pfe-pack" program="pfe-pack" />} />
       <Route path="/summer-camp"       element={<PfePackPage key="summer-camp" program="summer-camp" />} />
@@ -279,6 +319,8 @@ export default function App() {
     {location.pathname !== "/" && !location.pathname.startsWith("/dashboard/") && !location.pathname.startsWith("/preview/") && (
       <SiteFooter />
     )}
+    </Suspense>
+    </ErrorBoundary>
     </>
   );
 }

@@ -1,28 +1,25 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { getConsent, setConsent } from "../../utils/consent.js";
 import "./CookieBanner.css";
 
-// Bannière purement informative pour l'instant : "Accepter" et "Refuser"
-// ferment toutes les deux le bandeau et mémorisent le choix, mais aucun des
-// deux ne conditionne réellement le chargement de GA4/Google Sign-In (voir
-// App.jsx:initGA / main.jsx:GoogleOAuthProvider) — à faire dans une itération
-// ultérieure si un vrai blocage RGPD est requis.
-const CONSENT_KEY = "cookie_consent";
-
+// Bannière de consentement : Google Analytics ne se charge qu'après
+// « Accepter » (voir App.jsx et utils/analytics.js). « Refuser » mémorise le
+// choix et rien n'est chargé. Région non modale : la page reste utilisable.
 export default function CookieBanner() {
   const { t } = useTranslation();
-  const [visible, setVisible] = useState(() => !localStorage.getItem(CONSENT_KEY));
+  const [visible, setVisible] = useState(() => getConsent() === null);
 
   const choose = (value) => {
-    localStorage.setItem(CONSENT_KEY, value);
+    setConsent(value);
     setVisible(false);
   };
 
   if (!visible) return null;
 
   return (
-    <div className="cookie-banner" role="dialog" aria-live="polite" aria-label={t("cookieBanner.message")}>
+    <section className="cookie-banner" aria-label={t("cookieBanner.title")}>
       <p className="cookie-banner__text">
         {t("cookieBanner.message")}{" "}
         <Link to="/confidentialite" className="cookie-banner__link">{t("cookieBanner.privacyLink")}</Link>
@@ -35,6 +32,6 @@ export default function CookieBanner() {
           {t("cookieBanner.accept")}
         </button>
       </div>
-    </div>
+    </section>
   );
 }

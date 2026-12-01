@@ -8,6 +8,8 @@ import PdfViewer from "../components/common/PdfViewer.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useDocumentMeta, NOINDEX_FOLLOW, truncateForSEO } from "../hooks/useDocumentMeta.js";
 import { studentWorksService } from "../services/studentWorks.service.js";
+import { resolveMediaUrl } from "../utils/testimonialMedia.js";
+import { resolveDriveThumbnailProxyUrl } from "../constants/videoUrls.js";
 import "./StudentWorksPage.css";
 
 const CONFIG = {
@@ -29,6 +31,11 @@ const CONFIG = {
   },
 };
 
+// Miniature : lien Drive → proxy du backend (le point /thumbnail de Drive est
+// bloqué dans un <img> d'une autre origine) ; image enregistrée → adresse de l'API.
+const workImage = (src) => (src ? resolveDriveThumbnailProxyUrl(src) || resolveMediaUrl(src) : "");
+const EMPTY = [];
+
 const reportKindLabel = (work, t) => work.reportType === "stage" ? t("studentWorks.internshipReport") : t("studentWorks.pfeReport");
 
 function Card({ work, kind, t }) {
@@ -36,7 +43,7 @@ function Card({ work, kind, t }) {
   return (
     <article className="sw-card">
       <div className="sw-card__media" aria-hidden="true">
-        {work.thumbnail ? <img src={work.thumbnail} loading="lazy" decoding="async" alt="" /> : (
+        {work.thumbnail ? <img src={workImage(work.thumbnail)} loading="lazy" decoding="async" alt="" /> : (
           <span className="sw-card__fallback" aria-hidden="true">{kind === "presentation" ? <FiAward /> : <FiFileText />}</span>
         )}
         <span className="sw-card__badge">{kind === "presentation" ? t(CONFIG[kind].labelKey) : reportKindLabel(work, t)}</span>
@@ -59,9 +66,11 @@ function Card({ work, kind, t }) {
 export function StudentWorksListPage({ kind }) {
   const { t } = useTranslation();
   const config = CONFIG[kind];
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  // Résultat associé au type demandé : pas de remise à zéro synchrone dans l'effet.
+  const [result, setResult] = useState({ kind: null, items: EMPTY, error: false });
+  const loading = result.kind !== kind;
+  const items = loading ? EMPTY : result.items;
+  const error = !loading && result.error;
   const [query, setQuery] = useState("");
   const [domain, setDomain] = useState("");
   const [year, setYear] = useState("");
@@ -72,12 +81,9 @@ export function StudentWorksListPage({ kind }) {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError(false);
     studentWorksService.list(kind)
-      .then(({ data }) => { if (active) setItems(data.items || []); })
-      .catch(() => { if (active) setError(true); })
-      .finally(() => { if (active) setLoading(false); });
+      .then(({ data }) => { if (active) setResult({ kind, items: data.items || EMPTY, error: false }); })
+      .catch(() => { if (active) setResult({ kind, items: EMPTY, error: true }); });
     return () => { active = false; };
   }, [kind]);
 
@@ -115,20 +121,20 @@ export function StudentWorksListPage({ kind }) {
         {!loading && !error && items.length > 0 && <section className="sw-filters" aria-label={t("studentWorks.filters")}>
           <label className="sw-search">
             <FiSearch aria-hidden="true" />
-            <span className="sw-sr-only">{t("studentWorks.search")}</span>
+            <span className="sr-only">{t("studentWorks.search")}</span>
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("studentWorks.searchPlaceholder")} />
           </label>
           <div className="sw-filter-selects">
-            {kind === "report" && <label><span className="sw-sr-only">{t("studentWorks.reportType")}</span>
+            {kind === "report" && <label><span className="sr-only">{t("studentWorks.reportType")}</span>
               <select value={reportType} onChange={(event) => setReportType(event.target.value)}><option value="">{t("studentWorks.allReports")}</option><option value="stage">{t("studentWorks.internshipReport")}</option><option value="pfe">{t("studentWorks.pfeReport")}</option></select>
             </label>}
-            {choices.domains.length > 0 && <label><span className="sw-sr-only">{t("studentWorks.domain")}</span>
+            {choices.domains.length > 0 && <label><span className="sr-only">{t("studentWorks.domain")}</span>
               <select value={domain} onChange={(event) => setDomain(event.target.value)}><option value="">{t("studentWorks.allDomains")}</option>{choices.domains.map((value) => <option key={value}>{value}</option>)}</select>
             </label>}
-            {choices.years.length > 0 && <label><span className="sw-sr-only">{t("studentWorks.year")}</span>
+            {choices.years.length > 0 && <label><span className="sr-only">{t("studentWorks.year")}</span>
               <select value={year} onChange={(event) => setYear(event.target.value)}><option value="">{t("studentWorks.allYears")}</option>{choices.years.map((value) => <option key={value}>{value}</option>)}</select>
             </label>}
-            {choices.technologies.length > 0 && <label><span className="sw-sr-only">{t("studentWorks.technology")}</span>
+            {choices.technologies.length > 0 && <label><span className="sr-only">{t("studentWorks.technology")}</span>
               <select value={technology} onChange={(event) => setTechnology(event.target.value)}><option value="">{t("studentWorks.allTechnologies")}</option>{choices.technologies.map((value) => <option key={value}>{value}</option>)}</select>
             </label>}
           </div>
@@ -146,8 +152,8 @@ export function StudentWorksListPage({ kind }) {
 
 function WorkViewer({ work, t }) {
   const url = studentWorksService.fileUrl(work.viewer?.url);
-  if (work.viewer?.type === "pdf") return <PdfViewer url={url} title={work.title} />;
-  if (work.viewer?.type === "video") return <video className="sw-detail__video" controls preload="metadata" playsInline poster={work.thumbnail || undefined} src={url}>{t("studentWorks.videoUnsupported")}</video>;
+  if (work.viewer?.type === "pdf") return <PdfViewer key={url} url={url} title={work.title} />;
+  if (work.viewer?.type === "video") return <video className="sw-detail__video" controls preload="metadata" playsInline poster={workImage(work.thumbnail) || undefined} src={url}>{t("studentWorks.videoUnsupported")}</video>;
   return <div className="sw-detail__embed"><iframe src={work.viewer?.url} title={t("studentWorks.embedTitle", { title: work.title })} allow="autoplay; fullscreen" allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" /></div>;
 }
 
@@ -158,9 +164,11 @@ export function StudentWorkDetailPage({ kind }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const dialogRef = useRef(null);
-  const [work, setWork] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [missing, setMissing] = useState(false);
+  const requestKey = `${kind}:${id}`;
+  const [result, setResult] = useState({ key: null, work: null });
+  const loading = result.key !== requestKey;
+  const work = loading ? null : result.work;
+  const missing = !loading && !work;
   const [dialogOpen, setDialogOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState("");
@@ -168,18 +176,11 @@ export function StudentWorkDetailPage({ kind }) {
 
   useEffect(() => {
     let active = true;
-    setWork(null);
-    setMissing(false);
-    setLoading(true);
     studentWorksService.get(id)
-      .then(({ data }) => {
-        if (!active || data.kind !== kind) return;
-        setWork(data);
-      })
-      .catch(() => { if (active) setMissing(true); })
-      .finally(() => { if (active) setLoading(false); });
+      .then(({ data }) => { if (active) setResult({ key: requestKey, work: data?.kind === kind ? data : null }); })
+      .catch(() => { if (active) setResult({ key: requestKey, work: null }); });
     return () => { active = false; };
-  }, [id, kind]);
+  }, [id, kind, requestKey]);
 
   useEffect(() => {
     if (!dialogOpen) return undefined;
@@ -194,7 +195,7 @@ export function StudentWorkDetailPage({ kind }) {
   useDocumentMeta({
     title: work ? `${work.title} — 9antra.tn` : (!loading ? t("studentWorks.notFoundTitle") : undefined),
     description: work ? truncateForSEO(work.summary || t(config.descriptionKey)) : undefined,
-    robots: missing || (!loading && !work) ? NOINDEX_FOLLOW : undefined,
+    robots: missing ? NOINDEX_FOLLOW : undefined,
   });
 
   const handleDownload = async () => {

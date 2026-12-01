@@ -3,6 +3,10 @@ import { useTranslation } from "react-i18next";
 import { FiCheckCircle, FiUpload, FiX } from "react-icons/fi";
 import { uploadVideoInChunks, videoFileProblem, VIDEO_UPLOAD_ACCEPT } from "../../services/mediaUpload.service.js";
 import { resolveMediaUrl } from "../../utils/testimonialMedia.js";
+// Styles des champs (af-*, an-*, afd-*) : importés ici, car ce composant est
+// partagé entre plusieurs pages chargées séparément.
+import "../../pages/dashboard/AdminFormations.css";
+import "../../pages/dashboard/AdminFeedbacks.css";
 
 export default function VideoSourceField({ id, label, value, onChange, onBusyChange, onVideoFile, error }) {
   const { t } = useTranslation();

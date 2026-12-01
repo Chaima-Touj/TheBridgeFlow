@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FiMinus, FiPlus } from "react-icons/fi";
 import "./PdfViewer.css";
 
-export default function PdfViewer({ url, title = "Document PDF" }) {
+/* Lecteur PDF intégré (pdf.js, chargé seulement ici) : pages dessinées au fil
+   du défilement, zoom, sans bouton de téléchargement ni d'impression.
+   Le parent le remonte avec key={url} pour un autre document. */
+export default function PdfViewer({ url, title = "" }) {
+  const { t } = useTranslation();
   const rootRef = useRef(null);
   const pageRefs = useRef([]);
   const rendered = useRef(new Set());
@@ -10,37 +15,33 @@ export default function PdfViewer({ url, title = "Document PDF" }) {
   const renderTasks = useRef(new Map());
   const pdfRef = useRef(null);
   const [pdf, setPdf] = useState(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(false);
   const [scale, setScale] = useState(1);
   const [activePage, setActivePage] = useState(1);
 
   useEffect(() => {
     let alive = true;
     let loadingTask;
-    renderGeneration.current += 1;
-    renderTasks.current.forEach((task) => task.cancel?.());
-    renderTasks.current.clear();
-    rendered.current.clear();
-    setPdf(null);
-    setError("");
+    const tasks = renderTasks.current;
     (async () => {
       try {
         const pdfjs = await import("pdfjs-dist/build/pdf.mjs");
         const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
         pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-        loadingTask = pdfjs.getDocument({ url });
+        // isEvalSupported: false → aucune évaluation de code venant du PDF.
+        loadingTask = pdfjs.getDocument({ url, isEvalSupported: false });
         const loaded = await loadingTask.promise;
         if (!alive) { await loaded.destroy(); return; }
         pdfRef.current = loaded;
         setPdf(loaded);
       } catch {
-        if (alive) setError("Impossible d’afficher ce PDF pour le moment.");
+        if (alive) setError(true);
       }
     })();
     return () => {
       alive = false;
-      renderTasks.current.forEach((task) => task.cancel?.());
-      renderTasks.current.clear();
+      tasks.forEach((task) => task.cancel?.());
+      tasks.clear();
       pdfRef.current?.destroy?.();
       pdfRef.current = null;
       loadingTask?.destroy?.();
@@ -102,20 +103,22 @@ export default function PdfViewer({ url, title = "Document PDF" }) {
     setScale((current) => Math.max(0.6, Math.min(1.8, Math.round((current + delta) * 10) / 10)));
   };
 
+  const status = error ? t("studentWorks.viewer.error") : pdf ? t("studentWorks.viewer.pageOf", { page: activePage, total: pdf.numPages }) : t("studentWorks.viewer.loading");
+
   return (
-    <section className="sw-pdf" aria-label={`Lecteur PDF : ${title}`}>
+    <section className="sw-pdf" aria-label={t("studentWorks.viewer.label", { title })}>
       <div className="sw-pdf__toolbar">
-        <span aria-live="polite">{pdf ? `Page ${activePage} sur ${pdf.numPages}` : error || "Chargement du document…"}</span>
+        <span aria-live="polite">{status}</span>
         <div className="sw-pdf__zoom">
-          <button type="button" onClick={() => changeScale(-0.1)} aria-label="Réduire le zoom" disabled={!pdf || scale <= 0.6}><FiMinus /></button>
+          <button type="button" onClick={() => changeScale(-0.1)} aria-label={t("studentWorks.viewer.zoomOut")} disabled={!pdf || scale <= 0.6}><FiMinus aria-hidden="true" /></button>
           <span>{Math.round(scale * 100)}%</span>
-          <button type="button" onClick={() => changeScale(0.1)} aria-label="Augmenter le zoom" disabled={!pdf || scale >= 1.8}><FiPlus /></button>
+          <button type="button" onClick={() => changeScale(0.1)} aria-label={t("studentWorks.viewer.zoomIn")} disabled={!pdf || scale >= 1.8}><FiPlus aria-hidden="true" /></button>
         </div>
       </div>
       <div className="sw-pdf__pages" ref={rootRef}>
-        {error ? <p role="alert">{error}</p> : pdf && Array.from({ length: pdf.numPages }, (_, index) => (
+        {error ? <p role="alert">{t("studentWorks.viewer.error")}</p> : pdf && Array.from({ length: pdf.numPages }, (_, index) => (
           <div className="sw-pdf__page" data-page={index + 1} ref={(node) => { pageRefs.current[index] = node; }} key={index}>
-            <canvas aria-label={`Page ${index + 1}`} />
+            <canvas aria-label={t("studentWorks.viewer.page", { page: index + 1 })} />
           </div>
         ))}
       </div>

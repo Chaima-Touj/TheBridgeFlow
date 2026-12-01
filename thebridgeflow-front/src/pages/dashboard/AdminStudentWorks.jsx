@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   FiArrowDown, FiArrowUp, FiCheck, FiDownload, FiEdit2,
-  FiFileText, FiMoreVertical, FiPlus, FiSearch, FiTrash2, FiUpload, FiX,
+  FiFileText, FiMoreVertical, FiPlus, FiSearch, FiUpload, FiX,
 } from "react-icons/fi";
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import DriveOrUploadField from "../../components/admin/DriveOrUploadField.jsx";
@@ -15,6 +15,8 @@ import { renderPdfFirstPageThumbnail } from "../../utils/pdfThumbnail.js";
 import { downloadCSV } from "../../utils/exportTable.js";
 import { moveId } from "../../utils/testimonialOrder.js";
 import { useReorderAnimation } from "../../hooks/useReorderAnimation.js";
+import { resolveDriveThumbnailProxyUrl } from "../../constants/videoUrls.js";
+import "./AdminFormations.css";
 import "./AdminFeedbacks.css";
 import "./AdminStudentWorks.css";
 
@@ -22,6 +24,8 @@ const EMPTY_FORM = { kind: "presentation", reportType: "pfe", title: "", summary
 const typeText = (item) => item.kind === "presentation" ? "Présentation PFE" : item.reportType === "stage" ? "Rapport de stage" : "Rapport PFE";
 const dateTime = (value) => value ? new Intl.DateTimeFormat("fr-TN", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Tunis" }).format(new Date(value)) : "—";
 const tunisDateKey = (value) => new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Africa/Tunis" }).format(value).replaceAll("/", "-");
+// Lien Drive → proxy du backend (le point /thumbnail de Drive est bloqué dans un <img>).
+const cardImage = (src) => resolveDriveThumbnailProxyUrl(src) || src;
 const errorText = (error) => error?.response?.data?.message || error?.message || "Une erreur est survenue.";
 
 function WorkEditor({ initial, submitting, formError, onClose, onSubmit }) {
@@ -145,7 +149,6 @@ export default function AdminStudentWorks() {
   const [works, setWorks] = useState([]);
   const [reportChoices, setReportChoices] = useState([]);
   const [downloads, setDownloads] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
   const [total, setTotal] = useState(0);
@@ -168,28 +171,33 @@ export default function AdminStudentWorks() {
     setWorks(data.items || []);
   }, []);
 
-  const loadDownloads = useCallback(async (requestedPage = page, documentId = workFilter) => {
-    const { data } = await studentWorksService.downloads({ page: requestedPage, limit: 20, work: documentId });
-    setDownloads(data.items || []);
-    setPage(data.page || 1);
-    setPages(data.pages || 1);
-    setTotal(data.total || 0);
-  }, [page, workFilter]);
+  // Données de l'onglet affiché ; « loadedKey » indique pour quelle demande
+  // elles ont été chargées (pas de mise à jour d'état synchrone dans l'effet).
+  const requestKey = `${tab}|${page}|${workFilter}`;
+  const [loadedKey, setLoadedKey] = useState("");
+  const loading = loadedKey !== requestKey;
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      if (tab === "downloads") {
-        const [{ data: reports }] = await Promise.all([studentWorksService.adminList("report")]);
+  useEffect(() => {
+    let active = true;
+    const load = tab === "downloads"
+      ? Promise.all([
+        studentWorksService.adminList("report"),
+        studentWorksService.downloads({ page, limit: 20, work: workFilter }),
+      ]).then(([{ data: reports }, { data }]) => {
+        if (!active) return;
         setReportChoices(reports.items || []);
-        await loadDownloads(page, workFilter);
-      } else await loadWorks(currentKind);
-    } catch (loadError) { setError(errorText(loadError)); }
-    finally { setLoading(false); }
-  }, [tab, currentKind, loadWorks, loadDownloads, page, workFilter]);
+        setDownloads(data.items || []);
+        setPages(data.pages || 1);
+        setTotal(data.total || 0);
+      })
+      : studentWorksService.adminList(currentKind).then(({ data }) => { if (active) setWorks(data.items || []); });
+    load
+      .then(() => { if (active) setError(""); })
+      .catch((loadError) => { if (active) setError(errorText(loadError)); })
+      .finally(() => { if (active) setLoadedKey(requestKey); });
+    return () => { active = false; };
+  }, [tab, currentKind, page, workFilter, requestKey]);
 
-  useEffect(() => { refresh(); }, [refresh]);
 
   const filteredWorks = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -267,8 +275,8 @@ export default function AdminStudentWorks() {
     } catch (deleteError) { setRemoveError(errorText(deleteError)); }
   };
 
-  const changeDownloadsPage = (nextPage) => { setPage(nextPage); loadDownloads(nextPage, workFilter).catch((loadError) => setError(errorText(loadError))); };
-  const changeWorkFilter = (value) => { setWorkFilter(value); setPage(1); loadDownloads(1, value).catch((loadError) => setError(errorText(loadError))); };
+  const changeDownloadsPage = (nextPage) => setPage(nextPage);
+  const changeWorkFilter = (value) => { setWorkFilter(value); setPage(1); };
 
   const exportDownloads = async () => {
     try {
@@ -296,10 +304,10 @@ export default function AdminStudentWorks() {
         {error && <p className="af-form-error" role="alert">{error}<button type="button" onClick={() => setError("")}>Fermer</button></p>}
 
         {tab !== "downloads" ? <>
-          <label className="sw-admin-search"><FiSearch /><span className="sw-sr-only">Rechercher les documents</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher par titre, entreprise ou technologie…" /></label>
+          <label className="sw-admin-search"><FiSearch /><span className="sr-only">Rechercher les documents</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher par titre, entreprise ou technologie…" /></label>
           {loading ? <div className="sw-admin-empty">Chargement des documents…</div> : filteredWorks.length === 0 ? <div className="sw-admin-empty"><FiFileText /><h2>{works.length ? "Aucun résultat" : "Aucun document ajouté"}</h2><p>{works.length ? "Modifiez votre recherche." : "Ajoutez les présentations et rapports à publier sur le site."}</p>{!works.length && <button className="btn btn-primary" type="button" onClick={openNew}><FiPlus /> Ajouter un document</button>}</div> : <div ref={cardGridRef} className="afd-grid sw-admin-grid">
             {filteredWorks.map((work) => { const index = works.findIndex((entry) => entry._id === work._id); return <article className="afd-card sw-admin-card" key={work._id} data-reorder-key={work._id} draggable onDragStart={() => setDragId(work._id)} onDragEnd={() => setDragId("")} onDragOver={(event) => event.preventDefault()} onDrop={() => handleDrop(work._id)}>
-              <div className="afd-card-thumb sw-admin-card__thumb">{work.thumbnail ? <img src={work.thumbnail} alt="" loading="lazy" /> : <span><FiFileText /></span>}<span className={`sw-admin-status ${work.isPublished ? "is-published" : ""}`}>{work.isPublished ? "Publié" : "Brouillon"}</span></div>
+              <div className="afd-card-thumb sw-admin-card__thumb">{work.thumbnail ? <img src={cardImage(work.thumbnail)} alt="" loading="lazy" /> : <span><FiFileText /></span>}<span className={`sw-admin-status ${work.isPublished ? "is-published" : ""}`}>{work.isPublished ? "Publié" : "Brouillon"}</span></div>
               <div className="afd-card-body sw-admin-card__body"><span className="sw-admin-card__type">{typeText(work)}</span><h2 className="afd-card-name">{work.title}</h2><p>{[work.university, work.year].filter(Boolean).join(" · ") || "Université et année non renseignées"}</p>{work.company && <p>{work.company}</p>}{work.domain && <p>{work.domain}</p>}{work.technologies?.length > 0 && <div className="sw-admin-card__tags">{work.technologies.slice(0, 5).map((technology) => <span key={technology}>{technology}</span>)}</div>}{work.kind === "report" && <small className="sw-admin-card__downloads">{work.downloadCount || 0} téléchargement(s)</small>}
                 <div className="sw-admin-card__actions"><button type="button" className="btn btn-ghost" onClick={() => openEdit(work)}><FiEdit2 /> Modifier</button><details className="sw-admin-menu"><summary aria-label={`Actions pour ${work.title}`}><FiMoreVertical /></summary><div role="menu"><button type="button" role="menuitem" onClick={() => togglePublication(work)}>{work.isPublished ? "Dépublier" : "Publier"}</button><button type="button" role="menuitem" onClick={() => reorder(work._id, 0)}>Mettre en premier</button><button type="button" role="menuitem" disabled={index === 0} onClick={() => reorder(work._id, index - 1)}><FiArrowUp /> Avancer</button><button type="button" role="menuitem" disabled={index === works.length - 1} onClick={() => reorder(work._id, index + 1)}><FiArrowDown /> Reculer</button><button type="button" role="menuitem" className="is-danger" onClick={() => { setRemoveError(""); setRemoving(work); }}>Supprimer</button></div></details></div>
               </div>

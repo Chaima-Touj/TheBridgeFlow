@@ -7,6 +7,8 @@ import { getActiveStudents, notifyAdmins, notifyUser, notifyUsers } from "../ser
 import { processNewsletterJobs } from "../services/newsletter.service.js";
 import { isSafeSessionUrl, isSessionLinkAvailable } from "../utils/eventSessionAccess.js";
 import { getEventPeriodFilter } from "../utils/eventPeriodFilter.js";
+import { forgetStoredImage } from "../services/storedImage.service.js";
+import { publicEventFeedback } from "../utils/storedImage.js";
 
 const EVENT_FIELDS = [
   "title", "description", "image", "category", "startsAt", "endsAt",
@@ -702,6 +704,8 @@ function feedbackImageOrFail(image) {
 }
 
 // GET /api/events/:id/feedbacks — public feedbacks approved by an admin.
+// Photo base64 → adresse /api/images (voir utils/storedImage.js), même filtre
+// côté image (avis publié d'un événement publié).
 export const getPublishedEventFeedbacks = asyncHandler(async (req, res) => {
   getEventIdOrFail(req.params.id);
   const event = await Event.findOne({ _id: req.params.id, status: "published" }).select("_id");
@@ -710,7 +714,7 @@ export const getPublishedEventFeedbacks = asyncHandler(async (req, res) => {
     .select("firstName lastName comment rating image createdAt publishedAt")
     .sort({ publishedAt: -1, createdAt: -1 })
     .lean();
-  res.json({ feedbacks });
+  res.json({ feedbacks: feedbacks.map(publicEventFeedback) });
 });
 
 // GET /api/events/:id/my-feedback — registration-scoped feedback status.
@@ -803,6 +807,7 @@ export const setEventFeedbackPublication = asyncHandler(async (req, res) => {
   feedback.isPublished = req.body.isPublished;
   feedback.publishedAt = req.body.isPublished ? new Date() : null;
   await feedback.save();
+  forgetStoredImage("event-feedback", feedback._id);
   res.json({ feedback });
 });
 

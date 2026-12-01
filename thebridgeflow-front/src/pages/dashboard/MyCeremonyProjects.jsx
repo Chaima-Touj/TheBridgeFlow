@@ -9,6 +9,7 @@ import { compressImageToBase64 } from "../../utils/imageCompression.js";
 import { ceremonyService } from "../../services/ceremony.service.js";
 import { usePhoneRequirement } from "../../hooks/usePhoneRequirement.jsx";
 import "../../components/common/NewsSection.css";
+import "./AdminFormations.css";
 import "./MyCeremonyProjects.css";
 
 const EMPTY_FORM = {

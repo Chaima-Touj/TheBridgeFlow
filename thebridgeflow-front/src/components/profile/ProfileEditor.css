@@ -3,6 +3,11 @@
    Form editor styles — CSS vars → dark mode ready
    ============================================================ */
 
+/* Classes génériques (.btn, .input, .label, .form-group...) limitées au
+   formulaire par :where(.profile-editor) : spécificité inchangée, mais plus
+   de fuite vers les autres pages une fois le CSS découpé par page. Les effets
+   qui étaient visibles partout sont repris dans index.css. */
+
 .profile-editor {
   display: flex;
   flex-direction: column;
@@ -12,7 +17,7 @@
 }
 
 /* ── Alerts ──────────────────────────────────────────────── */
-.alert {
+:where(.profile-editor) .alert {
   padding: 0.875rem 1rem;
   border-radius: var(--radius, 12px);
   font-size: 0.875rem;
@@ -20,32 +25,33 @@
   border: 1px solid transparent;
 }
 
-.alert-danger {
+:where(.profile-editor) .alert-danger {
   background: rgba(239, 68, 68, 0.1);
   color: #DC2626;
   border-color: rgba(239, 68, 68, 0.2);
 }
 
 /* ── Form groups ─────────────────────────────────────────── */
-.form-row {
+:where(.profile-editor) .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
 }
 
-.form-group {
+:where(.profile-editor) .form-group {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
+  margin-bottom: 1.1rem; /* venait de .form-group d'Auth.css, chargé jusqu'ici partout */
 }
 
-.label {
+:where(.profile-editor) .label {
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--text-secondary);
 }
 
-.input {
+:where(.profile-editor) .input {
   width: 100%;
   padding: 0.5625rem 0.875rem;
   background: var(--bg);
@@ -59,17 +65,17 @@
   box-sizing: border-box;
 }
 
-.input:focus {
+:where(.profile-editor) .input:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--primary-light);
 }
 
-.input::placeholder {
+:where(.profile-editor) .input::placeholder {
   color: var(--text-muted);
 }
 
 /* select & textarea share the same .input class */
-select.input {
+:where(.profile-editor) select.input {
   cursor: pointer;
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
@@ -78,19 +84,19 @@ select.input {
   padding-right: 2rem;
 }
 
-textarea.input {
+:where(.profile-editor) textarea.input {
   resize: vertical;
   min-height: 80px;
 }
 
-.error-text {
+:where(.profile-editor) .error-text {
   font-size: 0.75rem;
   color: #DC2626;
   margin: 0;
 }
 
 /* ── Gender toggle ───────────────────────────────────────── */
-.gender-toggle {
+:where(.profile-editor) .gender-toggle {
   display:       flex;
   background:    var(--bg);
   border:        1px solid var(--border);
@@ -99,7 +105,7 @@ textarea.input {
   gap:           4px;
 }
 
-.gender-btn {
+:where(.profile-editor) .gender-btn {
   flex:            1;
   padding:         0.5625rem;
   border:          none;
@@ -113,13 +119,13 @@ textarea.input {
   transition:      background 0.15s, color 0.15s, box-shadow 0.15s;
 }
 
-.gender-btn.active {
+:where(.profile-editor) .gender-btn.active {
   background: var(--primary);
   color:      white;
   box-shadow: 0 2px 8px rgba(37,99,235,0.25);
 }
 
-.checkbox-label {
+:where(.profile-editor) .checkbox-label {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -129,7 +135,7 @@ textarea.input {
   user-select: none;
 }
 
-.checkbox-label input[type="checkbox"] {
+:where(.profile-editor) .checkbox-label input[type="checkbox"] {
   width: 16px;
   height: 16px;
   accent-color: var(--primary);
@@ -137,7 +143,7 @@ textarea.input {
 }
 
 /* ── Dynamic items ───────────────────────────────────────── */
-.dynamic-item {
+:where(.profile-editor) .dynamic-item {
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
@@ -147,26 +153,26 @@ textarea.input {
   border-radius: var(--radius, 12px);
 }
 
-.dynamic-item.inline-item {
+:where(.profile-editor) .dynamic-item.inline-item {
   flex-direction: row;
   align-items: flex-end;
   flex-wrap: wrap;
   gap: 0.75rem;
 }
 
-.dynamic-item.inline-item .form-row {
+:where(.profile-editor) .dynamic-item.inline-item .form-row {
   flex: 1;
   min-width: 0;
 }
 
-.dynamic-divider {
+:where(.profile-editor) .dynamic-divider {
   border: none;
   border-top: 1px solid var(--border);
   margin: 0.25rem 0;
 }
 
 /* ── Buttons ─────────────────────────────────────────────── */
-.btn {
+:where(.profile-editor) .btn {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
@@ -182,56 +188,59 @@ textarea.input {
   text-decoration: none;
 }
 
-.btn:disabled {
+:where(.profile-editor) .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-.btn-primary {
+:where(.profile-editor) .btn-primary {
   background: var(--primary);
   color: white;
   border-color: var(--primary);
 }
 
-.btn-primary:hover:not(:disabled) {
+:where(.profile-editor) .btn-primary:hover:not(:disabled) {
   background: var(--primary-dark, #1D4ED8);
   border-color: var(--primary-dark, #1D4ED8);
 }
 
-.btn-outline {
+:where(.profile-editor) .btn-outline {
   background: transparent;
   color: var(--text);
   border-color: var(--border);
 }
 
-.btn-outline:hover:not(:disabled) {
+:where(.profile-editor) .btn-outline:hover:not(:disabled) {
   background: var(--bg);
   border-color: var(--primary);
   color: var(--primary);
 }
 
-.btn-danger {
+:where(.profile-editor) .btn-danger {
   background: rgba(239, 68, 68, 0.1);
   color: #DC2626;
   border-color: rgba(239, 68, 68, 0.2);
 }
 
-.btn-danger:hover:not(:disabled) {
+:where(.profile-editor) .btn-danger:hover:not(:disabled) {
   background: rgba(239, 68, 68, 0.18);
 }
 
-.btn-sm {
+:where(.profile-editor) .btn-sm {
   padding: 0.375rem 0.75rem;
   font-size: 0.8125rem;
 }
 
-.btn-block {
+:where(.profile-editor) .btn-block {
   flex: 1;
   justify-content: center;
+  /* venaient de .btn-block d'Auth.css, chargé jusqu'ici partout */
+  width: 100%;
+  margin-top: 0.5rem;
 }
 
 /* ── Form actions ────────────────────────────────────────── */
-.form-actions {
+:where(.profile-editor) .form-actions {
   display: flex;
   gap: 0.75rem;
   padding-top: 0.5rem;
@@ -241,15 +250,15 @@ textarea.input {
 
 /* ── Responsive ──────────────────────────────────────────── */
 @media (max-width: 600px) {
-  .form-row {
+  :where(.profile-editor) .form-row {
     grid-template-columns: 1fr;
   }
 
-  .dynamic-item.inline-item {
+  :where(.profile-editor) .dynamic-item.inline-item {
     flex-direction: column;
   }
 
-  .form-actions {
+  :where(.profile-editor) .form-actions {
     flex-direction: column-reverse;
   }
 }

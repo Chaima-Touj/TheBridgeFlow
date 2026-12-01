@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isPublicApiGet, publicApiCacheGuard } from "./vite.config.js";
+import {
+  isPublicApiGet, publicApiCacheGuard, isBuildAsset, isApiImage,
+  runtimeCaching, publicBuildFiles, precachePublicChunks,
+} from "./vite.config.js";
 
 const ORIGIN = "https://9antra.tn";
 const req = (path, { method = "GET", token } = {}) => {
   const url = new URL(path, ORIGIN);
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
-  return { url, request: new Request(url, { method, headers }) };
+  return { url, request: new Request(url, { method, headers }), sameOrigin: url.origin === ORIGIN };
 };
 
 // Workbox recopie le code source dans sw.js : on rejoue la fonction
@@ -145,4 +148,98 @@ test("API route survives Workbox serialization into sw.js", { skip: !workbox }, 
   assert.equal(await guard.cacheWillUpdate({ request: authed, response: new Response("[]") }), null);
   assert.equal(await guard.cacheWillUpdate({ request: new Request(`${ORIGIN}/api/news`), response: ok }), ok);
   assert.equal(await guard.cachedResponseWillBeUsed({ request: authed, cachedResponse: ok }), null);
+});
+
+test("hashed build files are served from the cache, same origin only", () => {
+  assert.equal(isBuildAsset(req("/assets/index-AbC123.js")), true);
+  assert.equal(isBuildAsset(req("/assets/AdminStatistics-AbC123.css")), true);
+  assert.equal(isBuildAsset(req("https://cdn.example.com/assets/x.js")), false);
+  assert.equal(isBuildAsset(req("/api/assets/x.js")), false);
+  assert.equal(isBuildAsset(req("/fonts/inter-latin-wght-normal.woff2")), false);
+  assert.equal(rebuilt(isBuildAsset)(req("/assets/en-AbC123.js")), true);
+});
+
+test("versioned API images are cached, other API calls are not", () => {
+  assert.equal(isApiImage(req("/api/images/news/665f1c2ab1c2d3e4f5a6b7c8?v=0123456789ab")), true);
+  assert.equal(isApiImage(req("/api/images/testimonial/665f1c2ab1c2d3e4f5a6b7c8")), true);
+  assert.equal(isApiImage(req("/api/images/news/abc", { method: "POST" })), false);
+  assert.equal(isApiImage(req("/api/news")), false);
+  assert.equal(isApiImage(req("/api/imagesx/news/abc")), false);
+  assert.equal(rebuilt(isApiImage)(req("/api/images/ceremony/abc?v=1")), true);
+});
+
+test("only the public API cache is emptied at logout", () => {
+  // utils/clearPrivateCaches.js supprime tout cache dont le nom contient « api-cache ».
+  const names = runtimeCaching.map((route) => route.options.cacheName);
+  assert.equal(new Set(names).size, names.length);
+  const cleared = runtimeCaching.filter((route) => route.options.cacheName.includes("api-cache"));
+  assert.deepEqual(cleared.map((route) => route.urlPattern), [isPublicApiGet]);
+});
+
+test("every runtime route survives Workbox serialization into sw.js", { skip: !workbox }, async () => {
+  for (const { urlPattern } of runtimeCaching) {
+    if (typeof urlPattern === "function") assert.doesNotThrow(() => rebuilt(urlPattern), urlPattern.name);
+  }
+  const code = workbox.runtimeCachingConverter(new workbox.ModuleRegistry(), runtimeCaching).join("\n");
+  const routes = [];
+  function Strategy(options) { this.options = options; }
+  new Function(
+    "workbox_routing_registerRoute", "workbox_strategies_NetworkFirst", "workbox_strategies_CacheFirst", "workbox_expiration_ExpirationPlugin",
+    code,
+  )(
+    (match, strategy, method) => routes.push({ match, strategy, method }),
+    Strategy,
+    Strategy,
+    function ExpirationPlugin() {},
+  );
+  assert.equal(routes.length, runtimeCaching.length);
+
+  // Même ordre que Workbox : la première route qui répond l'emporte.
+  const routeFor = (path, options) => {
+    const params = req(path, options);
+    return routes.findIndex(({ match }) => (match instanceof RegExp ? match.test(params.url.href) : match(params)));
+  };
+  const cacheOf = (path, options) => runtimeCaching[routeFor(path, options)]?.options.cacheName ?? null;
+  assert.equal(cacheOf("/assets/index-AbC123.js"), "assets-cache");
+  assert.equal(cacheOf("/assets/logo-AbC123.png"), "assets-cache");
+  assert.equal(cacheOf("/api/offers"), "api-cache");
+  assert.equal(cacheOf("/api/offers/admin"), null);
+  assert.equal(cacheOf("/api/images/news/abc?v=0123456789ab"), "media-image-cache");
+  assert.equal(cacheOf("/images/avatars/avatar-femme.png"), "image-cache");
+  assert.equal(cacheOf("/api/auth/me"), null);
+  assert.ok(routes.every(({ method }) => method === "GET"));
+});
+
+// Bundle factice au format rolldown/Vite (generateBundle).
+const chunk = (fileName, { isEntry = false, imports = [], dynamicImports = [], facadeModuleId = null, css = [] } = {}) => ({
+  type: "chunk", fileName, isEntry, imports, dynamicImports, facadeModuleId, viteMetadata: { importedCss: new Set(css) },
+});
+const fakeBundle = () => Object.fromEntries([
+  chunk("assets/index.js", { isEntry: true, imports: ["assets/react.js"], dynamicImports: ["assets/LandingPage.js", "assets/AdminStatistics.js", "assets/en.js"], css: ["assets/index.css"] }),
+  chunk("assets/react.js"),
+  chunk("assets/en.js", { facadeModuleId: "/app/src/i18n/locales/en.json" }),
+  chunk("assets/LandingPage.js", { facadeModuleId: "/app/src/pages/LandingPage.jsx", imports: ["assets/shared.js"], css: ["assets/LandingPage.css"] }),
+  chunk("assets/AdminStatistics.js", { facadeModuleId: "C:\\app\\src\\pages\\dashboard\\AdminStatistics.jsx", imports: ["assets/shared.js", "assets/vendor-charts.js"], dynamicImports: ["assets/html2canvas.js"], css: ["assets/AdminStatistics.css"] }),
+  chunk("assets/shared.js"),
+  chunk("assets/vendor-charts.js"),
+  chunk("assets/html2canvas.js"),
+  { type: "asset", fileName: "assets/index.css" },
+].map((file) => [file.fileName, file]));
+
+test("public build files: entry, its imports and public pages only", () => {
+  assert.deepEqual([...publicBuildFiles(fakeBundle())].sort(), [
+    "assets/LandingPage.css", "assets/LandingPage.js", "assets/en.js", "assets/index.css",
+    "assets/index.js", "assets/react.js", "assets/shared.js",
+  ]);
+});
+
+test("precache keeps public chunks and every non-JS/CSS file", async () => {
+  const { plugin, manifestTransform } = precachePublicChunks();
+  const entries = ["index.html", "favicon.png", "assets/index.js", "assets/AdminStatistics.js", "assets/AdminStatistics.css",
+    "assets/vendor-charts.js", "assets/html2canvas.js", "assets/LandingPage.css", "assets/logo-AbC.png"].map((url) => ({ url, revision: "1", size: 1 }));
+  // Sans graphe (plugin non exécuté) : rien n'est retiré.
+  assert.equal((await manifestTransform(entries)).manifest.length, entries.length);
+  plugin.generateBundle({}, fakeBundle());
+  const kept = (await manifestTransform(entries)).manifest.map((entry) => entry.url);
+  assert.deepEqual(kept, ["index.html", "favicon.png", "assets/index.js", "assets/LandingPage.css", "assets/logo-AbC.png"]);
 });

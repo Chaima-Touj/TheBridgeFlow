@@ -640,8 +640,11 @@ a.ao-cv-profile-name:focus-visible {
   justify-content: center;
 }
 
-/* ── Shared button styles (if not already global) ─── */
-.btn {
+/* ── Boutons de la page ───────────────────────────── */
+/* Limités à la page par :where(.ao-page) (spécificité inchangée) : sans portée,
+   ils s'appliquaient à tous les boutons du site. Les effets qui étaient
+   visibles partout sont repris dans index.css. */
+:where(.ao-page) .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -655,17 +658,17 @@ a.ao-cv-profile-name:focus-visible {
   text-decoration: none;
   transition: all var(--transition);
 }
-.btn-primary {
+:where(.ao-page) .btn-primary {
   background: var(--primary);
   color: #fff;
 }
-.btn-primary:hover { opacity: 0.88; }
-.btn-outline {
+:where(.ao-page) .btn-primary:hover { opacity: 0.88; }
+:where(.ao-page) .btn-outline {
   background: transparent;
   color: var(--text-secondary);
   border: 1px solid var(--border);
 }
-.btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+:where(.ao-page) .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
 
 /* ── Responsive ────────────────────────────────────── */
 /* Matches the .ao-layout single-column breakpoint (900px) — below that width
@@ -677,5 +680,5 @@ a.ao-cv-profile-name:focus-visible {
 }
 @media (max-width: 600px) {
   .ao-success-actions { flex-direction: column; }
-  .btn { width: 100%; }
+  /* .btn { width: 100% } : règle globale, déplacée dans index.css */
 }

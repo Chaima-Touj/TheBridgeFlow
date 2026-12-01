@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
-  FiArrowRight, FiPlay, FiX, FiExternalLink,
+  FiArrowRight, FiPlay, FiPause, FiX, FiExternalLink,
   FiMapPin, FiPhone, FiMail, FiSend, FiUser, FiEdit3,
   FiFacebook, FiLinkedin, FiInstagram, FiYoutube,
   FiUsers, FiAward,
@@ -46,7 +46,44 @@ import { useDocumentMeta } from "../hooks/useDocumentMeta.js";
 import { useRecaptchaCheckbox } from "../hooks/useRecaptchaCheckbox.jsx";
 import { PHONE_NUMBER } from "../utils/phoneDisplay.jsx";
 import { buildWhatsAppLink } from "../utils/whatsapp.js";
+import { contentLangProps } from "../utils/contentLang.js";
 import "./LandingPage.css";
+
+// ─── Vidéo d'arrière-plan du hero ─────────────────────────────────────────────
+// Le poster (première image de la vidéo, ~25 Ko) s'affiche tout de suite ; la
+// vidéo (3,5 Mo) n'est demandée qu'une fois la page chargée et le navigateur
+// inactif. Jamais téléchargée d'office si l'utilisateur demande moins
+// d'animations ou économise ses données (Save-Data) : le bouton lecture/pause
+// permet alors de la lancer à la demande.
+const HERO_VIDEO_SRC  = "/videos/hero-background.mp4";
+const HERO_POSTER_SRC = "/videos/hero-poster.webp";
+
+function heroVideoAutoplayAllowed() {
+  if (typeof window === "undefined") return false;
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const saveData = navigator.connection?.saveData === true;
+  return !reduceMotion && !saveData;
+}
+
+// Rappel après l'événement load, quand le navigateur est inactif ; renvoie l'annulation.
+function afterLoadWhenIdle(callback) {
+  let cancelIdle = () => {};
+  const start = () => {
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(callback, { timeout: 3000 });
+      cancelIdle = () => window.cancelIdleCallback(id);
+    } else {
+      const id = window.setTimeout(callback, 1500);
+      cancelIdle = () => window.clearTimeout(id);
+    }
+  };
+  if (document.readyState === "complete") start();
+  else window.addEventListener("load", start, { once: true });
+  return () => {
+    window.removeEventListener("load", start);
+    cancelIdle();
+  };
+}
 
 // ─── Icon map (keyed by slug for exact matching) ──────────────────────────────
 const ICON_MAP = {
@@ -437,12 +474,40 @@ export default function LandingPage() {
   const newsletterCaptcha = useRecaptchaCheckbox();
   const [allFormations, setAllFormations] = useState([]);
   const [ceremonyEnabled, setCeremonyEnabled] = useState(false);
+  // Textes des formations saisis en français : langue indiquée hors interface FR.
+  const formationLang = contentLangProps(lang);
 
+  // La langue de <html> suit l'interface (LangContext) : pas de `lang` ici.
   useDocumentMeta({
     title: t("landing.seoTitle"),
     description: t("landing.seoDescription"),
-    lang,
   });
+
+  // ── Vidéo d'arrière-plan du hero : `null` = pas encore demandée (poster seul).
+  const heroVideoRef = useRef(null);
+  const [heroVideoSrc, setHeroVideoSrc] = useState(null);
+  const [heroVideoPaused, setHeroVideoPaused] = useState(() => !heroVideoAutoplayAllowed());
+
+  useEffect(() => {
+    if (!heroVideoAutoplayAllowed()) return undefined;
+    return afterLoadWhenIdle(() => setHeroVideoSrc(HERO_VIDEO_SRC));
+  }, []);
+
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video || !heroVideoSrc) return;
+    if (heroVideoPaused) {
+      video.pause();
+      return;
+    }
+    // Lecture automatique refusée par le navigateur : le bouton repasse sur « Lire ».
+    video.play()?.catch?.(() => setHeroVideoPaused(true));
+  }, [heroVideoSrc, heroVideoPaused]);
+
+  const toggleHeroVideo = () => {
+    if (heroVideoPaused && !heroVideoSrc) setHeroVideoSrc(HERO_VIDEO_SRC);
+    setHeroVideoPaused((paused) => !paused);
+  };
 
   // Smart scroll: when landing via navigate('/', { state: { scrollTo: 'features' } })
   useEffect(() => {
@@ -545,21 +610,26 @@ export default function LandingPage() {
   const [screenshotItems, setScreenshotItems] = useState(null);
   useEffect(() => {
     feedbacksService.getScreenshots()
-      .then(({ data }) => setScreenshotItems(data.map((s) => ({ id: s._id, src: s.imageUrl }))))
+      .then(({ data }) => setScreenshotItems(data.map((s) => ({ id: s._id, src: resolveMediaUrl(s.imageUrl) }))))
       .catch(() => setScreenshotItems([]));
   }, []);
 
+  // Sens de lecture : porté par <html dir> (LangContext), plus par ce conteneur.
   return (
-    <div className="landing" dir={lang === "ar" ? "rtl" : "ltr"}>
+    <div className="landing">
 
       <SiteNavbar />
+
+      <main id="main-content" tabIndex={-1}>
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
       <section id="hero" className="lp-hero">
         <video
+          ref={heroVideoRef}
           className="lp-hero__video"
-          src="/videos/hero-background.mp4"
-          autoPlay
+          src={heroVideoSrc || undefined}
+          poster={HERO_POSTER_SRC}
+          preload="none"
           muted
           loop
           playsInline
@@ -567,10 +637,12 @@ export default function LandingPage() {
         />
         <div className="lp-hero__overlay" aria-hidden="true" />
         <div className="lp-hero__inner">
+          {/* Texte visible dès le premier affichage (LCP) : seul le
+              déplacement est animé, jamais l'opacité. */}
           <motion.div
             className="lp-hero__content"
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 28 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.55, ease: "easeOut" }}
           >
             <span className="lp-badge">{t("landing.heroBadge")}</span>
@@ -598,6 +670,16 @@ export default function LandingPage() {
             </div>
           </motion.div>
         </div>
+        {/* Vidéo en boucle : moyen de l'arrêter (WCAG 2.2.2). */}
+        <button
+          type="button"
+          className="lp-hero__video-toggle"
+          onClick={toggleHeroVideo}
+          aria-label={heroVideoPaused ? t("landing.heroVideoPlay") : t("landing.heroVideoPause")}
+          title={heroVideoPaused ? t("landing.heroVideoPlay") : t("landing.heroVideoPause")}
+        >
+          {heroVideoPaused ? <FiPlay aria-hidden="true" /> : <FiPause aria-hidden="true" />}
+        </button>
       </section>
 
       {/* ── BANDE DE LOGOS TECHS — vitrine statique complète, indépendante de
@@ -635,10 +717,13 @@ export default function LandingPage() {
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.07, duration: 0.4 }}
                   >
+                    {/* Même destination que le titre et le bouton : hors du
+                        parcours clavier et des lecteurs d'écran. */}
                     <Link
                       to={`/formations/${f.slug}`}
                       className="lp-pop-card__icons"
-                      aria-label={`${t("landing.viewDetails")}: ${f.title}`}
+                      tabIndex={-1}
+                      aria-hidden="true"
                     >
                       {icons.map(({ Comp: Ic, color: c }, j) => (
                         <div
@@ -654,20 +739,20 @@ export default function LandingPage() {
                         </div>
                       ))}
                     </Link>
-                    <h3 className="lp-pop-card__title">
+                    <h3 className="lp-pop-card__title" {...formationLang}>
                       <Link to={`/formations/${f.slug}`}>{f.title}</Link>
                     </h3>
-                    <p className="lp-pop-card__desc">
+                    <p className="lp-pop-card__desc" {...formationLang}>
                       {f.description
                         ? f.description.slice(0, 100) + (f.description.length > 100 ? "…" : "")
                         : ""}
                     </p>
                     <div className="lp-pop-card__meta">
-                      <span className="lp-pop-chip">
-                        <FiClock size={12} /> {f.duration}
+                      <span className="lp-pop-chip" {...formationLang}>
+                        <FiClock size={12} aria-hidden="true" /> {f.duration}
                       </span>
                       {f.price?.onsite && (
-                        <span className="lp-pop-chip lp-pop-chip--price">
+                        <span className="lp-pop-chip lp-pop-chip--price" {...formationLang}>
                           {f.price.onsite}
                         </span>
                       )}
@@ -794,18 +879,27 @@ export default function LandingPage() {
             <h2 className="lp-contact__title">{t("landing.contactTitle")}</h2>
             <p className="lp-contact__sub">{t("landing.contactSub")}</p>
 
-            {sent && (
-              <div className="lp-contact__success">
-                <FiCheckCircle aria-hidden="true" /> {t("landing.contactSuccess")}
-              </div>
-            )}
+            {/* Zone d'annonce toujours présente (vide au repos) : le message
+                de succès est lu de façon fiable par les lecteurs d'écran. */}
+            <div role="status">
+              {sent && (
+                <div className="lp-contact__success">
+                  <FiCheckCircle aria-hidden="true" /> {t("landing.contactSuccess")}
+                </div>
+              )}
+            </div>
             {contactError && <div className="lp-contact__success lp-contact__error" role="alert">{contactError}</div>}
 
+            {/* Libellés lus par les lecteurs d'écran (le visuel garde les placeholders). */}
             <form className="lp-contact__form" onSubmit={handleContact}>
               <div className="lp-form-row">
                 <div className="lp-input-wrap">
                   <span className="lp-input-icon"><FiUser aria-hidden="true" /></span>
+                  <label htmlFor="lp-contact-name" className="sr-only">{t("landing.contactName")}</label>
                   <input
+                    id="lp-contact-name"
+                    name="name"
+                    autoComplete="name"
                     required
                     value={form.name}
                     onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
@@ -815,7 +909,11 @@ export default function LandingPage() {
                 </div>
                 <div className="lp-input-wrap">
                   <span className="lp-input-icon"><FiMail aria-hidden="true" /></span>
+                  <label htmlFor="lp-contact-email" className="sr-only">{t("landing.contactEmail")}</label>
                   <input
+                    id="lp-contact-email"
+                    name="email"
+                    autoComplete="email"
                     required
                     type="email"
                     value={form.email}
@@ -827,7 +925,10 @@ export default function LandingPage() {
               </div>
               <div className="lp-input-wrap">
                 <span className="lp-input-icon"><FiMapPin aria-hidden="true" /></span>
+                <label htmlFor="lp-contact-subject" className="sr-only">{t("landing.contactSubject")}</label>
                 <input
+                  id="lp-contact-subject"
+                  name="subject"
                   required
                   value={form.subject}
                   onChange={e => setForm(p => ({ ...p, subject: e.target.value }))}
@@ -837,7 +938,10 @@ export default function LandingPage() {
               </div>
               <div className="lp-input-wrap lp-input-wrap--textarea">
                 <span className="lp-input-icon lp-input-icon--top"><FiEdit3 aria-hidden="true" /></span>
+                <label htmlFor="lp-contact-message" className="sr-only">{t("landing.contactMessage")}</label>
                 <textarea
+                  id="lp-contact-message"
+                  name="message"
                   required
                   rows={5}
                   value={form.message}
@@ -858,7 +962,7 @@ export default function LandingPage() {
             <div className="lp-contact__info-card--full">
               {/* Brand */}
               <div className="lp-contact__brand">
-                <img src="/favicon.png" alt="Logo" className="lp-nav__logo-icon" />
+                <img src="/favicon.png" alt="" className="lp-nav__logo-icon" />
                 <BrandName className="lp-contact__brand-name" accentClassName="lp-accent" />
               </div>
               <p className="lp-contact__info-desc">{t("landing.contactSub")}</p>
@@ -918,12 +1022,13 @@ export default function LandingPage() {
         <div className="lp-newsletter__inner">
           <div>
             <div className="lp-newsletter__icon"><FiSend aria-hidden="true" /></div>
-            <h3 className="lp-newsletter__title">{t("landing.newsletterTitle")}</h3>
+            <h2 className="lp-newsletter__title">{t("landing.newsletterTitle")}</h2>
             <p className="lp-newsletter__sub">{t("landing.newsletterSub")}</p>
           </div>
           <form className="lp-newsletter__form" onSubmit={handleNewsletterSubmit}>
             <input
               type="email"
+              name="email"
               required
               maxLength={254}
               value={newsletter}
@@ -940,6 +1045,8 @@ export default function LandingPage() {
           </form>
         </div>
       </section>
+
+      </main>
 
       {newsletterStatus && (
         <Modal

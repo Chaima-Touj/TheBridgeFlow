@@ -5,6 +5,9 @@ import { normalizeDriveUrl, isBase64Image } from "../utils/driveHelper.js";
 import { warmDriveVideoCache } from "../services/driveVideoCache.service.js";
 import { mediaStore } from "../services/mediaUpload.service.js";
 import { reorderTestimonials } from "../utils/testimonialOrder.js";
+import { createRefreshableValue } from "../utils/memoryCache.js";
+import { publicSettings, settingsPayload } from "../utils/storedImage.js";
+import { forgetStoredImage, resolveStoredImageInput } from "../services/storedImage.service.js";
 
 // Document singleton : un seul SiteSettings existe en base — créé à la
 // première lecture/écriture s'il n'existe pas encore.
@@ -15,6 +18,28 @@ async function getOrCreateSettings() {
 }
 
 const httpError = (message, statusCode = 400) => Object.assign(new Error(message), { statusCode });
+
+// Miniature : base64 gardé tel quel (jamais passé à normalizeDriveUrl), lien
+// Drive normalisé. Une adresse /api/images reçue est d'abord remplacée par
+// l'image qu'elle désigne (voir resolveStoredImageInput).
+async function storedThumbnail(thumbnail, target) {
+  const value = await resolveStoredImageInput(thumbnail, target);
+  return isBase64Image(value) ? value : normalizeDriveUrl(value, "image");
+}
+
+/* Réponse publique de GET /api/settings (miniatures base64 remplacées par
+   leur adresse /api/images, voir utils/storedImage.js), gardée 60 s en
+   mémoire et vidée à chaque écriture des réglages. */
+const publicSettingsCache = createRefreshableValue(
+  async () => publicSettings((await getOrCreateSettings()).toJSON()),
+  { ttlMs: 60 * 1000 },
+);
+
+// Après chaque écriture : réponse publique et images servies à recalculer.
+function settingsChanged(kind, id) {
+  publicSettingsCache.clear();
+  if (kind) forgetStoredImage(kind, id);
+}
 
 /* ── Vidéos envoyées depuis le PC (provider "upload") ─────────────────────────
    Le fichier a été publié au préalable par /api/media-uploads ; ici on vérifie
@@ -58,18 +83,17 @@ export async function cleanupUnusedUploads() {
   });
 }
 
-// GET /api/settings — public (lu par la landing page).
+// GET /api/settings — public (landing page, témoignages, Pack PFE) : même
+// forme qu'avant, miniatures base64 remplacées par leur adresse /api/images.
 export const getSettings = asyncHandler(async (req, res) => {
+  res.json(await publicSettingsCache.get());
+});
+
+// GET /api/settings/admin — réservé admin : document complet, base64 compris
+// (formulaires du dashboard).
+export const getAdminSettings = asyncHandler(async (req, res) => {
   const settings = await getOrCreateSettings();
-  res.json({
-    _id: settings._id,
-    actionVideo: settings.actionVideo,
-    testimonialVideos: settings.testimonialVideos,
-    communityAvatars: settings.communityAvatars,
-    ceremonyEnabled: settings.ceremonyEnabled,
-    createdAt: settings.createdAt,
-    updatedAt: settings.updatedAt,
-  });
+  res.json(settingsPayload(settings));
 });
 
 /* ── PATCH /api/settings ──────────────────────────────────────────────────────
@@ -104,14 +128,20 @@ export const updateSettings = asyncHandler(async (req, res) => {
         settings.actionVideo.provider = provider;
       }
     }
-    if (thumbnail !== undefined) settings.actionVideo.thumbnail = normalizeDriveUrl(thumbnail, "image");
+    if (thumbnail !== undefined) {
+      settings.actionVideo.thumbnail = await storedThumbnail(thumbnail, {
+        kind: "action-video", id: settings._id, current: settings.actionVideo.thumbnail,
+      });
+    }
   }
 
   if (ceremonyEnabled !== undefined) settings.ceremonyEnabled = ceremonyEnabled;
 
   await settings.save();
+  settingsChanged("action-video", settings._id);
   if (previousUpload && previousUpload !== settings.actionVideo.url) releaseUploads(settings, [previousUpload]);
-  res.json(settings);
+  // Forme publique (sans les miniatures base64 : plusieurs Mo).
+  res.json(publicSettings(settings.toJSON()));
 });
 
 /* ── POST /api/settings/testimonials ──────────────────────────────────────────
@@ -128,13 +158,15 @@ export const addTestimonialVideo = asyncHandler(async (req, res) => {
     ? { url: await checkUploadedVideo(videoUpload), provider: "upload", driveUrl: "" }
     : { driveUrl: cleanDriveUrl, url: normalizeDriveUrl(cleanDriveUrl, "video"), provider: driveProvider(provider) };
 
+  const cleanThumbnail = thumbnail ? await storedThumbnail(thumbnail, { kind: "testimonial" }) : "";
   const settings = await getOrCreateSettings();
   settings.testimonialVideos.push({
     ...media,
-    thumbnail: thumbnail ? (isBase64Image(thumbnail) ? thumbnail : normalizeDriveUrl(thumbnail, "image")) : "",
+    thumbnail: cleanThumbnail,
     category:  category || "unknown",
   });
   await settings.save();
+  settingsChanged();
   // Met la nouvelle vidéo Drive en cache serveur en arrière-plan (lecture rapide).
   if (!videoUpload) warmDriveVideoCache();
 
@@ -171,10 +203,15 @@ export const updateTestimonialVideo = asyncHandler(async (req, res) => {
   } else if (provider !== undefined && provider !== "upload" && testimonial.provider !== "upload") {
     testimonial.provider = provider;
   }
-  if (thumbnail !== undefined) testimonial.thumbnail = isBase64Image(thumbnail) ? thumbnail : normalizeDriveUrl(thumbnail, "image");
+  if (thumbnail !== undefined) {
+    testimonial.thumbnail = await storedThumbnail(thumbnail, {
+      kind: "testimonial", id: testimonial._id, current: testimonial.thumbnail,
+    });
+  }
   if (category !== undefined)  testimonial.category = category;
 
   await settings.save();
+  settingsChanged("testimonial", testimonial._id);
   if (previousUpload && previousUpload !== testimonial.url) releaseUploads(settings, [previousUpload]);
   if (driveChanged) warmDriveVideoCache();
   res.json(testimonial);
@@ -199,6 +236,7 @@ export const reorderTestimonialVideos = asyncHandler(async (req, res) => {
     }
     throw error;
   }
+  settingsChanged();
   res.json({ category, ids });
 });
 
@@ -217,6 +255,7 @@ export const deleteTestimonialVideo = asyncHandler(async (req, res) => {
   const previousUpload = uploadedUrlOf(testimonial);
   testimonial.deleteOne();
   await settings.save();
+  settingsChanged("testimonial", req.params.id);
   if (previousUpload) releaseUploads(settings, [previousUpload]);
   res.json({ message: "Témoignage supprimé.", id: req.params.id });
 });
