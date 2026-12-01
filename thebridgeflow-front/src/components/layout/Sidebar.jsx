@@ -37,6 +37,7 @@ const MENUS = {
     { to: "/dashboard/admin/events",       Icon: FiCalendar,      labelKey: "sidebar.admin.events" },
     { to: "/dashboard/admin/ceremonie",    Icon: FiAward,         labelKey: "sidebar.admin.ceremony" },
     { to: "/dashboard/admin/feedbacks",    Icon: FiStar,          labelKey: "sidebar.admin.feedbacks" },
+    { to: "/dashboard/admin/travaux",      Icon: FiFileText,      labelKey: "sidebar.admin.studentWorks" },
     { to: "/dashboard/admin/messages",     Icon: FiMessageSquare, labelKey: "sidebar.admin.messages" },
     { to: "/dashboard/admin/contact-messages", Icon: FiMail, labelKey: "sidebar.admin.contactMessages" },
     { to: "/dashboard/admin/pack-pfe",     Icon: FiCode,          labelKey: "sidebar.admin.pfePack" },

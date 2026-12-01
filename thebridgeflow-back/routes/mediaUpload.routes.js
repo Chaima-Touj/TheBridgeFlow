@@ -3,7 +3,7 @@ import { protect, authorize } from "../middleware/auth.middleware.js";
 import { startMediaUpload, appendMediaChunk } from "../controllers/mediaUpload.controller.js";
 import { CHUNK_BYTES } from "../services/mediaUpload.service.js";
 
-// Vidéos de témoignages envoyées depuis le PC (page admin Feedbacks).
+// Uploads admin découpés : vidéos de témoignages et documents de travaux étudiants.
 const router = express.Router();
 
 router.post("/", protect, authorize("admin"), startMediaUpload);

@@ -53,7 +53,7 @@ export default function Login() {
 
       // Email non vérifié
       if (data.needsVerify) {
-        navigate("/verify-email", { state: { email: data.email } });
+        navigate("/verify-email", { state: { email: data.email, from: location.state?.from } });
         return;
       }
 
@@ -66,7 +66,7 @@ export default function Login() {
     } catch (err) {
       const d = err.response?.data;
       if (d?.needsVerify) {
-        navigate("/verify-email", { state: { email: d.email } });
+        navigate("/verify-email", { state: { email: d.email, from: location.state?.from } });
         return;
       }
       setError(d?.message || t("login.errorDefault"));

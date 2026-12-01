@@ -5,8 +5,8 @@ import { mediaStore } from "../services/mediaUpload.service.js";
    Réservé admin. Début de l'envoi d'une vidéo depuis le PC :
    { fileName, size } → { uploadId, chunkSize, maxBytes }. */
 export const startMediaUpload = asyncHandler(async (req, res) => {
-  const { fileName, size } = req.body || {};
-  res.status(201).json(await mediaStore.start({ fileName, size }));
+  const { fileName, size, target } = req.body || {};
+  res.status(201).json(await mediaStore.start({ fileName, size, target }));
 });
 
 /* ── PUT /api/media-uploads/:uploadId?offset=N ───────────────────────────────
@@ -22,7 +22,7 @@ export const appendMediaChunk = asyncHandler(async (req, res) => {
     throw error;
   }
   try {
-    res.json(await mediaStore.appendChunk(req.params.uploadId, offset, req.body));
+    res.json(await mediaStore.appendChunk(req.params.uploadId, offset, req.body, req.query.target));
   } catch (error) {
     if (error.statusCode === 409 && error.received !== undefined) {
       res.status(409).json({ message: error.message, received: error.received });

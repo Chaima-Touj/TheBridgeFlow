@@ -19,8 +19,10 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export const MAX_VIDEO_BYTES = 300 * 1024 * 1024;
+export const MAX_PDF_BYTES = 80 * 1024 * 1024;
 export const CHUNK_BYTES = 8 * 1024 * 1024;
 export const VIDEO_EXTENSIONS = ["mp4", "m4v", "mov", "webm"];
+export const WORK_EXTENSIONS = [...VIDEO_EXTENSIONS, "pdf"];
 export const PUBLIC_VIDEO_PREFIX = "/uploads/testimonials/";
 
 const UPLOAD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -44,32 +46,50 @@ export function looksLikeVideo(header, extension) {
   return ["ftyp", "moov", "mdat", "wide", "free", "skip"].includes(box);
 }
 
+export function looksLikePdf(header) {
+  return Buffer.isBuffer(header) && header.length >= 5 && header.toString("ascii", 0, 5) === "%PDF-";
+}
+
+const uploadTarget = (target) => target === "student-work" ? "student-work" : "testimonial";
+const contentTypeFor = (extension) => ({
+  pdf: "application/pdf", mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm",
+})[extension] || "application/octet-stream";
+
 export function createMediaStore({ root = process.env.MEDIA_UPLOADS_ROOT || path.join(__dirname, "..", "uploads"), now = () => Date.now() } = {}) {
   const partsDir = path.join(root, "tmp-uploads");
   const videosDir = path.join(root, "testimonials");
+  const privateWorksDir = path.join(root, "private", "student-works");
+  const workPartsDir = path.join(root, "tmp-uploads", "student-works");
   // Un seul PUT à la fois par envoi : deux morceaux concurrents se marcheraient dessus.
   const busy = new Set();
 
-  async function findPart(uploadId) {
+  async function findPart(uploadId, target = "testimonial") {
     if (!UPLOAD_ID.test(String(uploadId))) throw httpError(400, "Identifiant d'envoi invalide.");
-    const names = await fsp.readdir(partsDir).catch(() => []);
+    const isWork = uploadTarget(target) === "student-work";
+    const directory = isWork ? workPartsDir : partsDir;
+    const names = await fsp.readdir(directory).catch(() => []);
     const name = names.find((entry) => entry.startsWith(`${uploadId}.`) && entry.endsWith(".part"));
     const match = name && PART_FILE.exec(name);
     if (!match) throw httpError(404, "Envoi introuvable ou expiré : recommencez l'envoi de la vidéo.");
-    return { file: path.join(partsDir, name), extension: match[2], total: Number(match[3]) };
+    return { file: path.join(directory, name), extension: match[2], total: Number(match[3]), target: isWork ? "student-work" : "testimonial" };
   }
 
   /* Début d'un envoi : vérifie le format (extension) et la taille annoncée. */
-  async function start({ fileName, size } = {}) {
+  async function start({ fileName, size, target = "testimonial" } = {}) {
+    const isWork = uploadTarget(target) === "student-work";
     const extension = extensionOf(fileName);
-    if (!VIDEO_EXTENSIONS.includes(extension)) throw httpError(400, "Format non pris en charge : MP4, WebM ou MOV.");
+    if (!(isWork ? WORK_EXTENSIONS : VIDEO_EXTENSIONS).includes(extension)) {
+      throw httpError(400, isWork ? "Format non pris en charge : PDF, MP4, WebM ou MOV." : "Format non pris en charge : MP4, WebM ou MOV.");
+    }
     const total = Number(size);
     if (!Number.isSafeInteger(total) || total <= 0) throw httpError(400, "Taille de fichier invalide.");
-    if (total > MAX_VIDEO_BYTES) throw httpError(413, "La vidéo dépasse 300 Mo.");
-    await fsp.mkdir(partsDir, { recursive: true });
+    const maximum = isWork && extension === "pdf" ? MAX_PDF_BYTES : MAX_VIDEO_BYTES;
+    if (total > maximum) throw httpError(413, isWork && extension === "pdf" ? "Le PDF dépasse 80 Mo." : "La vidéo dépasse 300 Mo.");
+    const directory = isWork ? workPartsDir : partsDir;
+    await fsp.mkdir(directory, { recursive: true });
     const uploadId = crypto.randomUUID();
-    await fsp.writeFile(path.join(partsDir, `${uploadId}.${extension}.${total}.part`), Buffer.alloc(0), { flag: "wx" });
-    return { uploadId, chunkSize: CHUNK_BYTES, maxBytes: MAX_VIDEO_BYTES };
+    await fsp.writeFile(path.join(directory, `${uploadId}.${extension}.${total}.part`), Buffer.alloc(0), { flag: "wx" });
+    return { uploadId, chunkSize: CHUNK_BYTES, maxBytes: maximum };
   }
 
   /* Ajoute un morceau à partir de `offset`. Un décalage différent de la
@@ -77,23 +97,29 @@ export function createMediaStore({ root = process.env.MEDIA_UPLOADS_ROOT || path
      dernier morceau vérifie la signature puis publie la vidéo. */
   // Dernier morceau déjà reçu et vidéo publiée, mais réponse perdue (réseau) :
   // le client renvoie ce morceau → on confirme au lieu de répondre « introuvable ».
-  async function alreadyPublished(uploadId, offset, chunk) {
-    for (const extension of VIDEO_EXTENSIONS) {
+  async function alreadyPublished(uploadId, offset, chunk, target = "testimonial") {
+    const isWork = uploadTarget(target) === "student-work";
+    const extensions = isWork ? WORK_EXTENSIONS : VIDEO_EXTENSIONS;
+    const directory = isWork ? privateWorksDir : videosDir;
+    for (const extension of extensions) {
       const fileName = `${uploadId}.${extension}`;
-      const stats = await fsp.stat(path.join(videosDir, fileName)).catch(() => null);
+      const stats = await fsp.stat(path.join(directory, fileName)).catch(() => null);
       if (stats?.isFile() && Number(offset) + (chunk?.length || 0) === stats.size) {
-        return { done: true, received: stats.size, url: `${PUBLIC_VIDEO_PREFIX}${fileName}` };
+        return isWork
+          ? { done: true, received: stats.size, reference: `private/student-works/${fileName}`, mimeType: contentTypeFor(extension), size: stats.size }
+          : { done: true, received: stats.size, url: `${PUBLIC_VIDEO_PREFIX}${fileName}` };
       }
     }
     return null;
   }
 
-  async function appendChunk(uploadId, offset, chunk) {
+  async function appendChunk(uploadId, offset, chunk, target = "testimonial") {
+    const isWork = uploadTarget(target) === "student-work";
     let part;
     try {
-      part = await findPart(uploadId);
+      part = await findPart(uploadId, target);
     } catch (error) {
-      const published = error.statusCode === 404 ? await alreadyPublished(uploadId, offset, chunk) : null;
+      const published = error.statusCode === 404 ? await alreadyPublished(uploadId, offset, chunk, target) : null;
       if (published) return published;
       throw error;
     }
@@ -113,14 +139,18 @@ export function createMediaStore({ root = process.env.MEDIA_UPLOADS_ROOT || path
       const header = Buffer.alloc(16);
       const handle = await fsp.open(file, "r");
       try { await handle.read(header, 0, 16, 0); } finally { await handle.close(); }
-      if (!looksLikeVideo(header, extension)) {
+      const validSignature = isWork && extension === "pdf" ? looksLikePdf(header) : looksLikeVideo(header, extension);
+      if (!validSignature) {
         await fsp.rm(file, { force: true });
-        throw httpError(400, "Le fichier n'est pas une vidéo valide (MP4, WebM ou MOV).");
+        throw httpError(400, isWork && extension === "pdf" ? "Le fichier n'est pas un PDF valide." : "Le fichier n'est pas une vidéo valide (MP4, WebM ou MOV).");
       }
-      await fsp.mkdir(videosDir, { recursive: true });
+      const destinationDir = isWork ? privateWorksDir : videosDir;
+      await fsp.mkdir(destinationDir, { recursive: true });
       const fileName = `${uploadId}.${extension}`;
-      await fsp.rename(file, path.join(videosDir, fileName));
-      return { done: true, received: size, url: `${PUBLIC_VIDEO_PREFIX}${fileName}` };
+      await fsp.rename(file, path.join(destinationDir, fileName));
+      return isWork
+        ? { done: true, received: size, reference: `private/student-works/${fileName}`, mimeType: contentTypeFor(extension), size }
+        : { done: true, received: size, url: `${PUBLIC_VIDEO_PREFIX}${fileName}` };
     } finally {
       busy.delete(uploadId);
     }
@@ -143,10 +173,25 @@ export function createMediaStore({ root = process.env.MEDIA_UPLOADS_ROOT || path
     if (file) await fsp.rm(file, { force: true });
   }
 
+  function storedWorkPath(reference) {
+    const match = /^private\/student-works\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\.(pdf|mp4|m4v|mov|webm)$/i.exec(String(reference ?? ""));
+    return match ? path.join(privateWorksDir, `${match[1]}.${match[2].toLowerCase()}`) : null;
+  }
+
+  async function storedWorkExists(reference) {
+    const file = storedWorkPath(reference);
+    return file ? fsp.stat(file).then((stats) => stats.isFile(), () => false) : false;
+  }
+
+  async function removeStoredWork(reference) {
+    const file = storedWorkPath(reference);
+    if (file) await fsp.rm(file, { force: true });
+  }
+
   /* Supprime les vidéos qu'aucune URL de `referencedUrls` n'utilise (plus
      vieilles que 6 h : un envoi tout juste terminé attend encore l'appui sur
      « Enregistrer ») et les envois inachevés de plus de 24 h. */
-  async function cleanupOrphans(referencedUrls = [], { orphanMaxAgeMs = ORPHAN_MAX_AGE_MS, partMaxAgeMs = PART_MAX_AGE_MS } = {}) {
+  async function cleanupOrphans(referencedUrls = [], { referencedWorkFiles, orphanMaxAgeMs = ORPHAN_MAX_AGE_MS, partMaxAgeMs = PART_MAX_AGE_MS } = {}) {
     const referenced = new Set([...referencedUrls].filter(Boolean).map(String));
     const removed = { videos: 0, parts: 0 };
     const sweep = async (dir, shouldRemove, counter) => {
@@ -160,10 +205,16 @@ export function createMediaStore({ root = process.env.MEDIA_UPLOADS_ROOT || path
     };
     await sweep(videosDir, (name, stats) => !referenced.has(`${PUBLIC_VIDEO_PREFIX}${name}`) && now() - stats.mtimeMs > orphanMaxAgeMs, "videos");
     await sweep(partsDir, (name, stats) => name.endsWith(".part") && now() - stats.mtimeMs > partMaxAgeMs, "parts");
+    await sweep(workPartsDir, (name, stats) => name.endsWith(".part") && now() - stats.mtimeMs > partMaxAgeMs, "parts");
+    if (Array.isArray(referencedWorkFiles)) {
+      removed.works = 0;
+      const referencedWorks = new Set(referencedWorkFiles.filter(Boolean).map(String));
+      await sweep(privateWorksDir, (name, stats) => !referencedWorks.has(`private/student-works/${name}`) && now() - stats.mtimeMs > orphanMaxAgeMs, "works");
+    }
     return removed;
   }
 
-  return { root, partsDir, videosDir, start, appendChunk, storedVideoPath, storedVideoExists, removeStoredVideo, cleanupOrphans };
+  return { root, partsDir, videosDir, privateWorksDir, start, appendChunk, storedVideoPath, storedVideoExists, removeStoredVideo, storedWorkPath, storedWorkExists, removeStoredWork, cleanupOrphans };
 }
 
 export const mediaStore = createMediaStore();

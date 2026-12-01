@@ -15,6 +15,7 @@ import Formation from "./models/formation.model.js";
 import Offer from "./models/offers.model.js";
 import Event from "./models/event.model.js";
 import News from "./models/news.model.js";
+import StudentWork from "./models/studentWork.model.js";
 import { publicOfferFilter } from "./utils/offerQuery.js";
 import { buildSitemapXml, createTtlCache, SITEMAP_CACHE_TTL_MS } from "./utils/sitemap.js";
 import { shouldSkipCompression } from "./utils/compressionFilter.js";
@@ -51,6 +52,8 @@ import pfePackRegistrationRoutes   from "./routes/pfePackRegistration.routes.js"
 import eventParticipationRoutes   from "./routes/eventParticipationRequests.routes.js";
 import mediaUploadRoutes          from "./routes/mediaUpload.routes.js";
 import linkPreviewRoutes          from "./routes/linkPreview.routes.js";
+import storedImageRoutes          from "./routes/storedImage.routes.js";
+import studentWorkRoutes          from "./routes/studentWork.routes.js";
 import { cleanupUnusedUploads }   from "./controllers/siteSettings.controller.js";
 import { startNewsletterWorker } from "./services/newsletter.service.js";
 import { startEventReminderWorker } from "./services/eventReminder.service.js";
@@ -119,6 +122,7 @@ const apiLimiter = rateLimit({
   max: 200,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => /^\/api\/student-works\/[^/]+\/file(?:\?|$)/.test(req.originalUrl),
 });
 
 // Dédié à /api/drive-thumbnail : un seul chargement de la Landing Page
@@ -161,6 +165,18 @@ const mediaUploadLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// Dédié à /api/images (images base64 des contenus publics) : la Landing Page
+// seule en demande ~45 (affiches des témoignages vidéo, actualités…), et les
+// visiteurs d'un même réseau mobile partagent souvent la même adresse IP.
+// Images servies depuis la mémoire puis gardées un an par le navigateur ;
+// plafond large, indépendant de apiLimiter (qui ne s'applique pas ici).
+const imageLimiter = rateLimit({
+  windowMs: 5 * 60 * 1000,
+  max: 2000,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // ─── Parsers ──────────────────────────────────────────────────────────────────
 // Suivi des visites : quelques champs de 200 caractères au plus, corps JSON
 // limité à 4 ko (déclaré avant le parseur global, qui ignore ensuite un corps
@@ -191,6 +207,10 @@ app.use("/uploads/testimonials", express.static(path.join(__dirname, "uploads", 
     res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
   },
 }));
+// Les documents privés et les morceaux incomplets ne sont jamais servis par
+// la racine statique. Les téléchargements passent par les routes protégées.
+app.use("/uploads/private", (req, res) => res.status(404).end());
+app.use("/uploads/tmp-uploads", (req, res) => res.status(404).end());
 app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
   setHeaders: (res) => {
     res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
@@ -207,7 +227,7 @@ app.get("/", (req, res) => {
 // (CLIENT_URL), pas vers cette API — même convention que les liens email
 // existants (voir email.service.js, auth.controller.js).
 const sitemapCache = createTtlCache(async () => {
-  const [formations, offers, events, news] = await Promise.all([
+  const [formations, offers, events, news, studentWorks] = await Promise.all([
     Formation.find().select("slug updatedAt").lean(),
     // Même filtre que GET /api/offers (offers.controller.js getOffers).
     Offer.find(publicOfferFilter()).select("_id updatedAt").lean(),
@@ -215,10 +235,11 @@ const sitemapCache = createTtlCache(async () => {
     Event.find({ status: "published" }).select("_id updatedAt").lean(),
     // Même filtre que GET /api/news (news.controller.js getAllNews).
     News.find({ $or: [{ status: "published" }, { status: { $exists: false } }] }).select("_id updatedAt").lean(),
+    StudentWork.find({ isPublished: true }).select("_id kind updatedAt").lean(),
   ]);
   return buildSitemapXml({
     siteUrl: process.env.CLIENT_URL || "http://localhost:5173",
-    formations, offers, events, news,
+    formations, offers, events, news, studentWorks,
   });
 }, {
   ttlMs: SITEMAP_CACHE_TTL_MS,
@@ -252,6 +273,8 @@ app.use("/api/settings",            apiLimiter, settingsRoutes);
 app.use("/api/testimonial-screenshots", apiLimiter, testimonialScreenshotRoutes);
 app.use("/api/drive-thumbnail",     thumbnailLimiter, driveProxyRoutes);
 app.use("/api/drive-video",         videoLimiter, driveVideoRoutes);
+app.use("/api/images",              imageLimiter, storedImageRoutes);
+app.use("/api/student-works",       apiLimiter, studentWorkRoutes);
 app.use("/api/ceremony",            apiLimiter, ceremonyRoutes);
 app.use("/api/events",              apiLimiter, eventsRoutes);
 app.use("/api/newsletter",          apiLimiter, newsletterRoutes);
@@ -295,7 +318,7 @@ connectDB().then(() => {
   // Vidéos envoyées depuis le PC puis jamais enregistrées (formulaire annulé).
   cleanupUnusedUploads()
     .then((removed) => {
-      if (removed.videos || removed.parts) console.log("[media-uploads] Fichiers inutilisés supprimés :", removed);
+      if (removed.videos || removed.parts || removed.works) console.log("[media-uploads] Fichiers inutilisés supprimés :", removed);
     })
     .catch((error) => console.error("[media-uploads] Nettoyage : échec", { message: error.message }));
   app.listen(PORT, () => {

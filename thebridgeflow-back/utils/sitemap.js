@@ -7,7 +7,7 @@
 export const STATIC_SITEMAP_PATHS = Object.freeze([
   "/", "/formations", "/pack-pfe", "/summer-camp", "/offers", "/events",
   "/tarifs", "/blog", "/guides", "/aide", "/about", "/contact", "/testimonials",
-  "/ceremonie", "/ceremonie/archives",
+  "/ceremonie", "/ceremonie/archives", "/presentations-pfe", "/rapports-stage-pfe",
   "/mentions-legales", "/confidentialite", "/cgu",
 ]);
 
@@ -45,6 +45,7 @@ export function buildSitemapXml({
   offers = [],
   events = [],
   news = [],
+  studentWorks = [],
 } = {}) {
   // Sans « / » final : évite les doubles barres (https://9antra.tn//offers).
   const base = String(siteUrl || "").replace(/\/+$/, "");
@@ -62,6 +63,11 @@ export function buildSitemapXml({
     ...dynamic(offers, "/offers/", documentId),
     ...dynamic(events, "/events/", documentId),
     ...dynamic(news, "/blog/", documentId),
+    ...(studentWorks || []).flatMap((doc) => {
+      const id = documentId(doc);
+      const prefix = doc?.kind === "presentation" ? "/presentations-pfe/" : doc?.kind === "report" ? "/rapports-stage-pfe/" : "";
+      return id && prefix ? [{ loc: `${base}${prefix}${encodeURIComponent(id)}`, lastmod: toSitemapDate(doc?.updatedAt) }] : [];
+    }),
   ];
 
   return (

@@ -30,8 +30,8 @@ const wait = (ms, signal) => new Promise((resolve, reject) => {
  * @param {{ onProgress?: (fraction: number) => void, signal?: AbortSignal }} options
  * @returns {Promise<string>} adresse de la vidéo publiée (/uploads/testimonials/<id>.<ext>)
  */
-export async function uploadVideoInChunks(file, { onProgress, signal } = {}) {
-  const { data: started } = await api.post("/media-uploads", { fileName: file.name, size: file.size }, { signal });
+async function uploadInChunks(file, { onProgress, signal, target } = {}) {
+  const { data: started } = await api.post("/media-uploads", { fileName: file.name, size: file.size, target }, { signal });
   const chunkSize = started.chunkSize;
   let offset = 0;
   let attempts = 0;
@@ -40,7 +40,8 @@ export async function uploadVideoInChunks(file, { onProgress, signal } = {}) {
   while (offset < file.size) {
     const chunk = file.slice(offset, Math.min(offset + chunkSize, file.size));
     try {
-      const { data } = await api.put(`/media-uploads/${started.uploadId}?offset=${offset}`, chunk, {
+      const targetQuery = target ? `&target=${encodeURIComponent(target)}` : "";
+      const { data } = await api.put(`/media-uploads/${started.uploadId}?offset=${offset}${targetQuery}`, chunk, {
         signal,
         headers: { "Content-Type": "application/octet-stream" },
         onUploadProgress: (event) => onProgress?.(Math.min(1, (offset + (event.loaded || 0)) / file.size)),
@@ -48,7 +49,7 @@ export async function uploadVideoInChunks(file, { onProgress, signal } = {}) {
       attempts = 0;
       offset = data.received;
       onProgress?.(offset / file.size);
-      if (data.done) return data.url;
+      if (data.done) return target ? data : data.url;
     } catch (error) {
       if (error?.name === "CanceledError" || error?.name === "AbortError" || signal?.aborted) throw error;
       // Le serveur a déjà une autre position (morceau reçu mais réponse perdue) : on reprend là.
@@ -64,4 +65,30 @@ export async function uploadVideoInChunks(file, { onProgress, signal } = {}) {
     }
   }
   throw new Error("Upload ended without confirmation.");
+}
+
+export async function uploadVideoInChunks(file, options = {}) {
+  return uploadInChunks(file, options);
+}
+
+export const STUDENT_WORK_UPLOAD_MAX_PDF_BYTES = 80 * 1024 * 1024;
+export const STUDENT_WORK_UPLOAD_MAX_VIDEO_BYTES = VIDEO_UPLOAD_MAX_BYTES;
+export const STUDENT_WORK_UPLOAD_ACCEPT = "application/pdf,video/mp4,video/webm,video/quicktime,.pdf,.mp4,.m4v,.mov,.webm";
+
+export function studentWorkFileProblem(file) {
+  if (!file) return "required";
+  const extension = String(file.name || "").toLowerCase().split(".").pop();
+  const pdf = extension === "pdf" && ["application/pdf", ""].includes(file.type);
+  const video = VIDEO_UPLOAD_EXTENSIONS.includes(extension);
+  if (!pdf && !video) return "type";
+  const maximum = pdf ? STUDENT_WORK_UPLOAD_MAX_PDF_BYTES : STUDENT_WORK_UPLOAD_MAX_VIDEO_BYTES;
+  if (!file.size || file.size > maximum) return "size";
+  return "";
+}
+
+export async function uploadStudentWorkFileInChunks(file, options = {}) {
+  const problem = studentWorkFileProblem(file);
+  if (problem) throw new Error(problem === "size" ? "Le fichier dépasse la taille maximale autorisée." : "Choisissez un PDF ou une vidéo MP4, WebM ou MOV.");
+  const result = await uploadInChunks(file, { ...options, target: "student-work" });
+  return { upload: result.reference, mimeType: result.mimeType, size: result.size };
 }

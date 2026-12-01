@@ -1,0 +1,9 @@
+.sw-pdf { overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--bg-card); }
+.sw-pdf__toolbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1rem; border-bottom: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); font-size: .85rem; }
+.sw-pdf__zoom { display: flex; align-items: center; gap: .65rem; }
+.sw-pdf__zoom button { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); cursor: pointer; }
+.sw-pdf__zoom button:disabled { opacity: .45; cursor: not-allowed; }
+.sw-pdf__pages { max-height: min(78vh, 1000px); overflow: auto; padding: 1rem; background: color-mix(in srgb, var(--bg) 80%, #64748b 20%); }
+.sw-pdf__page { min-height: 150px; width: fit-content; max-width: 100%; margin: 0 auto 1rem; background: #fff; box-shadow: 0 6px 24px #0f172a24; }
+.sw-pdf__page canvas { display: block; max-width: 100%; height: auto; }
+@media (max-width: 600px) { .sw-pdf__pages { padding: .5rem; } .sw-pdf__toolbar { padding: .6rem; } }

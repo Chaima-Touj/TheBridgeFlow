@@ -1,4 +1,5 @@
 import SiteSettings from "../models/siteSettings.model.js";
+import StudentWork from "../models/studentWork.model.js";
 import asyncHandler  from "../utils/asyncHandler.js";
 import { normalizeDriveUrl, isBase64Image } from "../utils/driveHelper.js";
 import { warmDriveVideoCache } from "../services/driveVideoCache.service.js";
@@ -47,8 +48,14 @@ function releaseUploads(settings, urls = []) {
 
 // Au démarrage du serveur : supprime les envois abandonnés (voir server.js).
 export async function cleanupUnusedUploads() {
-  const settings = await SiteSettings.findOne().select("actionVideo testimonialVideos").lean();
-  return mediaStore.cleanupOrphans(referencedUploads(settings));
+  // Seuls provider et url servent ici : jamais les miniatures (plusieurs Mo).
+  const settings = await SiteSettings.findOne()
+    .select("actionVideo.provider actionVideo.url testimonialVideos.provider testimonialVideos.url")
+    .lean();
+  const works = await StudentWork.find({ "media.provider": "upload" }).select("media.file").lean();
+  return mediaStore.cleanupOrphans(referencedUploads(settings), {
+    referencedWorkFiles: works.map((work) => work.media?.file).filter(Boolean),
+  });
 }
 
 // GET /api/settings — public (lu par la landing page).

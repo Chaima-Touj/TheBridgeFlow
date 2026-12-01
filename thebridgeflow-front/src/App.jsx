@@ -24,6 +24,7 @@ import Settings           from "./pages/settings/Settings.jsx";
 import NotificationsPage  from "./pages/notifications/NotificationsPage.jsx";
 import MessagingPage      from "./pages/messages/MessagingPage.jsx";
 import FormationsPage           from "./pages/FormationsPage";
+import { StudentWorksListPage, StudentWorkDetailPage } from "./pages/StudentWorksPage.jsx";
 import FormationDetail          from "./pages/FormationDetail";
 import OffersPage               from "./pages/OffersPage";
 import PublicOfferDetail        from "./pages/PublicOfferDetail";
@@ -61,6 +62,7 @@ import AdminOffers              from "./pages/dashboard/AdminOffers.jsx";
 import AdminNews                from "./pages/dashboard/AdminNews.jsx";
 import AdminCeremony            from "./pages/dashboard/AdminCeremony.jsx";
 import AdminFeedbacks           from "./pages/dashboard/AdminFeedbacks.jsx";
+import AdminStudentWorks from "./pages/dashboard/AdminStudentWorks.jsx";
 import AdminUsers               from "./pages/dashboard/AdminUsers.jsx";
 import AdminUserDetail          from "./pages/dashboard/AdminUserDetail.jsx";
 import AdminApplications        from "./pages/dashboard/AdminApplications.jsx";
@@ -190,6 +192,9 @@ export default function App() {
       <Route path="/dashboard/admin/feedbacks" element={
         <ProtectedRoute role="admin"><AdminFeedbacks/></ProtectedRoute>
       }/>
+      <Route path="/dashboard/admin/travaux" element={
+        <ProtectedRoute role="admin"><AdminStudentWorks/></ProtectedRoute>
+      }/>
       <Route path="/dashboard/admin/messages" element={
         <ProtectedRoute role="admin"><MessagingPage/></ProtectedRoute>
       }/>
@@ -228,6 +233,10 @@ export default function App() {
       }/>
 
       <Route path="/formations"        element={<FormationsPage />} />
+      <Route path="/presentations-pfe" element={<StudentWorksListPage kind="presentation" />} />
+      <Route path="/presentations-pfe/:id" element={<StudentWorkDetailPage kind="presentation" />} />
+      <Route path="/rapports-stage-pfe" element={<StudentWorksListPage kind="report" />} />
+      <Route path="/rapports-stage-pfe/:id" element={<StudentWorkDetailPage kind="report" />} />
       <Route path="/pack-pfe"          element={<PfePackPage key="pfe-pack" program="pfe-pack" />} />
       <Route path="/summer-camp"       element={<PfePackPage key="summer-camp" program="summer-camp" />} />
       <Route path="/formations/:slug"  element={<FormationDetail />} />

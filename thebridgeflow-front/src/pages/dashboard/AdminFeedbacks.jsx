@@ -4,21 +4,21 @@ import {
   FiPlus, FiAlertTriangle, FiImage,
   FiExternalLink, FiVideo, FiStar, FiEye, FiEyeOff, FiDownload,
   FiCheckCircle, FiCalendar, FiMessageSquare, FiArrowLeft, FiChevronRight,
-  FiUpload, FiX, FiHardDrive, FiMove,
+  FiHardDrive, FiMove,
 } from "react-icons/fi";
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import Modal from "../../components/common/Modal.jsx";
 import DestructiveActionModal from "../../components/common/DestructiveActionModal.jsx";
 import AdminRowActions from "../../components/common/AdminRowActions.jsx";
+import SharedDriveOrUploadField from "../../components/admin/DriveOrUploadField.jsx";
+import SharedVideoSourceField from "../../components/admin/VideoSourceField.jsx";
 import { settingsService } from "../../services/settings.service.js";
 import { feedbacksService } from "../../services/feedbacks.service.js";
 import { eventsService } from "../../services/events.service.js";
-import { compressImageToBase64 } from "../../utils/imageCompression.js";
 import { downloadCSV } from "../../utils/exportTable.js";
-import { isGoogleDriveUrl, resolveDriveUrl, resolveDriveThumbnailProxyUrl } from "../../constants/videoUrls.js";
+import { isGoogleDriveUrl, resolveDriveThumbnailProxyUrl } from "../../constants/videoUrls.js";
 import { resolveMediaUrl } from "../../utils/testimonialMedia.js";
 import { captureVideoPoster } from "../../utils/videoPoster.js";
-import { uploadVideoInChunks, videoFileProblem, VIDEO_UPLOAD_ACCEPT } from "../../services/mediaUpload.service.js";
 import { applyCategoryOrder, moveId, sameOrder } from "../../utils/testimonialOrder.js";
 import { useReorderAnimation } from "../../hooks/useReorderAnimation.js";
 import "./StudentDashboard.css";
@@ -397,203 +397,9 @@ function EventFeedbacksPanel() {
   );
 }
 
-/* ─── Champ image réutilisable — bascule lien Google Drive / upload local
-     (base64, compression client canvas 800px, voir imageCompression.js).
-     Même pattern que le champ image des formations/actualités. ─────────────── */
-function DriveOrUploadField({ value, onChange, label, hint }) {
-  const { t } = useTranslation();
-  const [mode, setMode] = useState(value?.startsWith("data:image/") ? "upload" : "drive");
-  const [compressing, setCompressing] = useState(false);
-  const [error, setError] = useState("");
-  const fileInputRef = useRef(null);
+const DriveOrUploadField = SharedDriveOrUploadField;
 
-  const handleFileChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setCompressing(true);
-    setError("");
-    try {
-      const base64 = await compressImageToBase64(file, { maxWidth: 800, quality: 0.8 });
-      onChange(base64);
-    } catch (err) {
-      setError(err.message || t("adminFormations.errors.thumbnailUploadFailed"));
-    } finally {
-      setCompressing(false);
-      e.target.value = "";
-    }
-  };
-
-  return (
-    <div className="af-form-row">
-      {label && <label className="label">{label}</label>}
-      <div className="af-thumb-mode-toggle">
-        <button type="button" className={`af-thumb-mode-btn${mode === "drive" ? " af-thumb-mode-btn--active" : ""}`} onClick={() => setMode("drive")}>
-          {t("adminFormations.thumbnailModeDrive")}
-        </button>
-        <button type="button" className={`af-thumb-mode-btn${mode === "upload" ? " af-thumb-mode-btn--active" : ""}`} onClick={() => setMode("upload")}>
-          {t("adminFormations.thumbnailModeUpload")}
-        </button>
-      </div>
-
-      {mode === "upload" ? (
-        <>
-          {/* Bouton + champ fichier caché (même modèle que l'image des
-              actualités) : un <label> séparé du champ n'ouvrait jamais le
-              sélecteur de fichiers. */}
-          <button
-            type="button"
-            className="an-image-upload"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={compressing}
-          >
-            {value?.startsWith("data:image/") || (value && !isGoogleDriveUrl(value)) ? (
-              <img src={value} alt="" className="an-image-preview" />
-            ) : (
-              <div className="an-image-placeholder">
-                <FiImage size={20} />
-                <span>{t("adminFormations.videoThumbnailChoose")}</span>
-              </div>
-            )}
-            {compressing && <div className="af-video-thumb-uploading">{t("adminFormations.inProgress")}</div>}
-          </button>
-          <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFileChange} hidden />
-        </>
-      ) : (
-        <>
-          <input
-            className="input"
-            placeholder="https://drive.google.com/file/d/..."
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-          />
-          {value && isGoogleDriveUrl(value) && (
-            <div className="af-video-thumb-drive-preview">
-              <img
-                src={resolveDriveUrl(value, "image")}
-                alt=""
-                className="af-video-thumb-preview"
-                onError={(e) => { e.target.style.display = "none"; }}
-              />
-            </div>
-          )}
-        </>
-      )}
-      {hint && !error && <span className="afd-field-hint">{hint}</span>}
-      {error && <span className="af-field-error">{error}</span>}
-    </div>
-  );
-}
-
-/* ─── Champ vidéo — bascule lien Google Drive / vidéo envoyée depuis le PC.
-     value : { mode: "drive" | "upload", driveUrl, uploadUrl }. L'envoi
-     commence dès le choix du fichier (en morceaux, avec progression) ;
-     uploadUrl reçoit alors /uploads/testimonials/<id>.<ext>. onBusyChange
-     signale un envoi en cours (bouton Enregistrer bloqué), onVideoFile reçoit
-     le fichier choisi (miniature automatique). ──────────────────────────────── */
-function VideoSourceField({ id, label, value, onChange, onBusyChange, onVideoFile, error }) {
-  const { t } = useTranslation();
-  const fileInputRef = useRef(null);
-  const abortRef = useRef(null);
-  const [progress, setProgress] = useState(null);
-  const [uploadError, setUploadError] = useState("");
-  const [fileName, setFileName] = useState("");
-  const uploading = progress !== null;
-
-  // Fenêtre fermée pendant un envoi : on l'interrompt.
-  useEffect(() => () => abortRef.current?.abort(), []);
-
-  const setMode = (mode) => onChange({ ...value, mode });
-
-  const handleFileChange = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    const problem = videoFileProblem(file);
-    if (problem) {
-      setUploadError(t(problem === "size" ? "adminFeedbacks.video.tooLarge" : "adminFeedbacks.video.typeInvalid"));
-      return;
-    }
-    setUploadError("");
-    setFileName(file.name);
-    onVideoFile?.(file);
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setProgress(0);
-    onBusyChange?.(true);
-    try {
-      const uploadUrl = await uploadVideoInChunks(file, { signal: controller.signal, onProgress: setProgress });
-      onChange({ ...value, mode: "upload", uploadUrl });
-    } catch (err) {
-      if (!controller.signal.aborted) setUploadError(err?.response?.data?.message || t("adminFeedbacks.video.uploadFailed"));
-    } finally {
-      if (abortRef.current === controller) abortRef.current = null;
-      setProgress(null);
-      onBusyChange?.(false);
-    }
-  };
-
-  const cancelUpload = () => abortRef.current?.abort();
-  const percent = Math.round((progress || 0) * 100);
-
-  return (
-    <div className="af-form-row">
-      {label && <span className="label" id={`${id}-label`}>{label}</span>}
-      <div className="af-thumb-mode-toggle" role="group" aria-labelledby={label ? `${id}-label` : undefined}>
-        <button type="button" aria-pressed={value.mode === "drive"} className={`af-thumb-mode-btn${value.mode === "drive" ? " af-thumb-mode-btn--active" : ""}`} onClick={() => setMode("drive")} disabled={uploading}>
-          {t("adminFeedbacks.video.modeDrive")}
-        </button>
-        <button type="button" aria-pressed={value.mode === "upload"} className={`af-thumb-mode-btn${value.mode === "upload" ? " af-thumb-mode-btn--active" : ""}`} onClick={() => setMode("upload")}>
-          {t("adminFeedbacks.video.modeUpload")}
-        </button>
-      </div>
-
-      {value.mode === "drive" ? (
-        <input
-          id={id}
-          className="input"
-          placeholder="https://drive.google.com/file/d/..."
-          value={value.driveUrl}
-          onChange={(event) => onChange({ ...value, driveUrl: event.target.value })}
-        />
-      ) : (
-        <div className="afd-video-upload">
-          <input ref={fileInputRef} id={id} type="file" accept={VIDEO_UPLOAD_ACCEPT} onChange={handleFileChange} hidden />
-          {uploading ? (
-            <div className="afd-video-upload__progress" role="status" aria-live="polite">
-              <div className="afd-video-upload__progress-head">
-                <span className="afd-video-upload__file">{fileName}</span>
-                <strong>{t("adminFeedbacks.video.uploading", { percent })}</strong>
-              </div>
-              <div className="afd-video-upload__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-                <span style={{ width: `${percent}%` }} />
-              </div>
-              <button type="button" className="btn btn-ghost afd-video-upload__cancel" onClick={cancelUpload}>
-                <FiX size={14} /> {t("adminFeedbacks.video.cancelUpload")}
-              </button>
-            </div>
-          ) : value.uploadUrl ? (
-            <div className="afd-video-upload__done">
-              <video className="afd-video-upload__preview" src={resolveMediaUrl(value.uploadUrl)} controls preload="metadata" playsInline />
-              <div className="afd-video-upload__done-row">
-                <span><FiCheckCircle size={14} /> {fileName || t("adminFeedbacks.video.uploaded")}</span>
-                <button type="button" className="btn btn-ghost" onClick={() => fileInputRef.current?.click()}>
-                  <FiUpload size={14} /> {t("adminFeedbacks.video.replace")}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <button type="button" className="afd-video-upload__pick" onClick={() => fileInputRef.current?.click()}>
-              <FiUpload size={20} />
-              <strong>{t("adminFeedbacks.video.choose")}</strong>
-              <span>{t("adminFeedbacks.video.formats")}</span>
-            </button>
-          )}
-        </div>
-      )}
-      {(uploadError || error) && <span className="af-field-error" role="alert">{uploadError || error}</span>}
-    </div>
-  );
-}
+const VideoSourceField = SharedVideoSourceField;
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Formulaire — Témoignage vidéo (SiteSettings.testimonialVideos[])

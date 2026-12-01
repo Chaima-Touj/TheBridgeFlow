@@ -68,6 +68,8 @@ export default function SiteFooter() {
           <h4>{t("landing.footerResources")}</h4>
           <a href="https://www.instagram.com/p/DZZuwmXggHz/?img_index=1&igsh=MWs3Y3pxcnpsZ3IzOQ%3D%3D" target="_blank" rel="noopener noreferrer">{t("landing.footerFAQ")}</a>
           <Link to="/blog">{t("landing.footerNews")}</Link>
+          <Link to="/presentations-pfe">{t("landing.footerPresentations")}</Link>
+          <Link to="/rapports-stage-pfe">{t("landing.footerReports")}</Link>
           <Link to="/guides">{t("landing.footerGuides")}</Link>
           <Link to="/aide">{t("landing.footerHelp")}</Link>
         </div>

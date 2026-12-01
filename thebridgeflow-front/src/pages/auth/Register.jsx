@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FiArrowRight, FiEye, FiEyeOff, FiLock, FiMail, FiUser } from "react-icons/fi";
 import LangFlags from "../../components/common/LangFlags.jsx";
@@ -31,6 +31,7 @@ export default function Register() {
   const { t } = useTranslation();
   // Page de compte : utile aux visiteurs, sans intérêt dans les résultats de recherche.
   useDocumentMeta({ title: `${t("register.title")} — ${BRAND_NAME}`, robots: NOINDEX_FOLLOW });
+  const location = useLocation();
   const navigate = useNavigate();
   const [values, setValues] = useState({
     firstName: "",
@@ -105,7 +106,7 @@ export default function Register() {
     try {
       const { data } = await api.post("/auth/register", payload, captcha.requestConfig);
       if (data.needsVerify) {
-        navigate("/verify-email", { state: { email: data.email } });
+        navigate("/verify-email", { state: { email: data.email, from: location.state?.from } });
       }
     } catch (error) {
       setFormError(error.response?.data?.message || t("register.errorDefault"));

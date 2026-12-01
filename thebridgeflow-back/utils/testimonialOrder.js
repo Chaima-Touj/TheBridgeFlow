@@ -8,6 +8,19 @@ export const TESTIMONIAL_CATEGORIES = ["summer-camp", "pfe", "formation", "unkno
 
 const orderError = (message, statusCode) => Object.assign(new Error(message), { statusCode });
 
+/** Generic exact-list ordering for standalone collections. */
+export function reorderByKey(list, ids, keyOf = (item) => String(item?._id), message = "Ordre invalide.") {
+  if (!Array.isArray(ids) || ids.length > 1000 || ids.some((id) => typeof id !== "string")) {
+    throw orderError(message, 400);
+  }
+  const byId = new Map((list || []).map((item) => [String(keyOf(item)), item]));
+  const unique = new Set(ids);
+  if (unique.size !== ids.length || ids.length !== byId.size || ids.some((id) => !byId.has(id))) {
+    throw orderError("La liste des documents a changé entre-temps : rechargez la page puis recommencez.", 409);
+  }
+  return ids.map((id) => byId.get(id));
+}
+
 /**
  * @param {Array<{ _id: unknown, category: string }>} list  tableau actuel
  * @param {string} category  catégorie réordonnée
