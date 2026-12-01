@@ -1,0 +1,117 @@
+/* Champ d'étiquettes (technologies) du dashboard admin. */
+.tli { display: grid; gap: .45rem; min-width: 0; }
+.tli__head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.tli__label { color: var(--text); font-size: .83rem; font-weight: 650; }
+.tli__count { color: var(--text-muted); font-size: .72rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tli__count.is-full { color: var(--danger-text, #B91C1C); }
+
+.tli__row { display: flex; align-items: flex-start; gap: .55rem; }
+.tli__box {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  min-width: 0;
+  min-height: 46px;
+  padding: .4rem .55rem .4rem .7rem;
+  border: 1px solid var(--border-input, var(--border));
+  border-radius: 12px;
+  background: var(--bg);
+  cursor: text;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.tli__box:focus-within {
+  border-color: var(--primary);
+  background: var(--bg-card);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+.tli__icon { flex-shrink: 0; color: var(--text-muted); }
+.tli__box:focus-within .tli__icon { color: var(--primary); }
+
+.tli__chips { display: contents; margin: 0; padding: 0; list-style: none; }
+.tli__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  max-width: 100%;
+  padding: .28rem .3rem .28rem .65rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--primary-text, var(--primary));
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  animation: tli-pop .16s ease-out;
+}
+.tli__chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tli__chip button {
+  display: grid;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+.tli__chip button:hover { background: var(--primary); color: #fff; }
+.tli__chip button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+.tli__input {
+  flex: 1;
+  min-width: 9rem;
+  min-height: 30px;
+  padding: .2rem .15rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: .86rem;
+  outline: none;
+}
+.tli__input::placeholder { color: var(--text-muted); }
+.tli__input:disabled { cursor: not-allowed; }
+
+.tli__add {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 46px;
+  padding: 0 1.05rem;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark, #1D4ED8));
+  color: #fff;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--primary) 80%, transparent);
+  transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+}
+.tli__add:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--primary) 90%, transparent); }
+.tli__add:active:not(:disabled) { transform: translateY(0); }
+.tli__add:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent); outline-offset: 2px; }
+.tli__add:disabled { background: var(--bg); color: var(--text-muted); box-shadow: none; border: 1px solid var(--border); cursor: not-allowed; }
+
+.tli__hint { margin: 0; color: var(--text-muted); font-size: .72rem; }
+.tli__hint:empty { display: none; }
+/* Zone annoncée aux lecteurs d'écran : toujours présente, sans place quand vide. */
+.tli__status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.tli__status { margin: 0; color: #047857; font-size: .74rem; font-weight: 600; }
+[data-theme="dark"] .tli__status { color: #34D399; }
+
+@keyframes tli-pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tli__chip { animation: none; } .tli__add, .tli__box { transition: none; } }
+@media (max-width: 520px) {
+  .tli__row { flex-direction: column; }
+  .tli__add { min-height: 42px; }
+}

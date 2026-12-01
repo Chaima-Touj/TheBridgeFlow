@@ -10,6 +10,13 @@ import { getEventPeriodFilter } from "../utils/eventPeriodFilter.js";
 import { forgetStoredImage } from "../services/storedImage.service.js";
 import { publicEventFeedback } from "../utils/storedImage.js";
 
+// Photos d'avis gardées en cache par /api/images : à oublier dès que leur
+// événement n'est plus public (dépublié, annulé, archivé ou supprimé).
+async function forgetEventFeedbackImages(eventId) {
+  const feedbacks = await EventFeedback.find({ event: eventId }).select("_id").lean();
+  feedbacks.forEach(({ _id }) => forgetStoredImage("event-feedback", _id));
+}
+
 const EVENT_FIELDS = [
   "title", "description", "image", "category", "startsAt", "endsAt",
   "timezone", "mode", "location", "meetingUrl", "capacity",
@@ -377,6 +384,7 @@ export const deleteEvent = asyncHandler(async (req, res) => {
   } finally {
     await session.endSession();
   }
+  await forgetEventFeedbackImages(req.params.id);
   res.json({ message: "Événement supprimé." });
 });
 
@@ -449,6 +457,7 @@ export const updateEvent = asyncHandler(async (req, res) => {
     fail("La capacité ne peut pas être inférieure au nombre d'inscriptions actives.", 409);
   }
   await event.save();
+  if (previous.status === "published" && event.status !== "published") await forgetEventFeedbackImages(event._id);
 
   const reminderScheduleChanged = previous.startsAt !== event.startsAt?.getTime();
   const previousEndAt = previous.endsAt ?? previous.startsAt;

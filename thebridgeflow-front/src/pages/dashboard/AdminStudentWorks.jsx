@@ -6,6 +6,7 @@ import {
 } from "react-icons/fi";
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import DriveOrUploadField from "../../components/admin/DriveOrUploadField.jsx";
+import TagListInput from "../../components/admin/TagListInput.jsx";
 import Modal from "../../components/common/Modal.jsx";
 import DestructiveActionModal from "../../components/common/DestructiveActionModal.jsx";
 import { studentWorksService } from "../../services/studentWorks.service.js";
@@ -16,38 +17,110 @@ import { downloadCSV } from "../../utils/exportTable.js";
 import { moveId } from "../../utils/testimonialOrder.js";
 import { useReorderAnimation } from "../../hooks/useReorderAnimation.js";
 import { resolveDriveThumbnailProxyUrl } from "../../constants/videoUrls.js";
+import { changedFields, draftPayload, hasDraftContent } from "../../utils/studentWorkDraft.js";
 import "./AdminFormations.css";
 import "./AdminFeedbacks.css";
 import "./AdminStudentWorks.css";
 
 const EMPTY_FORM = { kind: "presentation", reportType: "pfe", title: "", summary: "", university: "", year: "", company: "", domain: "", technologies: [], thumbnail: "", thumbnailIsAuto: false, media: { provider: "google_drive", driveUrl: "", upload: "" }, isPublished: false };
 const typeText = (item) => item.kind === "presentation" ? "Présentation PFE" : item.reportType === "stage" ? "Rapport de stage" : "Rapport PFE";
-const dateTime = (value) => value ? new Intl.DateTimeFormat("fr-TN", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Tunis" }).format(new Date(value)) : "—";
+const dateTime = (value) => value ? new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Africa/Tunis" }).format(new Date(value)) : "—";
 const tunisDateKey = (value) => new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Africa/Tunis" }).format(value).replaceAll("/", "-");
 // Lien Drive → proxy du backend (le point /thumbnail de Drive est bloqué dans un <img>).
 const cardImage = (src) => resolveDriveThumbnailProxyUrl(src) || src;
+const timeText = (value) => new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Africa/Tunis" }).format(value);
+// Empreinte du formulaire : sert à savoir si un document publié a des modifications non enregistrées.
+const formFingerprint = (form) => JSON.stringify([form.kind, form.reportType, form.title, form.summary, form.university, form.year, form.company, form.domain, form.technologies, form.thumbnail, form.media, form.isPublished]);
 const errorText = (error) => error?.response?.data?.message || error?.message || "Une erreur est survenue.";
 
-function WorkEditor({ initial, submitting, formError, onClose, onSubmit }) {
+function WorkEditor({ initial, submitting, formError, onClose, onSubmit, onDraftSaved, apiRef }) {
   const [form, setForm] = useState(() => structuredClone(initial));
+  // Nouveau document ou document non publié : brouillon enregistré
+  // automatiquement (une sortie par erreur ne perd rien). Un document déjà
+  // publié n'est jamais modifié en ligne avant « Enregistrer ».
+  const [draftMode] = useState(() => !initial._id || !initial.isPublished);
+  const [initialFingerprint] = useState(() => formFingerprint(initial));
+  const [autoSave, setAutoSave] = useState({ state: initial._id ? "saved" : "idle", at: null, message: "" });
+  const workIdRef = useRef(initial._id || null);
+  const savedRef = useRef(draftPayload(initial));
+  const formRef = useRef(form);
+  const queueRef = useRef(Promise.resolve());
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [fileName, setFileName] = useState("");
   const [fieldError, setFieldError] = useState("");
   const [uploadError, setUploadError] = useState("");
-  const [technologyInput, setTechnologyInput] = useState("");
   const [thumbnailBusy, setThumbnailBusy] = useState(false);
   const inputRef = useRef(null);
   const abortRef = useRef(null);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  const addTechnologies = (value) => {
-    const incoming = value.split(/[\n,;]/).map((item) => item.trim()).filter(Boolean);
-    if (!incoming.length) return;
-    setForm((previous) => ({ ...previous, technologies: [...new Set([...previous.technologies, ...incoming])].slice(0, 20) }));
-    setTechnologyInput("");
-  };
+  useEffect(() => { formRef.current = form; }, [form]);
+
+  // Enregistrement du brouillon : envois en file (jamais deux créations),
+  // seulement les champs modifiés, et seulement s'il y a quelque chose à garder.
+  const saveDraft = useCallback(() => {
+    const run = async () => {
+      const payload = draftPayload(formRef.current);
+      const changes = changedFields(payload, savedRef.current);
+      if (!Object.keys(changes).length) return;
+      if (!workIdRef.current && !hasDraftContent(payload)) return;
+      setAutoSave((current) => ({ ...current, state: "saving" }));
+      try {
+        if (workIdRef.current) {
+          await studentWorksService.update(workIdRef.current, changes);
+          savedRef.current = { ...savedRef.current, ...changes };
+        } else {
+          const { data } = await studentWorksService.create({ ...payload, isPublished: false });
+          workIdRef.current = data._id;
+          savedRef.current = payload;
+        }
+        setAutoSave({ state: "saved", at: new Date(), message: "" });
+        onDraftSaved?.();
+      } catch (error) {
+        setAutoSave({ state: "error", at: null, message: errorText(error) });
+      }
+    };
+    queueRef.current = queueRef.current.then(run, run);
+    return queueRef.current;
+  }, [onDraftSaved]);
+
+  // Pendant la saisie : enregistré environ une seconde après la dernière modification.
+  useEffect(() => {
+    if (!draftMode) return undefined;
+    const timer = setTimeout(() => { saveDraft(); }, 1200);
+    return () => clearTimeout(timer);
+  }, [form, draftMode, saveDraft]);
+
+  const dirtyPublished = !draftMode && formFingerprint(form) !== initialFingerprint;
+
+  // Le parent ferme la fenêtre via ces fonctions (enregistrement en attente,
+  // ou confirmation avant de perdre des modifications d'un document publié).
+  useEffect(() => {
+    if (!apiRef) return undefined;
+    apiRef.current = { flush: () => (draftMode ? saveDraft() : Promise.resolve()), hasUnsavedPublishedChanges: () => dirtyPublished };
+    return () => { apiRef.current = null; };
+  }, [apiRef, draftMode, saveDraft, dirtyPublished]);
+
+  // Fermeture de l'onglet : brouillon envoyé en secours ; document publié
+  // modifié : le navigateur demande confirmation.
+  useEffect(() => {
+    const handleUnload = (event) => {
+      if (!draftMode) {
+        if (formFingerprint(formRef.current) !== initialFingerprint) { event.preventDefault(); event.returnValue = ""; }
+        return;
+      }
+      const payload = draftPayload(formRef.current);
+      const changes = changedFields(payload, savedRef.current);
+      if (!Object.keys(changes).length || (!workIdRef.current && !hasDraftContent(payload))) return;
+      const body = workIdRef.current ? { ...changes } : { ...payload, isPublished: false };
+      if (body.thumbnail && body.thumbnail.length > 48000) delete body.thumbnail; // limite des envois « keepalive »
+      studentWorksService.saveOnUnload(workIdRef.current, body);
+    };
+    window.addEventListener("beforeunload", handleUnload);
+    return () => window.removeEventListener("beforeunload", handleUnload);
+  }, [draftMode, initialFingerprint]);
 
   const selectDocument = async (event) => {
     const file = event.target.files?.[0];
@@ -88,15 +161,17 @@ function WorkEditor({ initial, submitting, formError, onClose, onSubmit }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!form.title.trim()) { setFieldError("Le titre est obligatoire."); return; }
+    setFieldError("");
     if (busy) { setFieldError("Attendez la fin de l’envoi du fichier."); return; }
-    if (form.media.provider === "upload" ? !form.media.upload : !form.media.driveUrl.trim()) { setFieldError("Ajoutez un fichier ou un lien Google Drive valide."); return; }
-    const body = {
-      ...form,
-      year: form.year ? Number(form.year) : null,
-      media: form.media.provider === "upload" ? { provider: "upload", upload: form.media.upload } : { provider: "google_drive", driveUrl: form.media.driveUrl.trim() },
-    };
-    await onSubmit(body);
+    const hasMedia = form.media.provider === "upload" ? Boolean(form.media.upload) : Boolean(form.media.driveUrl.trim());
+    if (form.isPublished && !form.title.trim()) { setFieldError("Ajoutez un titre avant de publier ce document."); return; }
+    if (form.isPublished && !hasMedia) { setFieldError("Ajoutez le document (lien Google Drive ou fichier depuis l’ordinateur) avant de publier."); return; }
+    const body = { ...draftPayload(form), isPublished: form.isPublished };
+    // Lien saisi mais incomplet : envoyé tel quel pour que le serveur explique le problème.
+    if (!body.media && form.media.provider === "google_drive" && form.media.driveUrl.trim()) body.media = { provider: "google_drive", driveUrl: form.media.driveUrl.trim() };
+    if (!workIdRef.current && !hasDraftContent(body)) { setFieldError("Le formulaire est vide."); return; }
+    await queueRef.current; // un enregistrement automatique en cours se termine d'abord
+    await onSubmit(body, workIdRef.current);
   };
 
   return (
@@ -104,18 +179,29 @@ function WorkEditor({ initial, submitting, formError, onClose, onSubmit }) {
       {fieldError && <p className="af-form-error" role="alert">{fieldError}</p>}
       {formError && <p className="af-form-error" role="alert">{formError}</p>}
       {uploadError && <p className="af-form-error" role="alert">{uploadError}</p>}
+      {draftMode && <p className={`sw-autosave sw-autosave--${autoSave.state}`} role="status" aria-live="polite">
+        {autoSave.state === "saving" ? "Enregistrement du brouillon…"
+          : autoSave.state === "error" ? `Brouillon non enregistré : ${autoSave.message}`
+            : autoSave.state === "saved" ? (autoSave.at ? `Brouillon enregistré à ${timeText(autoSave.at)}` : "Brouillon : vos modifications sont enregistrées automatiquement.")
+              : "Vos saisies sont enregistrées automatiquement en brouillon : vous pourrez reprendre plus tard."}
+      </p>}
       <div className="sw-admin-form__grid">
-        <label className="sw-admin-field sw-admin-field--wide"><span>Titre *</span><input autoFocus maxLength={200} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} required /></label>
+        <label className="sw-admin-field sw-admin-field--wide"><span>Titre <small>(obligatoire pour publier)</small></span><input autoFocus maxLength={200} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} /></label>
         {form.kind === "report" && <label className="sw-admin-field"><span>Type de rapport *</span><select value={form.reportType} onChange={(event) => setForm({ ...form, reportType: event.target.value })}><option value="stage">Rapport de stage</option><option value="pfe">Rapport PFE</option></select></label>}
         <label className="sw-admin-field"><span>Université / école</span><input maxLength={200} value={form.university} onChange={(event) => setForm({ ...form, university: event.target.value })} /></label>
         <label className="sw-admin-field"><span>Année</span><input type="number" min="2000" max="2100" value={form.year} onChange={(event) => setForm({ ...form, year: event.target.value })} /></label>
         <label className="sw-admin-field"><span>Entreprise d’accueil</span><input maxLength={200} value={form.company} onChange={(event) => setForm({ ...form, company: event.target.value })} /></label>
         <label className="sw-admin-field"><span>Domaine</span><input maxLength={120} value={form.domain} onChange={(event) => setForm({ ...form, domain: event.target.value })} /></label>
         <label className="sw-admin-field sw-admin-field--wide"><span>Résumé</span><textarea rows={4} maxLength={2000} value={form.summary} onChange={(event) => setForm({ ...form, summary: event.target.value })} /><small>{form.summary.length}/2000</small></label>
-        <fieldset className="sw-admin-field sw-admin-field--wide"><legend>Technologies</legend>
-          <div className="sw-admin-tags">{form.technologies.map((technology) => <span key={technology}>{technology}<button type="button" aria-label={`Supprimer ${technology}`} onClick={() => setForm((previous) => ({ ...previous, technologies: previous.technologies.filter((item) => item !== technology) }))}><FiX /></button></span>)}</div>
-          <div className="sw-admin-tag-input"><input value={technologyInput} maxLength={60} onChange={(event) => setTechnologyInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === ",") { event.preventDefault(); addTechnologies(technologyInput); } }} placeholder="React, Python…" /><button type="button" onClick={() => addTechnologies(technologyInput)}>Ajouter</button></div>
-        </fieldset>
+        <div className="sw-admin-field--wide">
+          <TagListInput
+            label="Technologies"
+            value={form.technologies}
+            onChange={(technologies) => setForm((previous) => ({ ...previous, technologies }))}
+            placeholder="Ex. : Angular 12, Spring Boot, JWT, MySQL"
+            hint="Collez une liste séparée par des virgules ou tapez une technologie puis Entrée : chaque élément devient une étiquette."
+          />
+        </div>
       </div>
 
       <section className="sw-admin-source">
@@ -137,7 +223,7 @@ function WorkEditor({ initial, submitting, formError, onClose, onSubmit }) {
         <DriveOrUploadField label="Lien d’image Drive ou image depuis le PC" value={form.thumbnail} hint={form.thumbnailIsAuto ? "Miniature extraite automatiquement du document" : ""} onBusyChange={setThumbnailBusy} onChange={(thumbnail) => setForm((previous) => ({ ...previous, thumbnail, thumbnailIsAuto: false }))} />
       </section>
 
-      <label className="sw-admin-publish"><input type="checkbox" checked={form.isPublished} onChange={(event) => setForm({ ...form, isPublished: event.target.checked })} /><span><strong>Publier ce document</strong><small>Seuls les documents publiés sont visibles sur le site.</small></span></label>
+      <label className="sw-admin-publish"><input type="checkbox" checked={form.isPublished} onChange={(event) => setForm({ ...form, isPublished: event.target.checked })} /><span><strong>Publier ce document</strong><small>Seuls les documents publiés sont visibles sur le site. Sans cette case, le document reste un brouillon.</small></span></label>
       <div className="sw-admin-form__actions"><button type="button" className="btn btn-ghost" onClick={onClose} disabled={submitting || busy}>Annuler</button><button type="submit" className="btn btn-primary" disabled={submitting || busy || thumbnailBusy}>{submitting ? "Enregistrement…" : "Enregistrer"}</button></div>
     </form>
   );
@@ -160,6 +246,11 @@ export default function AdminStudentWorks() {
   const [saving, setSaving] = useState(false);
   const [editorError, setEditorError] = useState("");
   const [removing, setRemoving] = useState(null);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  // Fenêtre d'édition : fonctions exposées par l'éditeur, et brouillon enregistré pendant la saisie.
+  const editorApiRef = useRef(null);
+  const draftSavedRef = useRef(false);
+  const handleDraftSaved = useCallback(() => { draftSavedRef.current = true; }, []);
   const [removeError, setRemoveError] = useState("");
   const [dragId, setDragId] = useState("");
   const cardGridRef = useRef(null);
@@ -205,8 +296,8 @@ export default function AdminStudentWorks() {
     return works.filter((work) => [work.title, work.company, work.university, work.domain, ...(work.technologies || [])].join(" ").toLowerCase().includes(needle));
   }, [works, query]);
 
-  const openNew = () => { setEditorError(""); setEditor({ ...EMPTY_FORM, kind: currentKind, reportType: "stage" }); };
-  const openEdit = (work) => { setEditorError(""); setEditor({
+  const openNew = () => { setEditorError(""); draftSavedRef.current = false; setEditor({ ...EMPTY_FORM, kind: currentKind, reportType: "stage" }); };
+  const openEdit = (work) => { setEditorError(""); draftSavedRef.current = false; setEditor({
     ...EMPTY_FORM, ...work,
     year: work.year || "",
     media: work.media?.provider === "upload"
@@ -214,18 +305,39 @@ export default function AdminStudentWorks() {
       : { provider: "google_drive", driveUrl: work.media?.driveUrl || "", upload: "" },
   }); };
 
-  const submitEditor = async (body) => {
+  // workId : document déjà créé (brouillon enregistré automatiquement ou document existant).
+  const submitEditor = async (body, workId) => {
     setSaving(true);
     setEditorError("");
     setError("");
     try {
-      if (editor._id) await studentWorksService.update(editor._id, body);
+      if (workId) await studentWorksService.update(workId, body);
       else await studentWorksService.create(body);
       setEditor(null);
-      setNotice("Le document a été enregistré.");
+      draftSavedRef.current = false;
+      setNotice(body.isPublished ? "Le document est enregistré et publié." : "Le document est enregistré en brouillon (non visible sur le site).");
       await loadWorks(currentKind);
     } catch (saveError) { setEditorError(errorText(saveError)); }
     finally { setSaving(false); }
+  };
+
+  const finishCloseEditor = async () => {
+    setConfirmLeave(false);
+    setEditor(null);
+    if (draftSavedRef.current) {
+      draftSavedRef.current = false;
+      setNotice("Brouillon enregistré automatiquement : cliquez sur sa carte pour continuer.");
+      await loadWorks(currentKind).catch((loadError) => setError(errorText(loadError)));
+    }
+  };
+
+  // Fermeture (croix, Échap, Annuler) : un document publié modifié demande
+  // confirmation ; un brouillon termine son enregistrement puis se ferme.
+  const requestCloseEditor = async () => {
+    const api = editorApiRef.current;
+    if (api?.hasUnsavedPublishedChanges?.()) { setConfirmLeave(true); return; }
+    await api?.flush?.();
+    await finishCloseEditor();
   };
 
   const togglePublication = async (work) => {
@@ -307,9 +419,9 @@ export default function AdminStudentWorks() {
           <label className="sw-admin-search"><FiSearch /><span className="sr-only">Rechercher les documents</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher par titre, entreprise ou technologie…" /></label>
           {loading ? <div className="sw-admin-empty">Chargement des documents…</div> : filteredWorks.length === 0 ? <div className="sw-admin-empty"><FiFileText /><h2>{works.length ? "Aucun résultat" : "Aucun document ajouté"}</h2><p>{works.length ? "Modifiez votre recherche." : "Ajoutez les présentations et rapports à publier sur le site."}</p>{!works.length && <button className="btn btn-primary" type="button" onClick={openNew}><FiPlus /> Ajouter un document</button>}</div> : <div ref={cardGridRef} className="afd-grid sw-admin-grid">
             {filteredWorks.map((work) => { const index = works.findIndex((entry) => entry._id === work._id); return <article className="afd-card sw-admin-card" key={work._id} data-reorder-key={work._id} draggable onDragStart={() => setDragId(work._id)} onDragEnd={() => setDragId("")} onDragOver={(event) => event.preventDefault()} onDrop={() => handleDrop(work._id)}>
-              <div className="afd-card-thumb sw-admin-card__thumb">{work.thumbnail ? <img src={cardImage(work.thumbnail)} alt="" loading="lazy" /> : <span><FiFileText /></span>}<span className={`sw-admin-status ${work.isPublished ? "is-published" : ""}`}>{work.isPublished ? "Publié" : "Brouillon"}</span></div>
-              <div className="afd-card-body sw-admin-card__body"><span className="sw-admin-card__type">{typeText(work)}</span><h2 className="afd-card-name">{work.title}</h2><p>{[work.university, work.year].filter(Boolean).join(" · ") || "Université et année non renseignées"}</p>{work.company && <p>{work.company}</p>}{work.domain && <p>{work.domain}</p>}{work.technologies?.length > 0 && <div className="sw-admin-card__tags">{work.technologies.slice(0, 5).map((technology) => <span key={technology}>{technology}</span>)}</div>}{work.kind === "report" && <small className="sw-admin-card__downloads">{work.downloadCount || 0} téléchargement(s)</small>}
-                <div className="sw-admin-card__actions"><button type="button" className="btn btn-ghost" onClick={() => openEdit(work)}><FiEdit2 /> Modifier</button><details className="sw-admin-menu"><summary aria-label={`Actions pour ${work.title}`}><FiMoreVertical /></summary><div role="menu"><button type="button" role="menuitem" onClick={() => togglePublication(work)}>{work.isPublished ? "Dépublier" : "Publier"}</button><button type="button" role="menuitem" onClick={() => reorder(work._id, 0)}>Mettre en premier</button><button type="button" role="menuitem" disabled={index === 0} onClick={() => reorder(work._id, index - 1)}><FiArrowUp /> Avancer</button><button type="button" role="menuitem" disabled={index === works.length - 1} onClick={() => reorder(work._id, index + 1)}><FiArrowDown /> Reculer</button><button type="button" role="menuitem" className="is-danger" onClick={() => { setRemoveError(""); setRemoving(work); }}>Supprimer</button></div></details></div>
+              <div className="afd-card-thumb sw-admin-card__thumb" onClick={() => openEdit(work)}>{work.thumbnail ? <img src={cardImage(work.thumbnail)} alt="" loading="lazy" /> : <span><FiFileText /></span>}<span className={`sw-admin-status ${work.isPublished ? "is-published" : ""}`}>{work.isPublished ? "Publié" : "Brouillon"}</span></div>
+              <div className="afd-card-body sw-admin-card__body"><span className="sw-admin-card__type">{typeText(work)}</span><h2 className="afd-card-name"><button type="button" className="sw-admin-card__open" onClick={() => openEdit(work)}>{work.title || "Brouillon sans titre"}</button></h2><p>{[work.university, work.year].filter(Boolean).join(" · ") || "Université et année non renseignées"}</p>{work.company && <p>{work.company}</p>}{work.domain && <p>{work.domain}</p>}{work.technologies?.length > 0 && <div className="sw-admin-card__tags">{work.technologies.slice(0, 5).map((technology) => <span key={technology}>{technology}</span>)}</div>}{work.kind === "report" && <small className="sw-admin-card__downloads">{work.downloadCount || 0} téléchargement(s)</small>}
+                <div className="sw-admin-card__actions"><button type="button" className="btn btn-ghost" onClick={() => openEdit(work)}><FiEdit2 /> {work.isPublished ? "Modifier" : "Continuer"}</button><details className="sw-admin-menu"><summary aria-label={`Actions pour ${work.title || "le brouillon sans titre"}`}><FiMoreVertical /></summary><div role="menu"><button type="button" role="menuitem" onClick={() => togglePublication(work)}>{work.isPublished ? "Dépublier" : "Publier"}</button><button type="button" role="menuitem" onClick={() => reorder(work._id, 0)}>Mettre en premier</button><button type="button" role="menuitem" disabled={index === 0} onClick={() => reorder(work._id, index - 1)}><FiArrowUp /> Avancer</button><button type="button" role="menuitem" disabled={index === works.length - 1} onClick={() => reorder(work._id, index + 1)}><FiArrowDown /> Reculer</button><button type="button" role="menuitem" className="is-danger" onClick={() => { setRemoveError(""); setRemoving(work); }}>Supprimer</button></div></details></div>
               </div>
             </article>; })}
           </div>}
@@ -322,7 +434,8 @@ export default function AdminStudentWorks() {
         </section>}
       </section>
 
-      {editor && <Modal title={editor._id ? "Modifier le document" : "Ajouter un document"} onClose={() => setEditor(null)} maxWidth={760} className="sw-admin-modal"><WorkEditor initial={editor} submitting={saving} formError={editorError} onClose={() => setEditor(null)} onSubmit={submitEditor} /></Modal>}
+      {editor && <Modal title={editor._id ? (editor.isPublished ? "Modifier le document" : "Continuer le brouillon") : "Ajouter un document"} onClose={requestCloseEditor} maxWidth={760} className="sw-admin-modal"><WorkEditor initial={editor} submitting={saving} formError={editorError} onClose={requestCloseEditor} onSubmit={submitEditor} onDraftSaved={handleDraftSaved} apiRef={editorApiRef} /></Modal>}
+      {confirmLeave && <DestructiveActionModal title="Quitter sans enregistrer ?" description="Ce document est publié : vos modifications ne seront pas enregistrées si vous quittez maintenant." itemName={editor?.title} consequence="Le document publié reste tel qu’il était." isLoading={false} confirmLabel="Quitter sans enregistrer" loadingLabel="…" cancelLabel="Continuer l’édition" onCancel={() => setConfirmLeave(false)} onConfirm={finishCloseEditor} />}
       {removing && <DestructiveActionModal title="Supprimer le document ?" description="Le document ne sera plus accessible sur le site :" itemName={removing.title} consequence="Cette action est définitive." error={removeError} isLoading={false} confirmLabel="Supprimer" loadingLabel="Suppression…" cancelLabel={t("common.cancel")} onCancel={() => setRemoving(null)} onConfirm={confirmDelete} />}
     </DashboardLayout>
   );

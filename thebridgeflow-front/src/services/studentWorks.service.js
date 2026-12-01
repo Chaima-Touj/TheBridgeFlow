@@ -1,4 +1,5 @@
 import api from "./api.js";
+import { getToken } from "../utils/tokenStorage.js";
 
 const encodeQuery = (params = {}) => Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined && value !== ""));
 
@@ -12,6 +13,20 @@ export const studentWorksService = {
   remove: (id) => api.delete(`/student-works/${encodeURIComponent(id)}`),
   reorder: (kind, ids) => api.put("/student-works/order", { kind, ids }),
   downloads: (params = {}) => api.get("/student-works/admin/downloads", { params: encodeQuery(params) }),
+  // Envoi de secours quand l'onglet se ferme (brouillon en cours) : fetch
+  // « keepalive » survit à la fermeture de la page, contrairement à axios.
+  saveOnUnload: (id, body) => {
+    const token = getToken();
+    const url = `${api.defaults.baseURL}/student-works${id ? `/${encodeURIComponent(id)}` : ""}`;
+    try {
+      fetch(url, {
+        method: id ? "PATCH" : "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify(body),
+      }).catch(() => {});
+    } catch { /* fermeture de page : rien d'autre à faire */ }
+  },
   fileUrl: (url) => {
     if (!url || /^https?:\/\//i.test(url)) return url;
     const base = new URL(api.defaults.baseURL || window.location.origin, window.location.origin);

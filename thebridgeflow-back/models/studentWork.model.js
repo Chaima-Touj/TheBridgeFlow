@@ -12,7 +12,9 @@ const mediaSchema = new mongoose.Schema({
 const studentWorkSchema = new mongoose.Schema({
   kind: { type: String, enum: ["presentation", "report"], required: true, index: true },
   reportType: { type: String, enum: ["stage", "pfe"], required: true, default: "pfe" },
-  title: { type: String, required: true, trim: true, maxlength: 200 },
+  // Titre et document obligatoires seulement pour un document publié : un
+  // brouillon peut être enregistré incomplet (enregistrement automatique).
+  title: { type: String, default: "", required: [function requiredWhenPublished() { return this.isPublished; }, "Le titre est obligatoire pour publier."], trim: true, maxlength: 200 },
   summary: { type: String, default: "", trim: true, maxlength: 2000 },
   university: { type: String, default: "", trim: true, maxlength: 200 },
   year: { type: Number, default: null, min: 2000, max: 2100 },
@@ -20,7 +22,7 @@ const studentWorkSchema = new mongoose.Schema({
   domain: { type: String, default: "", trim: true, maxlength: 120 },
   technologies: { type: [String], default: [] },
   thumbnail: { type: String, default: "" },
-  media: { type: mediaSchema, required: true },
+  media: { type: mediaSchema, required: [function requiredWhenPublished() { return this.isPublished; }, "Le document est obligatoire pour publier."] },
   isPublished: { type: Boolean, default: false, index: true },
   order: { type: Number, default: 0, index: true },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },

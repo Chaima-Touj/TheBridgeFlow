@@ -50,6 +50,10 @@ jobs:
         run: |
           test -f dist/index.html
           ls -lh dist/index.html
+          # nginx sert les .mjs en application/octet-stream (refusé par le
+          # navigateur avec nosniff) : aucun script publié ne doit en être un.
+          if ls dist/assets/*.mjs >/dev/null 2>&1; then echo "Fichiers .mjs dans dist/assets :"; ls dist/assets/*.mjs; exit 1; fi
+          ls dist/assets/pdf.worker*.js
 
       - name: Validate Docker image
         run: |

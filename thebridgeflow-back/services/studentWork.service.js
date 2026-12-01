@@ -51,8 +51,10 @@ export async function prepareMedia(input, current) {
     return { provider: "google_drive", driveUrl: drive.driveUrl, embedUrl: drive.embedUrl, file: "", mimeType: "", size: 0 };
   }
   if (input.provider === "upload") {
-    const reference = typeof input.upload === "string" ? input.upload : input.file;
+    let reference = typeof input.upload === "string" ? input.upload : input.file;
     if (!FILE_REF.test(String(reference || ""))) throw httpError(400, "Le fichier envoyé est introuvable : recommencez l’envoi depuis votre ordinateur.");
+    // Même écriture que le fichier sur le disque (le nettoyage compare les noms exacts).
+    reference = String(reference).toLowerCase();
     if (!(await mediaStore.storedWorkExists(reference))) throw httpError(400, "Le fichier envoyé est introuvable : recommencez l’envoi depuis votre ordinateur.");
     const extension = path.extname(reference).slice(1).toLowerCase();
     const filePath = mediaStore.storedWorkPath(reference);
@@ -63,13 +65,23 @@ export async function prepareMedia(input, current) {
   throw httpError(400, "Choisissez un lien Google Drive ou un fichier envoyé depuis votre ordinateur.");
 }
 
+// Nouveau document : placé après les autres documents du même type.
+async function nextOrder(kind) {
+  const last = await StudentWork.findOne({ kind }).sort({ order: -1 }).select("order").lean();
+  return Number.isFinite(last?.order) ? last.order + 1 : 0;
+}
+
 export async function prepareWork(input, { current, userId } = {}) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw httpError(400, "Les informations du travail sont invalides.");
   const kind = input.kind ?? current?.kind;
   if (!TYPES.has(kind)) throw httpError(400, "Le type de document est invalide.");
   const reportType = kind === "presentation" ? "pfe" : (input.reportType ?? current?.reportType);
   if (kind === "report" && !REPORT_TYPES.has(reportType)) throw httpError(400, "Choisissez un rapport de stage ou de PFE.");
-  const title = text(input.title ?? current?.title, "title", { required: true });
+  // Brouillon (non publié) : peut être enregistré incomplet, par exemple
+  // automatiquement pendant la saisie. Publier exige un titre et un document.
+  const isPublished = input.isPublished === undefined ? Boolean(current?.isPublished) : input.isPublished === true;
+  const title = text(input.title ?? current?.title, "title");
+  if (isPublished && !title) throw httpError(400, "Ajoutez un titre avant de publier ce document.");
   const summary = text(input.summary ?? current?.summary, "summary");
   if (/[<>]/.test(summary)) throw httpError(400, "Le résumé doit être du texte brut, sans balises HTML.");
   const university = text(input.university ?? current?.university, "university");
@@ -101,13 +113,15 @@ export async function prepareWork(input, { current, userId } = {}) {
     const drive = normalizedDriveSource(thumbnail);
     thumbnail = normalizeDriveUrl(`https://drive.google.com/file/d/${drive.id}/preview`, "image");
   }
-  const media = await prepareMedia(input.media, current?.media);
-  if (!media) throw httpError(400, "Le fichier du travail est obligatoire.");
-  if (media.provider === "upload" && !media.file) throw httpError(400, "Le fichier envoyé est introuvable.");
+  const media = await prepareMedia(input.media, current?.media || undefined);
+  if (isPublished && !media) throw httpError(400, "Ajoutez le document (lien Google Drive ou fichier depuis l’ordinateur) avant de publier.");
+  if (media?.provider === "upload" && !media.file) throw httpError(400, "Le fichier envoyé est introuvable.");
   return {
     kind, reportType, title, summary, university, year, company, domain, technologies, thumbnail, media,
-    isPublished: input.isPublished === undefined ? Boolean(current?.isPublished) : input.isPublished === true,
-    order: Number.isFinite(Number(input.order)) ? Number(input.order) : (current?.order || 0),
+    isPublished,
+    // L'ordre ne change que par PUT /api/student-works/order (glisser-déposer) :
+    // un formulaire renvoyant une ancienne valeur ne peut pas l'écraser.
+    order: current ? (current.order || 0) : await nextOrder(kind),
     createdBy: current?.createdBy || userId,
   };
 }
@@ -180,7 +194,7 @@ export async function recordWorkDownload(work, user) {
     return { type: "file", url: `/api/student-works/${work._id}/download-file?token=${encodeURIComponent(createWorkDownloadToken(work._id, userId))}` };
   }
   const drive = normalizedDriveSource(work.media?.driveUrl);
-  const url = drive.isDocs
+  const url = drive.isDocs && drive.docType
     ? `https://docs.google.com/${drive.docType}/d/${drive.id}/export/${drive.docType === "presentation" ? "pdf" : "?format=pdf"}`
     : `https://drive.google.com/uc?export=download&id=${encodeURIComponent(drive.id)}`;
   return { type: "external", url: url.replace("export/?format=pdf", "export?format=pdf") };

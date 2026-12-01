@@ -161,6 +161,11 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
+        // Le worker de pdf.js est fourni en .mjs : le nginx de production sert
+        // cette extension en application/octet-stream, que le navigateur refuse
+        // d'exécuter (X-Content-Type-Options: nosniff) → lecteur PDF en panne.
+        // Publié en .js, il est servi en application/javascript.
+        assetFileNames: (asset) => (/\.mjs$/i.test(asset.names?.[0] ?? asset.name ?? '') ? 'assets/[name]-[hash].js' : 'assets/[name]-[hash][extname]'),
         // Bibliothèques lourdes réservées au tableau de bord, dans des chunks
         // nommés : jamais chargées par les pages publiques.
         codeSplitting: {
