@@ -6,6 +6,8 @@ import { forgetStoredImage } from "../services/storedImage.service.js";
 import { mediaStore } from "../services/mediaUpload.service.js";
 import { isWorkFileReferenced, prepareWork, recordWorkDownload, serializeAdminStudentWork, serializeStudentWork, STUDENT_WORK_KINDS, STUDENT_WORK_OBJECT_ID, STUDENT_WORK_FILE_REF, verifyWorkDownloadToken } from "../services/studentWork.service.js";
 import { reorderByKey } from "../utils/testimonialOrder.js";
+import { sanitizePages } from "../utils/reportExtraction.js";
+import { extractReportFields } from "../services/reportExtraction.service.js";
 
 const notFound = () => Object.assign(new Error("Document introuvable."), { statusCode: 404 });
 const validateId = (id) => {
@@ -73,6 +75,18 @@ export const downloadStudentWorkFile = asyncHandler(async (req, res) => {
   res.download(file, `${slug}${extension}`, { headers: { "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "cross-origin" } }, (error) => {
     if (error && !res.headersSent) res.status(error.statusCode || 404).end();
   });
+});
+
+// POST /api/student-works/extract (admin) : champs proposés à partir du texte
+// du PDF déposé (lu dans le navigateur). Le formulaire ne remplit que les
+// champs vides ; l'admin vérifie avant de publier.
+export const extractStudentWorkFields = asyncHandler(async (req, res) => {
+  const { kind = "report", pages, titleCandidate = "" } = req.body || {};
+  if (!STUDENT_WORK_KINDS.has(kind)) return res.status(400).json({ message: "Le type de document est invalide." });
+  const cleanPages = sanitizePages(pages);
+  if (!cleanPages) return res.status(422).json({ message: "Aucun texte lisible dans ce PDF (document scanné ?) : remplissez les champs à la main." });
+  const title = typeof titleCandidate === "string" ? titleCandidate.slice(0, 500) : "";
+  res.json(await extractReportFields(cleanPages, { kind, titleCandidate: title }));
 });
 
 export const listAdminStudentWorks = asyncHandler(async (req, res) => {

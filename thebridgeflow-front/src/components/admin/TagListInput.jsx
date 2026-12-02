@@ -7,7 +7,7 @@ import "./TagListInput.css";
    « Ajouter » ; une liste collée (« Angular 12, Spring Boot, JWT ») devient
    directement une étiquette par élément. Retour arrière dans un champ vide :
    retire la dernière étiquette. */
-export default function TagListInput({ label, value = [], onChange, max = 20, maxLength = 60, placeholder = "", hint = "" }) {
+export default function TagListInput({ label, value = [], onChange, max = 20, maxLength = 60, placeholder = "", hint = "", badge = null }) {
   const id = useId();
   const inputRef = useRef(null);
   const [draft, setDraft] = useState("");
@@ -55,7 +55,7 @@ export default function TagListInput({ label, value = [], onChange, max = 20, ma
   return (
     <div className="tli">
       <div className="tli__head">
-        <label className="tli__label" htmlFor={id}>{label}</label>
+        <label className="tli__label" htmlFor={id}>{label}{badge}</label>
         <span className={`tli__count${full ? " is-full" : ""}`}>{value.length}/{max}</span>
       </div>
       <div className="tli__row">

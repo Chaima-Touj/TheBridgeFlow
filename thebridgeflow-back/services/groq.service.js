@@ -26,6 +26,8 @@ async function chat(messages = [], options = {}) {
       })),
       temperature: options.temperature ?? 0.7,
       max_tokens:  options.maxTokens  ?? 1024,
+      // Modèles qui raisonnent (gpt-oss) : effort réduit pour les tâches simples.
+      ...(options.reasoningEffort ? { reasoning_effort: options.reasoningEffort } : {}),
     });
     return { text: completion.choices[0]?.message?.content || "" };
   } catch (err) {

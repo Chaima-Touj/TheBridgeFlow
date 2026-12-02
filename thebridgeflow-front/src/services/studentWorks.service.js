@@ -11,6 +11,8 @@ export const studentWorksService = {
   create: (data) => api.post("/student-works", data),
   update: (id, data) => api.patch(`/student-works/${encodeURIComponent(id)}`, data),
   remove: (id) => api.delete(`/student-works/${encodeURIComponent(id)}`),
+  // Champs proposés à partir du texte du PDF déposé (lecture par le serveur).
+  extractFields: (data) => api.post("/student-works/extract", data, { timeout: 60000 }),
   reorder: (kind, ids) => api.put("/student-works/order", { kind, ids }),
   downloads: (params = {}) => api.get("/student-works/admin/downloads", { params: encodeQuery(params) }),
   // Envoi de secours quand l'onglet se ferme (brouillon en cours) : fetch

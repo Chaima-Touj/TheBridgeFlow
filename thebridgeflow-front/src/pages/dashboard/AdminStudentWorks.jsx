@@ -13,6 +13,7 @@ import { studentWorksService } from "../../services/studentWorks.service.js";
 import { uploadStudentWorkFileInChunks, studentWorkFileProblem, STUDENT_WORK_UPLOAD_ACCEPT } from "../../services/mediaUpload.service.js";
 import { captureVideoPoster } from "../../utils/videoPoster.js";
 import { renderPdfFirstPageThumbnail } from "../../utils/pdfThumbnail.js";
+import { extractPdfText } from "../../utils/pdfText.js";
 import { downloadCSV } from "../../utils/exportTable.js";
 import { moveId } from "../../utils/testimonialOrder.js";
 import { useReorderAnimation } from "../../hooks/useReorderAnimation.js";
@@ -45,6 +46,14 @@ function WorkEditor({ initial, submitting, formError, onClose, onSubmit, onDraft
   const savedRef = useRef(draftPayload(initial));
   const formRef = useRef(form);
   const queueRef = useRef(Promise.resolve());
+  // Champs remplis automatiquement à partir du PDF (surlignés jusqu'à modification).
+  const [autoFilled, setAutoFilled] = useState(() => new Set());
+  const autoFilledRef = useRef(autoFilled);
+  // Numéro de la lecture en cours : un résultat arrivé après un autre fichier,
+  // une annulation, l'enregistrement ou la fermeture est ignoré.
+  const readIdRef = useRef(0);
+  const [reading, setReading] = useState({ state: "idle", count: 0, message: "" });
+  const reportTypeTouchedRef = useRef(Boolean(initial._id));
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [fileName, setFileName] = useState("");
@@ -54,7 +63,8 @@ function WorkEditor({ initial, submitting, formError, onClose, onSubmit, onDraft
   const inputRef = useRef(null);
   const abortRef = useRef(null);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => () => { abortRef.current?.abort(); readIdRef.current += 1; }, []);
+  useEffect(() => { autoFilledRef.current = autoFilled; }, [autoFilled]);
 
   useEffect(() => { formRef.current = form; }, [form]);
 
@@ -122,6 +132,80 @@ function WorkEditor({ initial, submitting, formError, onClose, onSubmit, onDraft
     return () => window.removeEventListener("beforeunload", handleUnload);
   }, [draftMode, initialFingerprint]);
 
+  const edit = (key, value) => {
+    setForm((previous) => ({ ...previous, [key]: value }));
+    setAutoFilled((current) => {
+      if (!current.has(key)) return current;
+      const next = new Set(current);
+      next.delete(key);
+      return next;
+    });
+  };
+  const autoClass = (key) => (autoFilled.has(key) ? " is-autofilled" : "");
+  const autoBadge = (key) => (autoFilled.has(key) ? <em className="sw-auto-badge">Rempli depuis le rapport</em> : null);
+
+  // Arrête la lecture en cours et retire les repères (autre source choisie).
+  const resetReading = () => {
+    readIdRef.current += 1;
+    setReading({ state: "idle", count: 0, message: "" });
+    setAutoFilled(new Set());
+  };
+
+  // Rapport déposé : texte lu dans le navigateur, champs proposés par le
+  // serveur. Sont remplis : les champs vides et ceux encore remplis depuis un
+  // fichier précédent ; ce que l'admin a saisi n'est jamais écrasé.
+  const fillFromPdf = async (file) => {
+    const readId = ++readIdRef.current;
+    const stale = () => readId !== readIdRef.current;
+    setReading({ state: "reading", count: 0, message: "" });
+    const text = await extractPdfText(file);
+    if (stale()) return;
+    if (!text || text.pages.join("").replace(/\s/g, "").length < 80) {
+      // Nouveau fichier sans texte : les valeurs lues dans un fichier précédent ne le décrivent pas.
+      const previousAuto = autoFilledRef.current;
+      setForm((previous) => {
+        const next = { ...previous };
+        for (const key of previousAuto) if (key !== "reportType") next[key] = key === "technologies" ? [] : "";
+        return next;
+      });
+      setReading({ state: "none", count: 0, message: "" });
+      setAutoFilled(new Set());
+      return;
+    }
+    try {
+      const { data } = await studentWorksService.extractFields({ kind: formRef.current.kind, pages: text.pages, titleCandidate: text.titleCandidate });
+      if (stale()) return;
+      const proposed = data?.fields || {};
+      const previousAuto = autoFilledRef.current;
+      const isFree = (form, key) => previousAuto.has(key) || (key === "technologies" ? !form.technologies.length : !String(form[key] ?? "").trim());
+      const current = formRef.current;
+      const updates = {};
+      for (const key of ["title", "university", "company", "domain", "summary"]) {
+        if (isFree(current, key) && proposed[key]) updates[key] = proposed[key];
+      }
+      if (isFree(current, "year") && proposed.year) updates.year = String(proposed.year);
+      if (isFree(current, "technologies") && proposed.technologies?.length) updates.technologies = proposed.technologies.slice(0, 20);
+      if (current.kind === "report" && !reportTypeTouchedRef.current && ["pfe", "stage"].includes(proposed.reportType)) updates.reportType = proposed.reportType;
+      const keys = Object.keys(updates);
+      setForm((previous) => {
+        const next = { ...previous };
+        for (const key of keys) {
+          if (key === "reportType" || isFree(previous, key)) next[key] = updates[key];
+        }
+        // Valeur d'un fichier précédent que le nouveau ne propose pas : retirée.
+        for (const key of previousAuto) {
+          if (key !== "reportType" && !keys.includes(key)) next[key] = key === "technologies" ? [] : "";
+        }
+        return next;
+      });
+      setAutoFilled(new Set(keys));
+      setReading({ state: "done", count: keys.length, message: "" });
+    } catch (error) {
+      if (stale()) return;
+      setReading(error?.response?.status === 422 ? { state: "none", count: 0, message: "" } : { state: "failed", count: 0, message: errorText(error) });
+    }
+  };
+
   const selectDocument = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -140,6 +224,8 @@ function WorkEditor({ initial, submitting, formError, onClose, onSubmit, onDraft
       ? { ...previous, thumbnail: "", thumbnailIsAuto: false }
       : previous);
     const isPdf = file.name.toLowerCase().endsWith(".pdf");
+    if (isPdf) fillFromPdf(file);
+    else resetReading();
     const posterTask = isPdf ? renderPdfFirstPageThumbnail(file) : captureVideoPoster(file);
     try {
       const [uploaded, poster] = await Promise.all([
@@ -170,6 +256,7 @@ function WorkEditor({ initial, submitting, formError, onClose, onSubmit, onDraft
     // Lien saisi mais incomplet : envoyé tel quel pour que le serveur explique le problème.
     if (!body.media && form.media.provider === "google_drive" && form.media.driveUrl.trim()) body.media = { provider: "google_drive", driveUrl: form.media.driveUrl.trim() };
     if (!workIdRef.current && !hasDraftContent(body)) { setFieldError("Le formulaire est vide."); return; }
+    readIdRef.current += 1; // une lecture tardive ne modifie plus le formulaire envoyé
     await queueRef.current; // un enregistrement automatique en cours se termine d'abord
     await onSubmit(body, workIdRef.current);
   };
@@ -185,38 +272,48 @@ function WorkEditor({ initial, submitting, formError, onClose, onSubmit, onDraft
             : autoSave.state === "saved" ? (autoSave.at ? `Brouillon enregistré à ${timeText(autoSave.at)}` : "Brouillon : vos modifications sont enregistrées automatiquement.")
               : "Vos saisies sont enregistrées automatiquement en brouillon : vous pourrez reprendre plus tard."}
       </p>}
+      <section className="sw-admin-source">
+        <h3>1. Le document</h3>
+        <p className="sw-admin-source__lead">Choisissez le rapport ou la présentation en PDF depuis l’ordinateur : le titre, l'université, l'année, l'entreprise, le domaine, les technologies et le résumé se remplissent automatiquement. Vérifiez-les avant de publier.</p>
+        <div className="af-thumb-mode-toggle" role="group" aria-label="Source du document">
+          <button type="button" aria-pressed={form.media.provider === "google_drive"} className={`af-thumb-mode-btn${form.media.provider === "google_drive" ? " af-thumb-mode-btn--active" : ""}`} disabled={busy} onClick={() => { resetReading(); setForm((previous) => ({ ...previous, media: { ...previous.media, provider: "google_drive" } })); }}>Lien Google Drive</button>
+          <button type="button" aria-pressed={form.media.provider === "upload"} className={`af-thumb-mode-btn${form.media.provider === "upload" ? " af-thumb-mode-btn--active" : ""}`} onClick={() => { setForm({ ...form, media: { ...form.media, provider: "upload" } }); if (!form.media.upload) inputRef.current?.click(); }}>Depuis l’ordinateur</button>
+        </div>
+        {form.media.provider === "google_drive" ? <label className="sw-admin-field"><span>Lien Google Drive, Docs ou Slides</span><input type="url" value={form.media.driveUrl || ""} onChange={(event) => setForm({ ...form, media: { ...form.media, driveUrl: event.target.value } })} placeholder="https://drive.google.com/file/d/…" /><small>Pour une présentation PowerPoint, exportez-la en PDF ou utilisez un lien Google Slides. Le remplissage automatique des champs fonctionne seulement avec un PDF choisi depuis l’ordinateur.</small></label> : <div className="sw-admin-file-box">
+          <input ref={inputRef} type="file" accept={STUDENT_WORK_UPLOAD_ACCEPT} hidden onChange={selectDocument} />
+          {busy ? <div className="afd-video-upload__progress" role="status" aria-live="polite"><div className="afd-video-upload__progress-head"><span>{fileName}</span><strong>{Math.round(progress * 100)}%</strong></div><div className="afd-video-upload__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${progress * 100}%` }} /></div><button type="button" className="btn btn-ghost" onClick={() => { resetReading(); abortRef.current?.abort(); }}><FiX /> Annuler l’envoi</button></div>
+            : form.media.upload ? <div className="sw-admin-uploaded"><FiCheck /><span>{fileName || form.media.upload.split("/").at(-1)}</span><button className="btn btn-ghost" type="button" onClick={() => inputRef.current?.click()}><FiUpload /> Remplacer</button></div>
+              : <button className="sw-admin-pick" type="button" onClick={() => inputRef.current?.click()}><FiUpload /><strong>Choisir un PDF ou une vidéo</strong><span>PDF ≤ 80 Mo · MP4, WebM ou MOV ≤ 300 Mo</span></button>}
+        </div>}
+        <p className={`sw-admin-reading sw-admin-reading--${reading.state}`} role="status" aria-live="polite">
+          {reading.state === "idle" ? "" : reading.state === "reading" ? "Lecture du document… les champs vides vont se remplir automatiquement."
+            : reading.state === "done" ? (reading.count ? `${reading.count === 1 ? "1 champ rempli" : `${reading.count} champs remplis`} à partir du document : vérifiez-les avant de publier.` : "Document lu : aucun champ vide à compléter.")
+              : reading.state === "none" ? "Ce PDF ne contient pas de texte lisible (document scanné ?) : remplissez les champs à la main."
+                : `Lecture automatique impossible : ${reading.message} Remplissez les champs à la main.`}
+        </p>
+      </section>
+
+      <h3 className="sw-admin-step">2. Les informations</h3>
       <div className="sw-admin-form__grid">
-        <label className="sw-admin-field sw-admin-field--wide"><span>Titre <small>(obligatoire pour publier)</small></span><input autoFocus maxLength={200} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} /></label>
-        {form.kind === "report" && <label className="sw-admin-field"><span>Type de rapport *</span><select value={form.reportType} onChange={(event) => setForm({ ...form, reportType: event.target.value })}><option value="stage">Rapport de stage</option><option value="pfe">Rapport PFE</option></select></label>}
-        <label className="sw-admin-field"><span>Université / école</span><input maxLength={200} value={form.university} onChange={(event) => setForm({ ...form, university: event.target.value })} /></label>
-        <label className="sw-admin-field"><span>Année</span><input type="number" min="2000" max="2100" value={form.year} onChange={(event) => setForm({ ...form, year: event.target.value })} /></label>
-        <label className="sw-admin-field"><span>Entreprise d’accueil</span><input maxLength={200} value={form.company} onChange={(event) => setForm({ ...form, company: event.target.value })} /></label>
-        <label className="sw-admin-field"><span>Domaine</span><input maxLength={120} value={form.domain} onChange={(event) => setForm({ ...form, domain: event.target.value })} /></label>
-        <label className="sw-admin-field sw-admin-field--wide"><span>Résumé</span><textarea rows={4} maxLength={2000} value={form.summary} onChange={(event) => setForm({ ...form, summary: event.target.value })} /><small>{form.summary.length}/2000</small></label>
-        <div className="sw-admin-field--wide">
+        <label className={`sw-admin-field sw-admin-field--wide${autoClass("title")}`}><span>Titre <small>(obligatoire pour publier)</small>{autoBadge("title")}</span><input maxLength={200} value={form.title} onChange={(event) => edit("title", event.target.value)} /></label>
+        {form.kind === "report" && <label className={`sw-admin-field${autoClass("reportType")}`}><span>Type de rapport *{autoBadge("reportType")}</span><select value={form.reportType} onChange={(event) => { reportTypeTouchedRef.current = true; edit("reportType", event.target.value); }}><option value="stage">Rapport de stage</option><option value="pfe">Rapport PFE</option></select></label>}
+        <label className={`sw-admin-field${autoClass("university")}`}><span>Université / école{autoBadge("university")}</span><input maxLength={200} value={form.university} onChange={(event) => edit("university", event.target.value)} /></label>
+        <label className={`sw-admin-field${autoClass("year")}`}><span>Année{autoBadge("year")}</span><input type="number" min="2000" max="2100" value={form.year} onChange={(event) => edit("year", event.target.value)} /></label>
+        <label className={`sw-admin-field${autoClass("company")}`}><span>Entreprise d’accueil{autoBadge("company")}</span><input maxLength={200} value={form.company} onChange={(event) => edit("company", event.target.value)} /></label>
+        <label className={`sw-admin-field${autoClass("domain")}`}><span>Domaine{autoBadge("domain")}</span><input maxLength={120} value={form.domain} onChange={(event) => edit("domain", event.target.value)} /></label>
+        <label className={`sw-admin-field sw-admin-field--wide${autoClass("summary")}`}><span>Résumé{autoBadge("summary")}</span><textarea rows={5} maxLength={2000} value={form.summary} onChange={(event) => edit("summary", event.target.value)} /><small>{form.summary.length}/2000</small></label>
+        <div className={`sw-admin-field--wide${autoClass("technologies")}`}>
           <TagListInput
             label="Technologies"
+            badge={autoBadge("technologies")}
             value={form.technologies}
-            onChange={(technologies) => setForm((previous) => ({ ...previous, technologies }))}
+            onChange={(technologies) => edit("technologies", technologies)}
             placeholder="Ex. : Angular 12, Spring Boot, JWT, MySQL"
             hint="Collez une liste séparée par des virgules ou tapez une technologie puis Entrée : chaque élément devient une étiquette."
           />
         </div>
       </div>
 
-      <section className="sw-admin-source">
-        <h3>Document à afficher</h3>
-        <div className="af-thumb-mode-toggle" role="group" aria-label="Source du document">
-          <button type="button" aria-pressed={form.media.provider === "google_drive"} className={`af-thumb-mode-btn${form.media.provider === "google_drive" ? " af-thumb-mode-btn--active" : ""}`} disabled={busy} onClick={() => setForm({ ...form, media: { ...form.media, provider: "google_drive" } })}>Lien Google Drive</button>
-          <button type="button" aria-pressed={form.media.provider === "upload"} className={`af-thumb-mode-btn${form.media.provider === "upload" ? " af-thumb-mode-btn--active" : ""}`} onClick={() => { setForm({ ...form, media: { ...form.media, provider: "upload" } }); if (!form.media.upload) inputRef.current?.click(); }}>Depuis l’ordinateur</button>
-        </div>
-        {form.media.provider === "google_drive" ? <label className="sw-admin-field"><span>Lien Google Drive, Docs ou Slides</span><input type="url" value={form.media.driveUrl || ""} onChange={(event) => setForm({ ...form, media: { ...form.media, driveUrl: event.target.value } })} placeholder="https://drive.google.com/file/d/…" /><small>Pour une présentation PowerPoint, exportez-la en PDF ou utilisez un lien Google Slides.</small></label> : <div className="sw-admin-file-box">
-          <input ref={inputRef} type="file" accept={STUDENT_WORK_UPLOAD_ACCEPT} hidden onChange={selectDocument} />
-          {busy ? <div className="afd-video-upload__progress" role="status" aria-live="polite"><div className="afd-video-upload__progress-head"><span>{fileName}</span><strong>{Math.round(progress * 100)}%</strong></div><div className="afd-video-upload__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${progress * 100}%` }} /></div><button type="button" className="btn btn-ghost" onClick={() => abortRef.current?.abort()}><FiX /> Annuler l’envoi</button></div>
-            : form.media.upload ? <div className="sw-admin-uploaded"><FiCheck /><span>{fileName || form.media.upload.split("/").at(-1)}</span><button className="btn btn-ghost" type="button" onClick={() => inputRef.current?.click()}><FiUpload /> Remplacer</button></div>
-              : <button className="sw-admin-pick" type="button" onClick={() => inputRef.current?.click()}><FiUpload /><strong>Choisir un PDF ou une vidéo</strong><span>PDF ≤ 80 Mo · MP4, WebM ou MOV ≤ 300 Mo</span></button>}
-        </div>}
-      </section>
 
       <section className="sw-admin-source">
         <h3>Miniature de la carte</h3>
@@ -296,7 +393,7 @@ export default function AdminStudentWorks() {
     return works.filter((work) => [work.title, work.company, work.university, work.domain, ...(work.technologies || [])].join(" ").toLowerCase().includes(needle));
   }, [works, query]);
 
-  const openNew = () => { setEditorError(""); draftSavedRef.current = false; setEditor({ ...EMPTY_FORM, kind: currentKind, reportType: "stage" }); };
+  const openNew = () => { setEditorError(""); draftSavedRef.current = false; setEditor({ ...EMPTY_FORM, kind: currentKind, reportType: "stage", media: { ...EMPTY_FORM.media, provider: "upload" } }); };
   const openEdit = (work) => { setEditorError(""); draftSavedRef.current = false; setEditor({
     ...EMPTY_FORM, ...work,
     year: work.year || "",

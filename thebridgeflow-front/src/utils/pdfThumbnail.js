@@ -2,12 +2,14 @@ import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
 export async function renderPdfFirstPageThumbnail(file) {
   if (!file || file.type !== "application/pdf") return null;
-  let document;
+  // Tâche de chargement détruite dans tous les cas (voir pdfText.js).
+  let task;
   try {
     const pdfjs = await import("pdfjs-dist/build/pdf.mjs");
     pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-    document = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
-    const page = await document.getPage(1);
+    task = pdfjs.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false });
+    const pdf = await task.promise;
+    const page = await pdf.getPage(1);
     const base = page.getViewport({ scale: 1 });
     const viewport = page.getViewport({ scale: Math.min(1, 540 / base.width) });
     const canvas = globalThis.document.createElement("canvas");
@@ -22,6 +24,6 @@ export async function renderPdfFirstPageThumbnail(file) {
   } catch {
     return null;
   } finally {
-    await document?.destroy?.();
+    await task?.destroy().catch(() => {});
   }
 }
