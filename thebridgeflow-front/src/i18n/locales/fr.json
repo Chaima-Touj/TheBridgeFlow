@@ -2239,14 +2239,14 @@
   "tarifs": {
     "badge": "Tarifs",
     "title": "Des formules simples et transparentes",
-    "subtitle": "Choisissez la formule qui correspond le mieux à votre façon d'apprendre — en ligne ou en présentiel.",
+    "subtitle": "Maîtrisez les compétences tech et digitales les plus recherchées en 2 mois (6 h/semaine) — formation, encadrement et stage, en ligne via Google Meet ou en présentiel dans nos 3 centres en Tunisie.",
     "popularBadge": "Le plus populaire",
     "cta": "Choisir cette formule",
     "currency": "DT",
     "perMonth": "/Mois",
     "online": {
       "name": "En ligne",
-      "desc": "Suivez votre formation à distance, à votre rythme, avec un accompagnement complet.",
+      "desc": "Suivez votre formation en direct à distance via Google Meet, avec un encadrement hebdomadaire complet et un accompagnement vers le stage.",
       "features": [
         "Accès complet à la plateforme 9antra.tn",
         "Suivi personnalisé de la progression semaine par semaine",
@@ -2254,11 +2254,24 @@
         "Support via messagerie et assistant IA SAGE",
         "Préparation aux entretiens",
         "Certificat de formation à l'issue du programme"
-      ]
+      ],
+      "tag": "En ligne (Google Meet)",
+      "discount": "-35 % PROMO",
+      "factOneLabel": "Durée",
+      "factOne": "2 mois (48 h)",
+      "factTwoLabel": "Rythme hebdomadaire",
+      "factTwo": "4 h de cours + 2 h d'encadrement",
+      "feature1": "4 h/semaine de formation en direct en ligne",
+      "feature2": "2 h/semaine d'encadrement en ligne",
+      "feature3": "Accès complet à la plateforme 9antra.tn et suivi semaine par semaine",
+      "feature4": "Mentor dédié, assistant SAGE et assistance par messagerie",
+      "feature5": "Projet concret, accompagnement vers le stage et préparation aux entretiens",
+      "feature6": "Certificat de formation reconnu à la fin du programme",
+      "cta": "Choisir la formule en ligne"
     },
     "onsite": {
       "name": "Présentiel",
-      "desc": "La même formation, en présentiel dans nos locaux, avec un accompagnement renforcé.",
+      "desc": "Apprenez en face à face dans nos espaces de coworking partenaires, avec un mentorat en présentiel et des échanges avec votre promotion.",
       "features": [
         "Tout ce qui est inclus dans la formule En ligne",
         "Accès à nos espaces de travail (Tunis & Sousse)",
@@ -2266,17 +2279,120 @@
         "Networking avec les autres promotions",
         "Accompagnement renforcé pour les candidatures et entretiens",
         "Certificat de formation à l'issue du programme"
-      ]
+      ],
+      "tag": "En présentiel",
+      "discount": "-18 % PROMO",
+      "factOneLabel": "Durée",
+      "factOne": "2 mois (48 h)",
+      "factTwoLabel": "Centres",
+      "factTwo": "Ariana • Tunis • Sousse",
+      "feature1": "Tout ce qui est inclus dans la formule En ligne (48 h au total)",
+      "feature2": "4 h/semaine de cours en présentiel + 2 h d'encadrement en ligne",
+      "feature3": "Espaces de travail : Technopole El Ghazela (Ariana), Lac 1 (Tunis) et Sahloul (Sousse)",
+      "feature4": "Mentorat en présentiel et revues de code en direct",
+      "feature5": "Échanges avec les autres promotions et préparation renforcée à la carrière et aux entretiens",
+      "feature6": "Certificat de formation et parcours vers un stage à la fin du programme",
+      "cta": "Choisir la formule en présentiel"
     },
     "recordings": {
       "name": "Enregistrements",
-      "desc": "Accédez aux enregistrements vidéo de la formation complète, à regarder à votre propre rythme.",
+      "desc": "Accédez aux enregistrements Full HD de la formation complète et des sessions d'encadrement, à votre rythme.",
       "features": [
         "Accès aux enregistrements vidéo de la formation complète",
         "Accès aux enregistrements des sessions d'encadrement",
         "Visionnage à volonté, sans limite de temps",
         "Support via messagerie"
-      ]
+      ],
+      "tag": "Enregistrements",
+      "discount": "À VOTRE RYTHME",
+      "replayTitle": "Accès aux replays Full HD",
+      "factOneLabel": "Accès",
+      "factOne": "Illimité, 24 h/24",
+      "factTwoLabel": "Format",
+      "factTwo": "Replays complets + messagerie",
+      "feature1": "Enregistrements Full HD de chaque session de formation",
+      "feature2": "Accès aux sessions d'encadrement et de revue de code enregistrées",
+      "feature3": "Visionnage à la demande, sans limite de durée ni de lieu",
+      "feature4": "Assistance directe par messagerie sur la plateforme",
+      "cta": "Choisir les enregistrements"
+    },
+    "seoTitle": "Tarifs — {{brand}}",
+    "seoDescription": "Découvrez nos formules de formation : présentiel, en ligne ou accès aux enregistrements. Choisissez celle qui vous correspond.",
+    "perTwoMonths": "/2 mois",
+    "promoNotePrefix": "Promotion à durée limitée — tarif standard de",
+    "savingsPrefix": "Économisez",
+    "savingsMonthlySuffix": "par mois",
+    "savingsPackSuffix": "au total",
+    "billing": {
+      "label": "Période de facturation",
+      "monthly": "Tarif mensuel",
+      "pack": "Pack de 2 mois",
+      "packSavingsPrefix": "Jusqu'à"
+    },
+    "price": {
+      "standard": "Tarif standard"
+    },
+    "weekly": {
+      "badge": "STRUCTURE HEBDOMADAIRE • 6 H / SEMAINE",
+      "title": "Conçu pour les étudiants et les jeunes professionnels",
+      "description": "Chaque programme de 2 mois associe une formation pratique en direct à un encadrement hebdomadaire, puis aboutit à un projet concret et à un stage.",
+      "trainingTitle": "Formation pratique en direct — 4 h/semaine",
+      "trainingText": "En ligne via Google Meet ou en présentiel dans nos centres.",
+      "supervisionTitle": "Encadrement en direct — 2 h/semaine",
+      "supervisionText": "Revues de code, schémas et résolution de problèmes en ligne.",
+      "hubsLabel": "Centres de formation en présentiel :"
+    },
+    "curriculum": {
+      "available_one": "{{count}} formation disponible",
+      "available_other": "{{count}} formations disponibles",
+      "title": "Un programme complet pour chaque parcours",
+      "description": "Choisissez une formation pour découvrir son programme réel sur deux mois.",
+      "selectFormation": "Choisir une formation",
+      "programPill": "Formation + Encadrement + Stage",
+      "fullProgram": "Voir le programme complet",
+      "month": "Mois {{number}}",
+      "monthWithPhase": "Mois {{number}} — {{phase}}",
+      "loading": "Chargement des formations",
+      "loadError": "Le programme des formations n'a pas pu être chargé.",
+      "retry": "Réessayer",
+      "empty": "Aucune formation n'est disponible pour le moment.",
+      "noWeeks": "Le programme détaillé n'est pas encore disponible.",
+      "contentUnavailable": "Contenu non renseigné"
+    },
+    "comparison": {
+      "badge": "COMPARER LES FORMULES",
+      "title": "Que comprend chaque formule ?",
+      "tableLabel": "Comparaison des formules de formation",
+      "featureHeading": "Inclus dans la formule",
+      "features": {
+        "liveTraining": "Formation en direct — 4 h/semaine",
+        "supervision": "Encadrement — 2 h/semaine",
+        "platform": "Plateforme 9antra.tn et assistant IA SAGE",
+        "workspace": "Espaces de travail à Ariana, Tunis et Sousse",
+        "internship": "Préparation au stage et aux entretiens",
+        "certificate": "Certificat de formation à la fin du programme"
+      },
+      "notIncluded": "Non inclus",
+      "values": {
+        "googleMeet": "Google Meet",
+        "inPerson": "En présentiel",
+        "replayOnly": "Replays uniquement",
+        "live": "En direct",
+        "liveInPerson": "En direct + présentiel",
+        "recorded": "Enregistré",
+        "included": "Inclus",
+        "messaging": "Messagerie",
+        "enhanced": "Renforcé"
+      }
+    },
+    "final": {
+      "badge": "RELEVEZ LE DÉFI • #REJOIGNEZ-NOUS",
+      "title": "Prêt à réserver votre place ?",
+      "description": "Contactez notre équipe par téléphone ou WhatsApp, ou inscrivez-vous en ligne en moins de 2 minutes.",
+      "register": "S'inscrire maintenant",
+      "whatsapp": "WhatsApp",
+      "whatsappPrefill": "Bonjour, je souhaite en savoir plus sur les formules de formation.",
+      "phoneAria": "Appeler 9antra.tn au {{phone}}"
     }
   },
   "guides": {

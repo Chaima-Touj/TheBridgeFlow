@@ -2239,14 +2239,14 @@
   "tarifs": {
     "badge": "Pricing",
     "title": "Simple, transparent plans",
-    "subtitle": "Choose the plan that best fits the way you learn — online or on-site.",
+    "subtitle": "Master high-demand tech and digital skills in 2 months (6h/week) — training, supervision and internship, online via Google Meet or in person at our 3 hubs in Tunisia.",
     "popularBadge": "Most popular",
     "cta": "Choose this plan",
     "currency": "DT",
     "perMonth": "/Month",
     "online": {
       "name": "Online",
-      "desc": "Follow your training remotely, at your own pace, with full support.",
+      "desc": "Follow your live training remotely via Google Meet with full weekly supervision and internship guidance.",
       "features": [
         "Full access to the 9antra.tn platform",
         "Personalized week-by-week progress tracking",
@@ -2254,11 +2254,24 @@
         "Support via messaging and the SAGE AI assistant",
         "Interview preparation",
         "Training certificate upon completion"
-      ]
+      ],
+      "tag": "Online (Google Meet)",
+      "discount": "-35% PROMO",
+      "factOneLabel": "Duration",
+      "factOne": "2 months (48h)",
+      "factTwoLabel": "Weekly rhythm",
+      "factTwo": "4h class + 2h supervision",
+      "feature1": "4h/week live online training",
+      "feature2": "2h/week online supervision",
+      "feature3": "Full access to the 9antra.tn platform and week-by-week tracking",
+      "feature4": "Dedicated mentor, SAGE AI assistant and messaging support",
+      "feature5": "Real-world project, internship guidance and interview preparation",
+      "feature6": "Recognized training certificate upon completion",
+      "cta": "Choose Online Plan"
     },
     "onsite": {
       "name": "On-site",
-      "desc": "The same training, in person at our premises, with enhanced support.",
+      "desc": "Learn face-to-face at our partner coworking spaces with in-person mentoring and cohort networking.",
       "features": [
         "Everything included in the Online plan",
         "Access to our workspaces (Tunis & Sousse)",
@@ -2266,17 +2279,120 @@
         "Networking with other cohorts",
         "Enhanced support for applications and interviews",
         "Training certificate upon completion"
-      ]
+      ],
+      "tag": "On-site (in person)",
+      "discount": "-18% PROMO",
+      "factOneLabel": "Duration",
+      "factOne": "2 months (48h)",
+      "factTwoLabel": "Hubs",
+      "factTwo": "Ariana • Tunis • Sousse",
+      "feature1": "Everything included in the Online plan (48h total)",
+      "feature2": "4h/week in-person class + 2h online supervision",
+      "feature3": "Workspace access: Technopole El Ghazela (Ariana), Lac 1 (Tunis), Sahloul (Sousse)",
+      "feature4": "In-person mentoring sessions and live code reviews",
+      "feature5": "Cohort networking and enhanced career and interview preparation",
+      "feature6": "Training certificate and internship pathway upon completion",
+      "cta": "Choose On-Site Plan"
     },
     "recordings": {
       "name": "Recordings",
-      "desc": "Access the video recordings of the full training, to watch at your own pace.",
+      "desc": "Access full HD recordings of the entire training and mentoring sessions at your own pace.",
       "features": [
         "Access to the video recordings of the full training",
         "Access to the recorded mentoring sessions",
         "Unlimited on-demand viewing",
         "Support via messaging"
-      ]
+      ],
+      "tag": "Recordings",
+      "discount": "SELF-PACED",
+      "replayTitle": "Full HD Replay Access",
+      "factOneLabel": "Access",
+      "factOne": "Unlimited, 24/7",
+      "factTwoLabel": "Format",
+      "factTwo": "Full replay + messaging",
+      "feature1": "Full HD recordings of every training session",
+      "feature2": "Access to all recorded supervision and code review sessions",
+      "feature3": "Unlimited on-demand viewing anytime, anywhere",
+      "feature4": "Direct support via platform messaging",
+      "cta": "Choose Recordings"
+    },
+    "seoTitle": "Pricing — {{brand}}",
+    "seoDescription": "Discover our training plans: on-site, online or access to recordings. Choose the one that suits you.",
+    "perTwoMonths": "/2 months",
+    "promoNotePrefix": "Limited-time promotional pricing — standard rate:",
+    "savingsPrefix": "Save",
+    "savingsMonthlySuffix": "per month",
+    "savingsPackSuffix": "total",
+    "billing": {
+      "label": "Billing period",
+      "monthly": "Monthly rate",
+      "pack": "Full 2-month pack",
+      "packSavingsPrefix": "Save up to"
+    },
+    "price": {
+      "standard": "Standard price"
+    },
+    "weekly": {
+      "badge": "WEEKLY STRUCTURE • 6H / WEEK",
+      "title": "Designed for students and young professionals",
+      "description": "Every 2-month program combines hands-on live training with weekly live supervision, culminating in a real-world project and internship.",
+      "trainingTitle": "Live practical training — 4h/week",
+      "trainingText": "Online via Google Meet or on-site at our hubs.",
+      "supervisionTitle": "Live supervision — 2h/week",
+      "supervisionText": "Online code reviews, diagrams and troubleshooting.",
+      "hubsLabel": "In-person training hubs:"
+    },
+    "curriculum": {
+      "available_one": "All {{count}} available training",
+      "available_other": "All {{count}} available trainings",
+      "title": "A complete curriculum for every track",
+      "description": "Select a training to preview its real two-month curriculum.",
+      "selectFormation": "Select a training",
+      "programPill": "Training + Supervision + Internship",
+      "fullProgram": "See the full program",
+      "month": "Month {{number}}",
+      "monthWithPhase": "Month {{number}} — {{phase}}",
+      "loading": "Loading trainings",
+      "loadError": "The training curriculum could not be loaded.",
+      "retry": "Try again",
+      "empty": "No training is currently available.",
+      "noWeeks": "The detailed program is not available yet.",
+      "contentUnavailable": "Content not provided"
+    },
+    "comparison": {
+      "badge": "COMPARE PLANS",
+      "title": "What's included in each plan?",
+      "tableLabel": "Training plan comparison",
+      "featureHeading": "Feature",
+      "features": {
+        "liveTraining": "Live training — 4h/week",
+        "supervision": "Supervision — 2h/week",
+        "platform": "9antra.tn platform and SAGE AI assistant",
+        "workspace": "Workspace access in Ariana, Tunis and Sousse",
+        "internship": "Internship and interview preparation",
+        "certificate": "Training certificate upon completion"
+      },
+      "notIncluded": "Not included",
+      "values": {
+        "googleMeet": "Google Meet",
+        "inPerson": "In person",
+        "replayOnly": "Replay only",
+        "live": "Live",
+        "liveInPerson": "Live + in person",
+        "recorded": "Recorded",
+        "included": "Included",
+        "messaging": "Messaging",
+        "enhanced": "Enhanced"
+      }
+    },
+    "final": {
+      "badge": "TACKLE THE CHALLENGE • #JOIN US",
+      "title": "Ready to reserve your spot?",
+      "description": "Contact our team by phone or WhatsApp, or complete your online registration in under 2 minutes.",
+      "register": "Register Now",
+      "whatsapp": "WhatsApp",
+      "whatsappPrefill": "Hello, I would like to learn more about the training plans.",
+      "phoneAria": "Call 9antra.tn at {{phone}}"
     }
   },
   "guides": {
