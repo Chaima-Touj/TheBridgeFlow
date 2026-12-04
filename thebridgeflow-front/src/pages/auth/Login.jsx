@@ -84,7 +84,7 @@ export default function Login() {
         <AuthOrbit/>
 
         <Link to="/" className="auth-left__logo">
-          <img src="/favicon.png" alt="Logo" className="auth-left__logo-icon" />
+          <img src="/favicon.png" alt="" className="auth-left__logo-icon" />
           <BrandName accentClassName="auth-left__logo-accent" />
         </Link>
 
@@ -108,35 +108,46 @@ export default function Login() {
 
           {/* Icône marque */}
           <Link to="/" className="auth-brand-icon-link">
-            <img src="/favicon.png" alt="Logo" className="auth-brand-icon" />
+            <img src="/favicon.png" alt={BRAND_NAME} className="auth-brand-icon" />
           </Link>
 
           <BoxReveal width="100%"><h1 className="auth-form-title">{t("login.title")}</h1></BoxReveal>
 
-          {error && <div className="auth-error">{error}</div>}
+          {error && <div className="auth-error" role="alert">{error}</div>}
+
+          {/* Connexion Google en tête de formulaire, bien visible */}
+          <GoogleAuthButton onError={setError} />
+
+          {/* Séparateur */}
+          <div className="auth-separator auth-separator--top">
+            <span/><em>{t("login.or")}</em><span/>
+          </div>
 
           <form onSubmit={handleSubmit} className="auth-form-body" noValidate>
 
             {/* Email */}
             <div className="auth-field">
-              <label className="auth-label">{t("profile.email")}</label>
+              <label className="auth-label" htmlFor="login-email">{t("profile.email")}</label>
               <div className="auth-input-wrap">
                 <span className="auth-input-icon"><FiMail size={16}/></span>
-                <input type="email" className="auth-input" placeholder={t("login.emailPh")}
+                <input id="login-email" type="email" className="auth-input" placeholder={t("login.emailPh")}
+                  autoComplete="email"
                   value={email} onChange={e => setEmail(e.target.value)} required/>
               </div>
             </div>
 
             {/* Mot de passe */}
             <div className="auth-field">
-              <label className="auth-label">{t("profileEditor.password")}</label>
+              <label className="auth-label" htmlFor="login-password">{t("profileEditor.password")}</label>
               <div className="auth-input-wrap">
                 <span className="auth-input-icon"><FiLock size={16}/></span>
-                <input type={showPass ? "text" : "password"} className="auth-input"
+                <input id="login-password" type={showPass ? "text" : "password"} className="auth-input"
+                  autoComplete="current-password"
                   placeholder={t("login.passwordPh")} value={password}
                   onChange={e => setPassword(e.target.value)} required/>
                 <button type="button" className="auth-input-toggle"
-                  onClick={() => setShowPass(!showPass)}>
+                  onClick={() => setShowPass(!showPass)}
+                  aria-label={showPass ? t("register.hidePassword") : t("register.showPassword")}>
                   {showPass ? <FiEyeOff size={16}/> : <FiEye size={16}/>}
                 </button>
               </div>
@@ -160,16 +171,6 @@ export default function Login() {
                 {loading ? <Loader size="sm" className="auth-submit-btn__loader" /> : t("nav.signIn")}
               </button>
             </BoxReveal>
-
-            {/* Séparateur */}
-            <div className="auth-separator">
-              <span/><em>{t("login.or")}</em><span/>
-            </div>
-
-            {/* Boutons sociaux */}
-            <div className="auth-socials">
-              <GoogleAuthButton onError={setError} />
-            </div>
 
             {/* Lien inscription */}
             <p className="auth-switch">

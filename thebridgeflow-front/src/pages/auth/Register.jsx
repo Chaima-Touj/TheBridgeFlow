@@ -122,7 +122,7 @@ export default function Register() {
       <div className="auth-left">
         <AuthOrbit />
         <Link to="/" className="auth-left__logo">
-          <img src="/favicon.png" alt="Logo" className="auth-left__logo-icon" />
+          <img src="/favicon.png" alt="" className="auth-left__logo-icon" />
           <BrandName accentClassName="auth-left__logo-accent" />
         </Link>
         <div className="auth-left__content">
@@ -142,6 +142,13 @@ export default function Register() {
 
           {formError && <div className="auth-error" role="alert">{formError}</div>}
 
+          {/* Inscription Google en tête de formulaire, bien visible */}
+          <GoogleAuthButton onError={setFormError} />
+
+          <div className="auth-separator auth-separator--top">
+            <span /><em>{t("login.or")}</em><span />
+          </div>
+
           <form className="auth-form-body" onSubmit={handleSubmit} noValidate>
             <div className="register-grid">
               <Field id="register-first-name" label={t("register.firstName")} error={errors.firstName}>
@@ -153,7 +160,6 @@ export default function Register() {
                     type="text"
                     autoComplete="given-name"
                     required
-                    placeholder={t("register.firstNamePlaceholder")}
                     value={values.firstName}
                     onChange={(event) => updateValue("firstName", event.target.value)}
                     aria-invalid={Boolean(errors.firstName)}
@@ -171,7 +177,6 @@ export default function Register() {
                     type="text"
                     autoComplete="family-name"
                     required
-                    placeholder={t("register.lastNamePlaceholder")}
                     value={values.lastName}
                     onChange={(event) => updateValue("lastName", event.target.value)}
                     aria-invalid={Boolean(errors.lastName)}
@@ -190,7 +195,6 @@ export default function Register() {
                   type="email"
                   autoComplete="email"
                   required
-                  placeholder={t("register.emailPlaceholder")}
                   value={values.email}
                   onChange={(event) => updateValue("email", event.target.value)}
                   aria-invalid={Boolean(errors.email)}
@@ -289,12 +293,6 @@ export default function Register() {
             </button>
           </form>
 
-          <div className="auth-separator register-separator">
-            <span /><em>{t("login.or")}</em><span />
-          </div>
-          <div className="auth-socials register-socials">
-            <GoogleAuthButton onError={setFormError} />
-          </div>
           <p className="auth-switch register-switch">
             {t("register.alreadyAccount")} <Link to="/login">{t("nav.signIn")}</Link>
           </p>

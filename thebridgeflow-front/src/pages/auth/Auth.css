@@ -145,7 +145,7 @@
 
 .auth-input-icon {
   position:    absolute;
-  left:        0.9rem;
+  inset-inline-start: 0.9rem;
   color:       var(--primary);
   display:     flex;
   align-items: center;
@@ -167,7 +167,7 @@
 
 .auth-input-toggle {
   position:    absolute;
-  right:       0.875rem;
+  inset-inline-end: 0.875rem;
   background:  none;
   border:      none;
   cursor:      pointer;
@@ -252,14 +252,55 @@
   color:      var(--text-muted);
 }
 
-/* ─── Boutons sociaux ────────────────────────────────────────────────────── */
-.auth-socials {
-  display:         flex;
-  gap:             0.75rem;
-  justify-content: center;
-  margin-bottom:   1.25rem;
-}
+/* Séparateur « ou » placé sous le bouton Google, en tête de formulaire. */
+.auth-separator--top { margin: 1.25rem 0 1.25rem; }
 
+/* ─── Bouton Google pleine largeur ───────────────────────────────────────── */
+/* Conteneur mesuré par GoogleAuthButton (ResizeObserver) : le bouton officiel
+   Google y est rendu à la largeur exacte du conteneur (200 à 400 px imposés
+   par Google), centré. Hauteur réservée = bouton « large » (40 px) pour éviter
+   tout saut de mise en page pendant le chargement du script Google.
+   « contain: inline-size » : la largeur fixe du bouton Google ne doit pas
+   empêcher le formulaire de rétrécir (sinon la mesure ne diminue jamais). */
+.auth-google {
+  display:         flex;
+  justify-content: center;
+  width:           100%;
+  min-height:      40px;
+  contain:         inline-size;
+}
+.auth-google__gsi {
+  display:         flex;
+  justify-content: center;
+  max-width:       100%;
+}
+.auth-google__placeholder { height: 40px; }
+
+/* Repli sans Client ID Google : même apparence que le bouton officiel
+   (blanc, bordure fine, logo G, texte centré), mais désactivé. */
+.auth-google-fallback {
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             0.75rem;
+  width:           100%;
+  max-width:       400px;
+  height:          40px;
+  padding:         0 1rem;
+  border:          1px solid #dadce0;
+  border-radius:   999px;
+  background:      #fff;
+  color:           #1f1f1f;
+  font-family:     "Google Sans", Roboto, Arial, sans-serif;
+  font-size:       0.875rem;
+  font-weight:     500;
+  letter-spacing:  0.01em;
+  cursor:          not-allowed;
+  opacity:         0.7;
+}
+.auth-google-fallback svg { flex-shrink: 0; }
+
+/* ─── Boutons sociaux (composants non affichés, ex. FacebookAuthButton) ──── */
 .auth-social-btn {
   width:           50px;
   height:          50px;
@@ -286,27 +327,6 @@
   border-color: var(--border);
   box-shadow:   none;
   transform:    none;
-}
-
-/* Wrapper du bouton Google officiel (@react-oauth/google) — même gabarit
-   visuel que les autres boutons sociaux, le rendu interne (iframe Google)
-   est recadré au format carré imposé par les règles de marque Google. */
-.auth-social-btn--google-wrap {
-  width:           50px;
-  height:          50px;
-  border:          1.5px solid var(--border);
-  border-radius:   12px;
-  overflow:        hidden;
-  display:         flex;
-  align-items:     center;
-  justify-content: center;
-  transition:      var(--transition);
-}
-[data-theme="dark"] .auth-social-btn--google-wrap { background: var(--bg-card); }
-.auth-social-btn--google-wrap:hover {
-  border-color: var(--primary);
-  box-shadow:   0 4px 12px rgba(37,99,235,0.1);
-  transform:    translateY(-2px);
 }
 
 /* ─── Switch ─────────────────────────────────────────────────────────────── */
@@ -582,8 +602,6 @@
   justify-content: center;
   margin-bottom: 0;
 }
-.register-separator { margin-top: 1.25rem; }
-.register-socials { margin-bottom: 1rem; }
 .register-switch { margin-top: 1.25rem; }
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
@@ -594,7 +612,7 @@
   .auth-home-link {
     position: absolute;
     top: max(1rem, env(safe-area-inset-top));
-    left: max(1rem, env(safe-area-inset-left));
+    inset-inline-start: max(1rem, env(safe-area-inset-left));
     z-index: 3;
     display: inline-flex;
     min-height: 42px;
@@ -613,6 +631,9 @@
   }
   .auth-home-link:hover { transform: translateX(-2px); border-color: var(--primary); color: var(--primary); }
   .auth-home-link:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 36%, transparent); outline-offset: 3px; }
+  html[dir="rtl"] .auth-home-link:hover { transform: translateX(2px); }
+  /* Flèche « retour » orientée vers le début de ligne en arabe (RTL). */
+  html[dir="rtl"] .auth-home-link svg { transform: scaleX(-1); }
 }
 
 @media (max-width: 480px) {
@@ -623,6 +644,5 @@
   .reg-skill-row { grid-template-columns: 1fr; }
   .register-grid { grid-template-columns: 1fr; }
   .auth-step-label { display: none; } /* step dots stay, labels too tight for 5 steps on a phone */
-  .auth-socials { gap: 0.5rem; }
   .auth-social-btn { width: 46px; height: 46px; }
 }
