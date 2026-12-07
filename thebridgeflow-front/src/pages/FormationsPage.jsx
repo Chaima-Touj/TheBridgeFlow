@@ -12,6 +12,7 @@ import EnrollmentRequestModal, { EnrollmentRequestToast } from "../components/co
 import api from "../services/api.js";
 import { useDocumentMeta } from "../hooks/useDocumentMeta.js";
 import { getFormationImage } from "../constants/formationImages.js";
+import { buildWhatsAppLink } from "../utils/whatsapp.js";
 import "./FormationsPage.css";
 
 // ─── Icon map (keyed by slug for exact matching) ──────────────────────────────
@@ -196,11 +197,19 @@ const FormationsPage = () => {
                     </span>
                     <span className="fp-chip">
                       <FiUsers size={12} />
-                      {t("formations.onsite")} {f.price.onsite}
+                      <span>{t("formations.onsite")}</span>
+                      <span className="fp-chip__prices">
+                        <del className="fp-chip__old-price" aria-label={t("formations.standardPrice", { price: "600 DT/Mois" })}>600 DT/Mois</del>
+                        <strong className="fp-chip__promo-price">{f.price?.onsite}</strong>
+                      </span>
                     </span>
                     <span className="fp-chip">
                       <FiMonitor size={12} />
-                      {t("formations.online")} {f.price.online}
+                      <span>{t("formations.online")}</span>
+                      <span className="fp-chip__prices">
+                        <del className="fp-chip__old-price" aria-label={t("formations.standardPrice", { price: "600 DT/Mois" })}>600 DT/Mois</del>
+                        <strong className="fp-chip__promo-price">{f.price?.online}</strong>
+                      </span>
                     </span>
                   </div>
 
@@ -221,7 +230,7 @@ const FormationsPage = () => {
                       {Array.isArray(f.supervision) && f.supervision.length > 0 && (
                         <p className="fp-supervision">
                           <strong>{t("formations.supervision")} :</strong>{" "}
-                          {f.supervision.length} session{f.supervision.length > 1 ? "s" : ""} d'encadrement
+                          {t("formations.supervisionSessions", { count: f.supervision.length })}
                         </p>
                       )}
                     </details>
@@ -239,9 +248,7 @@ const FormationsPage = () => {
                       {user ? t("formations.enroll") : t("formations.loginToEnroll")}
                     </button>
                     <a
-                      href={`https://wa.me/21658840064?text=${encodeURIComponent(
-                        `Bonjour, je suis intéressé(e) par la formation ${f.title}.\nJ'aimerais savoir :\n- En quoi consiste exactement cette formation ?\n- Comment puis-je m'inscrire ?\n- Quel est le tarif et la durée ?`
-                      )}`}
+                      href={buildWhatsAppLink(t("formations.whatsappPrefill", { title: f.title }))}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="fp-card__whatsapp"

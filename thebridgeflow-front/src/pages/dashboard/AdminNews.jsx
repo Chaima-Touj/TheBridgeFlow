@@ -12,13 +12,20 @@ import { compressImageToBase64 } from "../../utils/imageCompression.js";
 import { isSafeContentUrl } from "../../utils/safeContentUrl.js";
 import { buildNewsDuplicateDraft } from "../../utils/newsDuplication.js";
 import { isGoogleDriveUrl, resolveDriveUrl } from "../../constants/videoUrls.js";
+import { resolveLocale } from "./candidatures/candidatesUtils.js";
 import "./StudentDashboard.css";
 import "../NewsDetailPage.css";
 import "./AdminFormations.css";
 import "./AdminNews.css";
 import "./AdminStatistics.css";
 
-const CATEGORY_SUGGESTIONS = ["Événements", "Summer Camp", "Éducation"];
+/* Valeur enregistrée en français (contenu de l'article) ; le libellé traduit
+   n'est qu'une aide affichée dans la liste de suggestions. */
+const CATEGORY_SUGGESTIONS = [
+  { value: "Événements", labelKey: "adminNews.categorySuggestions.events" },
+  { value: "Summer Camp", labelKey: "adminNews.categorySuggestions.summerCamp" },
+  { value: "Éducation", labelKey: "adminNews.categorySuggestions.education" },
+];
 
 const EMPTY_FORM = {
   title: "",
@@ -60,9 +67,9 @@ function extractErrorMessage(err, fallback) {
   return err?.response?.data?.message || fallback;
 }
 
-function formatDate(iso) {
+function formatDate(iso, locale = "fr-FR") {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  return new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
 }
 
 /* ─── Menu d'actions par ligne ("•••" → Modifier / Supprimer) ────────────── */
@@ -101,7 +108,8 @@ function RowActionsMenu({ onEdit, onDuplicate, onDelete }) {
 
 /* ─── Formulaire (création + édition) ────────────────────────────────────── */
 function NewsForm({ initial, isEdit, submitting, formError, onSubmit, onCancel }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = resolveLocale(i18n.resolvedLanguage || i18n.language);
   const [form, setForm] = useState(initial);
   const [fieldErrors, setFieldErrors] = useState({});
   const [imageMode, setImageMode] = useState(initial.image?.startsWith("data:image/") ? "upload" : "drive");
@@ -292,7 +300,7 @@ function NewsForm({ initial, isEdit, submitting, formError, onSubmit, onCancel }
               onChange={set("category")}
             />
             <datalist id="an-category-options">
-              {CATEGORY_SUGGESTIONS.map((c) => <option key={c} value={c} />)}
+              {CATEGORY_SUGGESTIONS.map(({ value, labelKey }) => <option key={value} value={value} label={t(labelKey)} />)}
             </datalist>
             {fieldErrors.category && <span className="af-field-error">{fieldErrors.category}</span>}
           </div>
@@ -334,7 +342,7 @@ function NewsForm({ initial, isEdit, submitting, formError, onSubmit, onCancel }
           </div>
           <div className="af-form-row">
             <label className="label" htmlFor="an-cta-url">{t("adminNews.ctaUrl")}</label>
-            <input id="an-cta-url" className="input" maxLength={2048} value={form.ctaUrl} onChange={set("ctaUrl")} placeholder="/formations ou https://..." />
+            <input id="an-cta-url" className="input" maxLength={2048} value={form.ctaUrl} onChange={set("ctaUrl")} placeholder={t("adminNews.ctaUrlPlaceholder")} />
             <small>{t("adminNews.ctaHelp")}</small>
           </div>
         </div>
@@ -407,7 +415,7 @@ function NewsForm({ initial, isEdit, submitting, formError, onSubmit, onCancel }
           <h2>{form.title || t("adminNews.preview")}</h2>
           <div className="an-preview__meta">
             {form.category && <span>{form.category}</span>}
-            {form.publishedAt && <time dateTime={form.publishedAt}>{formatDate(form.publishedAt)}</time>}
+            {form.publishedAt && <time dateTime={form.publishedAt}>{formatDate(form.publishedAt, locale)}</time>}
           </div>
           {form.excerpt && <p className="news-detail__excerpt">{form.excerpt}</p>}
           {form.content
@@ -452,7 +460,8 @@ function NewsForm({ initial, isEdit, submitting, formError, onSubmit, onCancel }
 
 /* ─── Page ────────────────────────────────────────────────────────────────── */
 export default function AdminNews() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = resolveLocale(i18n.resolvedLanguage || i18n.language);
   const [news,    setNews]    = useState([]);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState(false);
@@ -572,7 +581,7 @@ export default function AdminNews() {
                         </div>
                       </td>
                       <td><span className="badge badge-primary">{a.category}</span></td>
-                      <td>{formatDate(a.publishedAt)}</td>
+                      <td>{formatDate(a.publishedAt, locale)}</td>
                       <td><span className={`badge ${a.status === "draft" ? "badge-warning" : "badge-success"}`}>{a.status === "draft" ? t("adminNews.statusDraft") : t("adminNews.statusPublished")}</span></td>
                       <td>{a.author}</td>
                       <td>

@@ -29,14 +29,15 @@ import { BRAND_NAME } from "../constants/brand.js";
 import { resolveDriveThumbnailProxyUrl, resolveDriveUrl } from "../constants/videoUrls.js";
 import { getEventVideoSource } from "../utils/eventVideoSource.js";
 import { compressImageToBase64 } from "../utils/imageCompression.js";
+import { formatLocalDate, formatLocalTime } from "../utils/dateLocale.js";
 import "./Events.css";
 
 function formatDate(value, language, timezone) {
-  return new Intl.DateTimeFormat(language, { dateStyle: "full", timeZone: timezone || "Africa/Tunis" }).format(new Date(value));
+  return formatLocalDate(value, language, { dateStyle: "full", timeZone: timezone || "Africa/Tunis" });
 }
 
 function formatTime(value, language, timezone) {
-  return new Intl.DateTimeFormat(language, { timeStyle: "short", timeZone: timezone || "Africa/Tunis" }).format(new Date(value));
+  return formatLocalTime(value, language, { timeStyle: "short", timeZone: timezone || "Africa/Tunis" });
 }
 
 function getMapsUrl(location) {
@@ -271,7 +272,8 @@ function EventDetailPage() {
         console.error("Failed to load event meeting link after registration", registrationError);
       }
     } catch (err) {
-      if (err.response?.data?.message?.includes("déjà inscrit")) {
+      // Texte français d'origine (messageFr quand le message a été traduit).
+      if ((err.response?.data?.messageFr || err.response?.data?.message)?.includes("déjà inscrit")) {
         setRegistrationDetails({ eventId: id, studentId: user._id, meetingUrl: "" });
         setParticipationModal("alreadyRegistered");
         return;

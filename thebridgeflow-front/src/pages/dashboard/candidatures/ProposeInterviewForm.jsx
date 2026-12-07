@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { TriangleAlert, Send } from "lucide-react";
 import { interviewsService } from "../../../services/interviews.service.js";
+import { resolveLocale } from "./candidatesUtils.js";
 
 /* Formulaire « Proposer un entretien » — extrait tel quel de l'ancienne page
    AdminApplications.jsx (même API : POST /api/interviews, même message par
@@ -12,18 +14,20 @@ function extractErrorMessage(err, fallback) {
 }
 
 /* Pré-remplit le message par défaut à partir de la date/heure/mode choisis —
-   tant que l'admin n'a pas lui-même modifié le texte. */
-function buildDefaultMessage(scheduledAt, mode) {
+   tant que l'admin n'a pas lui-même modifié le texte. Rédigé dans la langue
+   de l'interface (texte identique à l'ancien en français). */
+function buildDefaultMessage(scheduledAt, mode, t, locale) {
   if (!scheduledAt) return "";
   const d = new Date(scheduledAt);
   if (Number.isNaN(d.getTime())) return "";
-  const date = d.toLocaleDateString("fr-FR");
-  const time = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-  const modeLabel = mode === "présentiel" ? "présentiel" : "en ligne";
-  return `Nous vous proposons un entretien le ${date} à ${time} en ${modeLabel}. Merci de confirmer votre disponibilité.`;
+  const date = d.toLocaleDateString(locale, { numberingSystem: "latn" });
+  const time = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", numberingSystem: "latn" });
+  return t(mode === "présentiel" ? "adminCandidatures.interviewDefaultMessageOnsite" : "adminCandidatures.interviewDefaultMessageOnline", { date, time });
 }
 
 export default function ProposeInterviewForm({ application, onCancel, onSubmitted, t }) {
+  const { i18n } = useTranslation();
+  const locale = resolveLocale(i18n.resolvedLanguage || i18n.language);
   const [scheduledAt,    setScheduledAt]    = useState("");
   const [mode,           setMode]           = useState("en ligne");
   const [location,       setLocation]       = useState("");
@@ -34,7 +38,7 @@ export default function ProposeInterviewForm({ application, onCancel, onSubmitte
 
   const message = messageTouched
     ? customMessage
-    : buildDefaultMessage(scheduledAt, mode);
+    : buildDefaultMessage(scheduledAt, mode, t, locale);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

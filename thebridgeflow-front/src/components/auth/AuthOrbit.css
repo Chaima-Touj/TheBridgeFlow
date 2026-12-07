@@ -14,7 +14,12 @@
   pointer-events: none;
   --orbit-center-x: 74%;
   --orbit-center-y: 60%;
+  /* Abscisse effective du centre : miroir en arabe (RTL), où le titre est
+     aligné à droite, pour que l'orbite ne passe pas derrière le texte. */
+  --orbit-x: var(--orbit-center-x);
 }
+
+html[dir="rtl"] .auth-orbit { --orbit-x: calc(100% - var(--orbit-center-x)); }
 
 /* Bloc à taille fixe (rayons/tailles en px définis en JS) — remis à l'échelle
    entièrement sur les panneaux plus étroits, ancré sur le même point central
@@ -23,7 +28,7 @@
 .auth-orbit__scaler {
   position:         absolute;
   inset:            0;
-  transform-origin: var(--orbit-center-x) var(--orbit-center-y);
+  transform-origin: var(--orbit-x) var(--orbit-center-y);
 }
 
 /* Le titre (taille de police fixe, non responsive avant 480px) occupe une
@@ -48,7 +53,7 @@
 .auth-orbit__ripple {
   position: absolute;
   top:      var(--orbit-center-y);
-  left:     var(--orbit-center-x);
+  left:     var(--orbit-x);
   width:    0;
   height:   0;
 }
@@ -76,7 +81,7 @@
 .auth-orbit__icon {
   position:        absolute;
   top:             var(--orbit-center-y);
-  left:            var(--orbit-center-x);
+  left:            var(--orbit-x);
   width:           var(--orbit-size);
   height:          var(--orbit-size);
   margin-top:      calc(var(--orbit-size) / -2);

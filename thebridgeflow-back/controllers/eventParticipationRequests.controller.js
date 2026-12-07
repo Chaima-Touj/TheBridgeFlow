@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import EventParticipationRequest from "../models/eventParticipationRequest.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
-import { notifyAdmins } from "../services/notification.service.js";
+import { notificationI18n, notifyAdmins } from "../services/notification.service.js";
 import { splitFullName } from "../services/legacyContactMigration.service.js";
 import {
   PARTICIPATION_STATUSES, UPCOMING_INTEREST, escapeRegex,
@@ -91,6 +91,7 @@ export const createContactMessage = asyncHandler(async (req, res) => {
       message: `${data.name} — ${data.subject}`,
       type: "info",
       link: "/dashboard/admin/contact-messages",
+      i18n: notificationI18n("contactMessageNew", { name: data.name, subject: data.subject }),
     },
   }));
 

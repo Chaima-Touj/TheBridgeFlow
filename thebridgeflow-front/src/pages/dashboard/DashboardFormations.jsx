@@ -9,6 +9,14 @@ import { formationsService } from "../../services/formations.service.js";
 import "./DashboardFormations.css";
 
 // ─── Icon map (keyed by slug for exact matching) ──────────────────────────────
+/* Valeurs mode en français (enum DB) ; seul l'affichage est traduit */
+const MODE_LABEL_KEY = {
+  "Présentiel": "formationDetail.modeOnsite",
+  "En ligne":   "formationDetail.modeOnline",
+  "Hybride":    "formationDetail.modeHybrid",
+};
+const modeLabel = (mode, t) => (MODE_LABEL_KEY[mode] ? t(MODE_LABEL_KEY[mode]) : mode);
+
 const ICON_MAP = {
   "fullstack-spring-angular": [
     { Comp: SiSpringboot, color: "#6DB33F" },
@@ -142,7 +150,7 @@ export default function DashboardFormations() {
                       <span className="df-chip"><FiUsers size={12}/>{f.level}</span>
                     )}
                     {f.mode && (
-                      <span className="df-chip"><FiMonitor size={12}/>{f.mode}</span>
+                      <span className="df-chip"><FiMonitor size={12}/>{modeLabel(f.mode, t)}</span>
                     )}
                   </div>
 

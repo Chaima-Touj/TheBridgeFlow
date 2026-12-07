@@ -149,7 +149,7 @@ export default function SiteNavbar() {
         className="lp-user-avatar"
         style={{ background: avatarColor }}
         onClick={() => setUserMenuOpen((v) => !v)}
-        aria-label={user.name || "Utilisateur"}
+        aria-label={user.name || t("sidebar.defaultUserName")}
         aria-expanded={userMenuOpen}
       >
         {user.avatarUrl
@@ -177,7 +177,7 @@ export default function SiteNavbar() {
     <nav className={`lp-nav${navCollapsed ? " lp-nav--collapsed" : ""}`} ref={navRef}>
       <div className="lp-nav__inner" ref={navInnerRef}>
         <Link to="/" className="lp-nav__logo">
-          <img src="/favicon.png" alt="Logo" className="lp-nav__logo-icon" />
+          <img src="/favicon.png" alt="" className="lp-nav__logo-icon" />
           <BrandName accentClassName="lp-accent" />
         </Link>
 
@@ -218,7 +218,7 @@ export default function SiteNavbar() {
           display:none, so it still lays out) and inert — see useAdaptiveNav. */}
       <div className="lp-nav__probe" ref={navProbeRef} aria-hidden="true">
         <span className="lp-nav__logo">
-          <img src="/favicon.png" alt="Logo" className="lp-nav__logo-icon" />
+          <img src="/favicon.png" alt="" className="lp-nav__logo-icon" />
           <BrandName accentClassName="lp-accent" />
         </span>
         <div className="lp-nav__links">

@@ -596,6 +596,21 @@
   flex-direction: column;
   gap: 1.25rem;
 }
+/* Logo + « 9antra.tn » sur la même ligne, centrés verticalement
+   (comme dans la barre de navigation). */
+.lp-contact__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.lp-contact__brand .lp-nav__logo-icon { width: 44px; height: 44px; }
+.lp-contact__brand-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text);
+}
 .lp-contact__info-desc {
   font-size: 0.9rem;
   color: var(--text-secondary);

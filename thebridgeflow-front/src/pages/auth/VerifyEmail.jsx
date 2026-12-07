@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FiAlertCircle, FiCheckCircle, FiClock, FiShield } from "react-icons/fi";
+import { FiAlertCircle, FiArrowLeft, FiCheckCircle, FiClock, FiShield } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext.jsx";
 import LangFlags from "../../components/common/LangFlags.jsx";
 import BrandName from "../../components/common/BrandName.jsx";
@@ -157,7 +157,7 @@ export default function VerifyEmail() {
 
         {/* Logo */}
         <Link to="/" className="verify-logo">
-          <img src="/favicon.png" alt="Logo" className="verify-logo__icon" />
+          <img src="/favicon.png" alt="" className="verify-logo__icon" />
           <BrandName accentClassName="verify-logo__accent" />
         </Link>
 
@@ -175,7 +175,8 @@ export default function VerifyEmail() {
         {success && <div className="verify-alert verify-alert--success"><FiCheckCircle aria-hidden="true" /> {success}</div>}
 
         {/* Champs code */}
-        <div className="verify-inputs" onPaste={handlePaste}>
+        {/* Le code se lit toujours de gauche à droite, même en arabe (RTL). */}
+        <div className="verify-inputs" onPaste={handlePaste} dir="ltr">
           {digits.map((digit, i) => (
             <input
               key={i}
@@ -183,6 +184,7 @@ export default function VerifyEmail() {
               type="text"
               inputMode="numeric"
               maxLength={1}
+              aria-label={t("verifyEmail.digitLabel", { index: i + 1, total: digits.length })}
               value={digit}
               onChange={e => handleChange(i, e.target.value)}
               onKeyDown={e => handleKeyDown(i, e)}
@@ -222,8 +224,8 @@ export default function VerifyEmail() {
           </button>
         </div>
 
-        <button className="verify-back" onClick={() => navigate("/login")}>
-          ← {t("verifyEmail.backToLogin")}
+        <button type="button" className="verify-back" onClick={() => navigate("/login")}>
+          <FiArrowLeft className="verify-back__icon" aria-hidden="true" /> {t("verifyEmail.backToLogin")}
         </button>
       </div>
     </div>

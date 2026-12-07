@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import api from "./api.js";
 
 /* Envoi d'une vidéo depuis le PC de l'admin, en morceaux (voir
@@ -64,7 +65,7 @@ async function uploadInChunks(file, { onProgress, signal, target } = {}) {
       await wait(1000 * attempts, signal);
     }
   }
-  throw new Error("Upload ended without confirmation.");
+  throw new Error(i18n.t("mediaUpload.unconfirmed"));
 }
 
 export async function uploadVideoInChunks(file, options = {}) {
@@ -88,7 +89,8 @@ export function studentWorkFileProblem(file) {
 
 export async function uploadStudentWorkFileInChunks(file, options = {}) {
   const problem = studentWorkFileProblem(file);
-  if (problem) throw new Error(problem === "size" ? "Le fichier dépasse la taille maximale autorisée." : "Choisissez un PDF ou une vidéo MP4, WebM ou MOV.");
+  // Message dans la langue de l'interface (mêmes textes que le contrôle du formulaire).
+  if (problem) throw new Error(i18n.t(problem === "size" ? "studentWorks.admin.editor.fileTooLarge" : "studentWorks.admin.editor.fileTypeInvalid"));
   const result = await uploadInChunks(file, { ...options, target: "student-work" });
   return { upload: result.reference, mimeType: result.mimeType, size: result.size };
 }

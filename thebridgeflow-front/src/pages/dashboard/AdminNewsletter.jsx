@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import { newsletterService } from "../../services/newsletter.service.js";
 import { buildNewsletterSubscribersPdf } from "../../utils/exportNewsletterSubscribersPdf.js";
+import { resolveLocale } from "./candidatures/candidatesUtils.js";
 import "./StudentDashboard.css";
 import "./AdminFormations.css";
 import "./AdminNewsletter.css";
@@ -99,7 +100,7 @@ export default function AdminNewsletter() {
                     <tbody>{subscribers.map((subscriber) => (
                       <tr key={subscriber._id}>
                         <td>{subscriber.email}</td>
-                        <td>{subscriber.subscribedAt ? new Date(subscriber.subscribedAt).toLocaleDateString(i18n.language) : "—"}</td>
+                        <td>{subscriber.subscribedAt ? new Date(subscriber.subscribedAt).toLocaleDateString(resolveLocale(i18n.resolvedLanguage || i18n.language)) : "—"}</td>
                       </tr>
                     ))}</tbody>
                   </table>

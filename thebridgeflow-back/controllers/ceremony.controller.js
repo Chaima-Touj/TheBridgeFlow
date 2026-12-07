@@ -6,6 +6,7 @@ import User from "../models/users.model.js";
 import Notification from "../models/notification.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import emailService from "../services/email.service.js";
+import { notificationI18n } from "../services/notification.service.js";
 import { forgetStoredImage, resolveStoredImageInput } from "../services/storedImage.service.js";
 import { publicCeremonyProject } from "../utils/storedImage.js";
 
@@ -342,6 +343,7 @@ export const closeAndAnnounce = asyncHandler(async (req, res) => {
       message: `Félicitations, votre projet "${winner.title}" a remporté la Cérémonie ${currentEdition} !`,
       type:    "success",
       link:    "/ceremonie",
+      i18n:    notificationI18n("ceremonyWinner", { projectTitle: winner.title, edition: currentEdition }),
     });
     emailService.sendWinnerCongrats(winner.studentId.email, {
       studentName:  winner.studentId.name,
@@ -364,6 +366,7 @@ export const closeAndAnnounce = asyncHandler(async (req, res) => {
         message: `La Cérémonie ${currentEdition} est terminée — le projet gagnant est "${winner.title}".`,
         type:    "info",
         link:    "/ceremonie",
+        i18n:    notificationI18n("ceremonyResults", { projectTitle: winner.title, edition: currentEdition }),
       })));
       participants.forEach((p) => {
         emailService.sendCeremonyResults(p.email, {

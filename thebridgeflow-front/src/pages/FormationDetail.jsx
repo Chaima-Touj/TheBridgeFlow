@@ -25,7 +25,16 @@ import { getAllFormationTestimonials } from "../constants/testimonials.js";
 import { getTechLogo } from "../constants/techLogos.js";
 import { resolveDriveThumbnailProxyUrl } from "../constants/videoUrls.js";
 import { buildWhatsAppLink } from "../utils/whatsapp.js";
+import { formatLocalDate } from "../utils/dateLocale.js";
+import { formationLevelLabel } from "../utils/formationLevel.js";
 import "./FormationDetail.css";
+
+// Modes stockés en français (enum du modèle Formation) → libellé traduit.
+const MODE_KEYS = {
+  "Présentiel": "formationDetail.modeOnsite",
+  "En ligne":   "formationDetail.modeOnline",
+  "Hybride":    "formationDetail.modeHybrid",
+};
 
 // ─── Icon map (keyed by slug for exact matching) ──────────────────────────────
 const ICON_MAP = {
@@ -236,9 +245,7 @@ const FormationDetail = () => {
   const techPills    = (formation?.technologies ?? [])
     .map(slug => ({ slug, logo: getTechLogo(slug) }))
     .filter(t => t.logo);
-  const waMessage = formation
-    ? `Bonjour, je suis intéressé(e) par la formation ${formation.title}.\nJ'aimerais savoir :\n- En quoi consiste exactement cette formation ?\n- Comment puis-je m'inscrire ?\n- Quel est le tarif et la durée ?`
-    : "";
+  const waMessage = formation ? t("formations.whatsappPrefill", { title: formation.title }) : "";
   // Vignette de l'aside : priorité à trailerThumbnail (image dédiée choisie
   // par l'admin) via le proxy Drive, sinon dérivée de trailerVideoUrl.
   const previewThumb = formation
@@ -327,7 +334,7 @@ const FormationDetail = () => {
                     <div className="fd-hero__meta">
                       {formation.level && (
                         <span className="fd-hero__badge">
-                          <FiTarget size={13} />{t("formationDetail.level")} : {formation.level}
+                          <FiTarget size={13} />{t("formationDetail.level")} : {formationLevelLabel(formation.level, t)}
                         </span>
                       )}
                       {formation.duration && (
@@ -337,7 +344,7 @@ const FormationDetail = () => {
                       )}
                       {formation.mode && (
                         <span className="fd-hero__badge">
-                          <FiMonitor size={13} />{formation.mode}
+                          <FiMonitor size={13} />{MODE_KEYS[formation.mode] ? t(MODE_KEYS[formation.mode]) : formation.mode}
                         </span>
                       )}
                     </div>
@@ -670,10 +677,7 @@ const FormationDetail = () => {
                             </div>
                             {rev.date && (
                               <span className="fd-review__date">
-                                {new Date(rev.date).toLocaleDateString(
-                                  lang === "ar" ? "ar-TN" : lang === "en" ? "en-US" : "fr-FR",
-                                  { month: "short", year: "numeric" }
-                                )}
+                                {formatLocalDate(rev.date, lang, { month: "short", year: "numeric" })}
                               </span>
                             )}
                           </div>
@@ -746,9 +750,7 @@ const FormationDetail = () => {
                   </button>
 
                   <a
-                    href={`https://wa.me/21658840064?text=${encodeURIComponent(
-                      `Bonjour, je suis intéressé(e) par la formation ${formation.title}.\nJ'aimerais savoir :\n- En quoi consiste exactement cette formation ?\n- Comment puis-je m'inscrire ?\n- Quel est le tarif et la durée ?`
-                    )}`}
+                    href={buildWhatsAppLink(waMessage)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="fd-whatsapp-btn"
@@ -765,8 +767,8 @@ const FormationDetail = () => {
                   <div className="fd-sidebar-info-list">
                     {[
                       { icon: <FiClock size={15} />,   label: t("formationDetail.duration"), val: formation.duration },
-                      { icon: <FiTarget size={15} />,  label: t("formationDetail.level"),    val: formation.level },
-                      { icon: <FiMonitor size={15} />, label: t("formationDetail.mode"),     val: formation.mode },
+                      { icon: <FiTarget size={15} />,  label: t("formationDetail.level"),    val: formationLevelLabel(formation.level, t) },
+                      { icon: <FiMonitor size={15} />, label: t("formationDetail.mode"),     val: MODE_KEYS[formation.mode] ? t(MODE_KEYS[formation.mode]) : formation.mode },
                       formation.certificate != null
                         ? { icon: <FiAward size={15} />, label: t("formationDetail.certificate"),
                             val: formation.certificate ? t("formationDetail.certificateYes") : t("formationDetail.certificateNo") }

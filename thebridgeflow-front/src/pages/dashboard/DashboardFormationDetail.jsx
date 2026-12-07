@@ -17,11 +17,20 @@ import EnrollmentRequestModal, { EnrollmentRequestToast } from "../../components
 import VideoTestimonialCarousel from "../../components/common/VideoTestimonialCarousel.jsx";
 import { formationsService } from "../../services/formations.service.js";
 import { DEFAULT_THUMB, getWeekThumb } from "../../utils/thumbUtils.js";
+import { formationLevelLabel } from "../../utils/formationLevel.js";
 import { getAllFormationTestimonials } from "../../constants/testimonials.js";
 import "../FormationDetail.css";
 import "./DashboardFormationDetail.css";
 
 // ─── Icon map (keyed by slug for exact matching) ──────────────────────────────
+/* Valeurs mode en français (enum DB) ; seul l'affichage est traduit */
+const MODE_LABEL_KEY = {
+  "Présentiel": "formationDetail.modeOnsite",
+  "En ligne":   "formationDetail.modeOnline",
+  "Hybride":    "formationDetail.modeHybrid",
+};
+const modeLabel = (mode, t) => (MODE_LABEL_KEY[mode] ? t(MODE_LABEL_KEY[mode]) : mode);
+
 const ICON_MAP = {
   "fullstack-spring-angular": [
     { Comp: SiSpringboot, color: "#6DB33F" },
@@ -214,7 +223,7 @@ export default function DashboardFormationDetail() {
   const sortedWeeks = [...(formation?.weeks ?? [])].sort((a, b) => a.week - b.week);
 
   return (
-    <DashboardLayout title={formation?.title ?? "Formation"}>
+    <DashboardLayout title={formation?.title ?? t("dfd.pageTitleFallback")}>
       <div className="fd-page dfd-page-override">
 
         {/* ── Skeleton ─────────────────────────────────────────────────────── */}
@@ -281,7 +290,7 @@ export default function DashboardFormationDetail() {
                   <div className="fd-hero__meta">
                     {formation.level && (
                       <span className="fd-hero__badge">
-                        <FiTarget size={13} />{t("formationDetail.level")} : {formation.level}
+                        <FiTarget size={13} />{t("formationDetail.level")} : {formationLevelLabel(formation.level, t)}
                       </span>
                     )}
                     {formation.duration && (
@@ -291,7 +300,7 @@ export default function DashboardFormationDetail() {
                     )}
                     {formation.mode && (
                       <span className="fd-hero__badge">
-                        <FiMonitor size={13} />{formation.mode}
+                        <FiMonitor size={13} />{modeLabel(formation.mode, t)}
                       </span>
                     )}
                     {formation.schedule && (
@@ -630,7 +639,7 @@ export default function DashboardFormationDetail() {
                     <div className="fd-sidebar-info-list">
                       {[
                         { icon: <FiClock size={15} />,   label: t("formationDetail.duration"), val: formation.duration },
-                        { icon: <FiTarget size={15} />,  label: t("formationDetail.level"),    val: formation.level },
+                        { icon: <FiTarget size={15} />,  label: t("formationDetail.level"),    val: formationLevelLabel(formation.level, t) },
                         { icon: <FiMonitor size={15} />, label: t("formationDetail.mode"),     val: formation.mode || formation.schedule },
                         formation.certificate != null
                           ? { icon: <FiAward size={15} />, label: t("formationDetail.certificate"),

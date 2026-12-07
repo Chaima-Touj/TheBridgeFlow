@@ -9,23 +9,12 @@ import {
 import DashboardLayout              from "../../components/layout/DashboardLayout.jsx";
 import DestructiveActionModal       from "../../components/common/DestructiveActionModal.jsx";
 import { notificationsService }     from "../../services/notifications.service.js";
+import {
+  formatNotificationTime, localizeNotification, notificationCategory, notificationMatches,
+} from "../../utils/notificationText.js";
 import "./NotificationsPage.css";
 
 /* ── helpers ──────────────────────────────────────── */
-function timeAgo(dateStr) {
-  if (!dateStr) return "";
-  const diff  = Date.now() - new Date(dateStr).getTime();
-  const mins  = Math.floor(diff / 60000);
-  const hours = Math.floor(diff / 3600000);
-  const days  = Math.floor(diff / 86400000);
-  if (mins  < 1)  return "À l'instant";
-  if (mins  < 60) return `Il y a ${mins} min`;
-  if (hours < 24) return `Il y a ${hours}h`;
-  if (days  === 1) return "Hier";
-  if (days  < 7)  return `Il y a ${days} j.`;
-  return new Date(dateStr).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
-}
-
 const startOfDay = () => {
   const d = new Date();
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -52,15 +41,19 @@ const TYPE_CONFIG = {
   info:    { bg: "rgba(37,99,235,0.10)",  color: "#2563EB", Icon: FiInfo         },
 };
 
-/* smart icon: try to pick a richer icon from the title keywords */
+/* Icône plus parlante selon le sujet de la notification (clé de traduction,
+   ou titre enregistré pour les notifications non reconnues). */
+const CATEGORY_ICONS = {
+  interview:   FiCalendar,
+  message:     FiMessageSquare,
+  award:       FiAward,
+  application: FiZap,
+};
+
 function getSmartIcon(n) {
   const cfg = TYPE_CONFIG[n.type] || TYPE_CONFIG.info;
-  const title = (n.title || "").toLowerCase();
-  if (title.includes("entretien") || title.includes("interview")) return { ...cfg, Icon: FiCalendar };
-  if (title.includes("message"))                                   return { ...cfg, Icon: FiMessageSquare };
-  if (title.includes("acceptée") || title.includes("félicitation"))return { ...cfg, Icon: FiAward };
-  if (title.includes("candidature"))                               return { ...cfg, Icon: FiZap };
-  return cfg;
+  const Icon = CATEGORY_ICONS[notificationCategory(n)];
+  return Icon ? { ...cfg, Icon } : cfg;
 }
 
 /* ── Skeleton card ────────────────────────────────── */
@@ -93,7 +86,7 @@ function StatCard({ value, label, icon: Icon, color }) {
 }
 
 /* ── Notification card ────────────────────────────── */
-function NotifCard({ n, t, onMarkRead, onDelete }) {
+function NotifCard({ n, text, time, t, onMarkRead, onDelete }) {
   const cfg = getSmartIcon(n);
 
   const handleDelete = (e) => {
@@ -123,15 +116,15 @@ function NotifCard({ n, t, onMarkRead, onDelete }) {
       <div className="notif-card-body">
         <div className="notif-card-header-row">
           <span className={`notif-card-title${!n.isRead ? " notif-card-title--bold" : ""}`}>
-            {n.title}
+            {text.title}
           </span>
           {!n.isRead && (
             <span className="notif-unread-badge">{t("notifications.unreadBadge")}</span>
           )}
         </div>
-        <p className="notif-card-msg">{n.message}</p>
+        <p className="notif-card-msg">{text.message}</p>
         <div className="notif-card-footer">
-          <span className="notif-card-time">{timeAgo(n.createdAt)}</span>
+          <span className="notif-card-time">{time}</span>
           {n.link && (
             <a
               href={n.link}
@@ -192,7 +185,8 @@ function EmptyState({ hasFilter, t }) {
    Main component
 ══════════════════════════════════════════════════ */
 export default function NotificationsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
 
   const [notifications, setNotifications] = useState([]);
   const [loading,       setLoading]       = useState(true);
@@ -244,6 +238,13 @@ export default function NotificationsPage() {
     week:    notifications.filter((n) => isThisWeek(n.createdAt)).length,
   }), [notifications, totalCount]);
 
+  /* texte affiché dans la langue courante (titre + message) */
+  const localized = useMemo(() => {
+    const map = new Map();
+    notifications.forEach((n) => map.set(n._id, localizeNotification(n, t, language)));
+    return map;
+  }, [notifications, t, language]);
+
   /* filtered */
   const filtered = useMemo(() => {
     let list = notifications;
@@ -252,14 +253,11 @@ export default function NotificationsPage() {
     if (readFilter === "read")   list = list.filter((n) => n.isRead);
 
     if (search.trim()) {
-      const q = search.trim().toLowerCase();
-      list = list.filter(
-        (n) => n.title.toLowerCase().includes(q) || n.message.toLowerCase().includes(q)
-      );
+      list = list.filter((n) => notificationMatches(n, localized.get(n._id), search));
     }
 
     return list;
-  }, [notifications, readFilter, search]);
+  }, [notifications, readFilter, search, localized]);
 
   /* grouped */
   const grouped = useMemo(() => {
@@ -322,7 +320,7 @@ export default function NotificationsPage() {
   };
 
   const hasFilter = readFilter !== "all" || search.trim() !== "";
-  const subtitle  = loading ? "" : t("notifications.subtitle_other", { count: totalCount });
+  const subtitle  = loading ? "" : t("notifications.subtitle", { count: totalCount });
 
   return (
     <DashboardLayout title={t("notifications.title")} subtitle={subtitle}>
@@ -400,7 +398,7 @@ export default function NotificationsPage() {
         {!loading && notifications.length > 0 && (
           <div className="notif-results-row">
             <span className="notif-results-count">
-              {filtered.length} / {notifications.length} notification{notifications.length !== 1 ? "s" : ""}
+              {t("notifications.resultsCount", { shown: filtered.length, count: notifications.length })}
             </span>
             {hasFilter && (
               <button
@@ -408,7 +406,7 @@ export default function NotificationsPage() {
                 className="notif-reset"
                 onClick={() => { setSearch(""); setReadFilter("all"); }}
               >
-                <FiX size={11} /> Réinitialiser
+                <FiX size={11} /> {t("notifications.reset")}
               </button>
             )}
           </div>
@@ -438,6 +436,8 @@ export default function NotificationsPage() {
                       <NotifCard
                         key={n._id}
                         n={n}
+                        text={localized.get(n._id) || localizeNotification(n, t, language)}
+                        time={formatNotificationTime(n.createdAt, t, language)}
                         t={t}
                         onMarkRead={handleMarkRead}
                         onDelete={handleDelete}
@@ -469,7 +469,7 @@ export default function NotificationsPage() {
         <DestructiveActionModal
           title={t("notificationPanel.deleteTitle")}
           description={t("adminDestructive.genericPrompt")}
-          itemName={deleteTarget.title}
+          itemName={localizeNotification(deleteTarget, t, language).title}
           consequence={t("notificationPanel.deleteWarning")}
           error={deleteError}
           isLoading={deleting}

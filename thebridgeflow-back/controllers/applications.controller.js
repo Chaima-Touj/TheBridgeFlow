@@ -3,7 +3,7 @@ import Interview from "../models/interview.model.js";
 import Offer from "../models/offers.model.js";
 import User from "../models/users.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
-import { notifyAdmins, notifyUser } from "../services/notification.service.js";
+import { notificationI18n, notifyAdmins, notifyUser } from "../services/notification.service.js";
 import fs from "node:fs";
 
 // POST /api/applications — réservé aux étudiants
@@ -87,6 +87,7 @@ export const createApplication = asyncHandler(async (req, res) => {
     message: `Votre candidature pour l'offre "${offer.title}" a bien été transmise.`,
     type: "success",
     link: "/dashboard/student/applications",
+    i18n: notificationI18n("applicationSent", { offerTitle: offer.title }),
   };
   await notifyUser({
     userId: req.user._id,
@@ -108,6 +109,7 @@ export const createApplication = asyncHandler(async (req, res) => {
       message: `${req.user.name} a postulé à l'offre "${offer.title}".`,
       type: "info",
       link: "/dashboard/admin/candidatures",
+      i18n: notificationI18n("applicationNew", { studentName: req.user.name, offerTitle: offer.title }),
     },
   }));
 
@@ -229,6 +231,7 @@ export const updateStatus = asyncHandler(async (req, res) => {
         message: statusMessages[status],
         type: status === "acceptée" ? "success" : status === "refusée" ? "warning" : "info",
         link: "/dashboard/student/applications",
+        i18n: notificationI18n("applicationStatus", { offerTitle: updatedApplication.offerId.title, status }),
       },
       ...(status !== "en attente" ? {
         emailMethod: "sendApplicationStatus",

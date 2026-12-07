@@ -2,7 +2,7 @@ import Interview from "../models/interview.model.js";
 import Application from "../models/applications.model.js";
 import User from "../models/users.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
-import { notifyUser } from "../services/notification.service.js";
+import { isDefaultInterviewMessage, notificationI18n, notifyUser } from "../services/notification.service.js";
 import { autoCompletePastInterviews } from "../utils/interviewStatus.js";
 
 // POST /api/interviews — réservé à l'admin
@@ -92,6 +92,13 @@ export const proposeInterview = asyncHandler(async (req, res) => {
       message: notes?.trim() || defaultMessage,
       type: "info",
       link: "/dashboard/student/interviews",
+      // Texte par défaut (pré-rempli) : retraduit à partir de la date ISO et du
+      // mode ; message personnalisé saisi par l'admin : affiché tel quel.
+      i18n: notificationI18n("interviewProposed", {
+        scheduledAt: scheduledDate,
+        mode: mode || "en ligne",
+        ...(notes?.trim() && !isDefaultInterviewMessage(notes) ? { custom: true } : {}),
+      }),
     },
     emailMethod: "sendInterviewProposed",
     emailData: {
@@ -186,6 +193,12 @@ export const updateInterviewStatus = asyncHandler(async (req, res) => {
         message: `${isStudent ? student?.name || "L'étudiant" : "L'administration"} a ${status === "confirmé" ? "confirmé" : status === "annulé" ? "annulé" : "mis à jour"} l'entretien pour l'offre "${offerTitle}".`,
         type: status === "confirmé" ? "success" : status === "annulé" ? "warning" : "info",
         link,
+        i18n: notificationI18n("interviewStatus", {
+          status,
+          actor: isStudent ? "student" : "admin",
+          studentName: isStudent ? student?.name : undefined,
+          offerTitle: updatedInterview.applicationId?.offerId?.title,
+        }),
       },
       emailMethod: "sendInterviewStatus",
       emailData: {

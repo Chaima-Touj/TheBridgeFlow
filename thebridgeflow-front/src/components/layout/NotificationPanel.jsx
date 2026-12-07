@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { FiX, FiCheckCircle, FiAlertTriangle, FiInfo, FiTrash2, FiBell } from "react-icons/fi";
 import DestructiveActionModal from "../common/DestructiveActionModal.jsx";
+import { formatNotificationTime, localizeNotification } from "../../utils/notificationText.js";
 import "./NotificationPanel.css";
 
 const TYPE_CONFIG = {
@@ -12,21 +13,8 @@ const TYPE_CONFIG = {
   info:    { Icon: FiInfo,         color: "#2563EB", bg: "#DBEAFE" },
 };
 
-function timeAgo(dateStr, t) {
-  if (!dateStr) return "";
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins  = Math.floor(diff / 60000);
-  const hours = Math.floor(diff / 3600000);
-  const days  = Math.floor(diff / 86400000);
-  if (mins < 1)   return t("notificationPanel.timeJustNow");
-  if (mins < 60)  return t("notificationPanel.timeMinutesAgo", { count: mins });
-  if (hours < 24) return t("notificationPanel.timeHoursAgo", { count: hours });
-  if (days < 7)   return t("dashboard.student.daysAgo", { count: days });
-  return new Date(dateStr).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-}
-
 export default function NotificationPanel({ notifications, onClose, onMarkAsRead, onMarkAllRead, onDelete }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -74,6 +62,7 @@ export default function NotificationPanel({ notifications, onClose, onMarkAsRead
         ) : (
           notifications.map((n) => {
             const cfg = TYPE_CONFIG[n.type] || TYPE_CONFIG.info;
+            const text = localizeNotification(n, t, i18n.language);
             return (
               <div
                 key={n._id}
@@ -86,9 +75,11 @@ export default function NotificationPanel({ notifications, onClose, onMarkAsRead
                   <cfg.Icon size={14}/>
                 </div>
                 <div className="np__item-body">
-                  <div className="np__item-title">{n.title}</div>
-                  <div className="np__item-msg">{n.message}</div>
-                  <div className="np__item-time">{timeAgo(n.createdAt, t)}</div>
+                  <div className="np__item-title">{text.title}</div>
+                  <div className="np__item-msg">{text.message}</div>
+                  <div className="np__item-time">
+                    {formatNotificationTime(n.createdAt, t, i18n.language, { month: "short" })}
+                  </div>
                 </div>
                 {!n.isRead && <div className="np__item-dot" aria-label={t("messages.unreadBadge")}/>}
                 <button
@@ -114,7 +105,7 @@ export default function NotificationPanel({ notifications, onClose, onMarkAsRead
         <DestructiveActionModal
           title={t("notificationPanel.deleteTitle")}
           description={t("adminDestructive.genericPrompt")}
-          itemName={deleteTarget.title}
+          itemName={localizeNotification(deleteTarget, t, i18n.language).title}
           consequence={t("notificationPanel.deleteWarning")}
           error={deleteError}
           isLoading={deleting}

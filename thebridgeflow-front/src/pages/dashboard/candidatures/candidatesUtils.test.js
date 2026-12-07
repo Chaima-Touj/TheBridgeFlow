@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  resolveLocale, getInitials, avatarTone, toDateTimeLocalValue, fromDateTimeLocalValue,
+  resolveLocale, resolvePdfLanguage, pdfExportContext, getInitials, avatarTone, toDateTimeLocalValue, fromDateTimeLocalValue,
   isTaskOverdue, taskDisplayStatus, summarizeTasks, buildTelLink, buildWhatsAppLink,
   buildMailtoLink, safeExternalUrl, createClientRequestId, mergeTimeline, groupTimelineByDay,
   formatRelative, getApiErrorMessage, isNetworkError, readBlobError,
@@ -14,6 +14,20 @@ test("resolveLocale maps app languages to Intl locales", () => {
   assert.equal(resolveLocale("en-US"), "en-GB");
   assert.equal(resolveLocale("ar"), "ar-TN");
   assert.equal(resolveLocale(undefined), "fr-FR");
+});
+
+test("PDF exports fall back to French in Arabic (jsPDF Helvetica cannot write Arabic)", () => {
+  assert.equal(resolvePdfLanguage("fr"), "fr");
+  assert.equal(resolvePdfLanguage("en-GB"), "en");
+  assert.equal(resolvePdfLanguage("ar"), "fr");
+  assert.equal(resolvePdfLanguage(undefined), "fr");
+  const calls = [];
+  const i18n = { resolvedLanguage: "ar", getFixedT: (language) => { calls.push(language); return (key) => `${language}:${key}`; } };
+  const { t, locale } = pdfExportContext(i18n);
+  assert.deepEqual(calls, ["fr"]);
+  assert.equal(t("a.b"), "fr:a.b");
+  assert.equal(locale, "fr-FR");
+  assert.equal(pdfExportContext({ language: "en", getFixedT: () => () => "" }).locale, "en-GB");
 });
 
 test("getInitials keeps first and last name initials", () => {

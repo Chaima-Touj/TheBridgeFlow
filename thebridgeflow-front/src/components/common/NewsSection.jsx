@@ -6,15 +6,11 @@ import { newsService } from "../../services/news.service.js";
 import { resolveDriveThumbnailProxyUrl, resolveDriveUrl } from "../../constants/videoUrls.js";
 import { resolveMediaUrl } from "../../utils/testimonialMedia.js";
 import { contentLangProps } from "../../utils/contentLang.js";
+import { formatLocalDate } from "../../utils/dateLocale.js";
 import "./NewsSection.css";
 
 function formatDate(iso, lang) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(
-    lang === "ar" ? "ar-TN" : lang === "en" ? "en-US" : "fr-FR",
-    { day: "numeric", month: "short", year: "numeric" }
-  ).format(date);
+  return formatLocalDate(iso, lang, { day: "numeric", month: "short", year: "numeric" });
 }
 
 function NewsCard({ article, lang, authorLabel, readLabel, standalone }) {

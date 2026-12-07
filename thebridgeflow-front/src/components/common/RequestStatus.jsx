@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { CircleCheck, CircleDashed, LoaderCircle, PhoneCall } from "lucide-react";
+import { AlarmClock, CircleCheck, CircleDashed, LoaderCircle, PhoneCall } from "lucide-react";
 import { REQUEST_STATUSES, normalizeRequestStatus } from "../../utils/requestStatuses.js";
 import "./RequestStatus.css";
 
@@ -11,11 +11,12 @@ const REQUEST_STATUS_META = {
   new: { Icon: CircleDashed, tone: "blue" },
   contacted: { Icon: PhoneCall, tone: "amber" },
   confirmed: { Icon: CircleCheck, tone: "emerald" },
+  callback: { Icon: AlarmClock, tone: "violet" },
 };
 
 export function RequestStatusBadge({ status, className = "" }) {
   const { t } = useTranslation();
-  const key = normalizeRequestStatus(status);
+  const key = status === "callback" ? "callback" : normalizeRequestStatus(status);
   const { Icon, tone } = REQUEST_STATUS_META[key];
   return (
     <span className={`rqs-badge rqs-tone--${tone} ${className}`.trim()}>
@@ -26,11 +27,11 @@ export function RequestStatusBadge({ status, className = "" }) {
 }
 
 // Filtre « Toutes / Nouveau / Contacté / Confirmé » avec le nombre de demandes de chaque statut.
-export function RequestStatusFilter({ value, counts = {}, onChange, className = "" }) {
+export function RequestStatusFilter({ value, counts = {}, onChange, statuses = REQUEST_STATUSES, className = "" }) {
   const { t } = useTranslation();
   return (
     <div className={`rqs-filter ${className}`.trim()} role="group" aria-label={t("requestStatus.filterLabel")}>
-      {["all", ...REQUEST_STATUSES].map((key) => (
+      {["all", ...statuses].map((key) => (
         <button
           key={key}
           type="button"
@@ -49,15 +50,23 @@ export function RequestStatusFilter({ value, counts = {}, onChange, className = 
 /* Choix du statut d'une demande. busyStatus = statut en cours d'enregistrement
    (indicateur de chargement, boutons désactivés). meta = ligne d'information
    facultative (ex. t("requestStatus.updatedBy", { name, date })). */
-export function RequestStatusPicker({ value, busyStatus = "", onChange, meta = null, className = "" }) {
+export function RequestStatusPicker({
+  value,
+  busyStatus = "",
+  onChange,
+  meta = null,
+  statuses = REQUEST_STATUSES,
+  rescheduleStatus = "",
+  className = "",
+}) {
   const { t } = useTranslation();
   const labelId = useId();
-  const current = normalizeRequestStatus(value);
+  const current = value === "callback" ? "callback" : normalizeRequestStatus(value);
   return (
-    <div className={`rqs-picker ${className}`.trim()}>
+    <div className={`rqs-picker${statuses.length > 3 ? " rqs-picker--four" : ""} ${className}`.trim()}>
       <span className="rqs-picker__label" id={labelId}>{t("requestStatus.pickerLabel")}</span>
       <div className="rqs-picker__options" role="group" aria-labelledby={labelId}>
-        {REQUEST_STATUSES.map((key) => {
+        {statuses.map((key) => {
           const { Icon, tone } = REQUEST_STATUS_META[key];
           return (
             <button
@@ -66,7 +75,7 @@ export function RequestStatusPicker({ value, busyStatus = "", onChange, meta = n
               className={`rqs-option rqs-tone--${tone}`}
               aria-pressed={current === key}
               disabled={Boolean(busyStatus)}
-              onClick={() => { if (key !== current) onChange(key); }}
+              onClick={() => { if (key !== current || key === rescheduleStatus) onChange(key); }}
             >
               {busyStatus === key
                 ? <LoaderCircle className="rqs-spin" size={15} aria-hidden="true" />

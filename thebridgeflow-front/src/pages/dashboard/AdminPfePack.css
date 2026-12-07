@@ -273,6 +273,9 @@
 .appfe-facts dt svg { flex: 0 0 auto; }
 .appfe-facts dd { margin: 0; color: var(--text); font-size: .86rem; font-weight: 550; line-height: 1.45; overflow-wrap: anywhere; text-align: start; }
 .appfe-detail .appfe-facts__empty { margin: 0; color: var(--text-muted); font-size: .84rem; font-style: italic; font-weight: 400; }
+.appfe-appointment-pending { display: flex; align-items: flex-start; gap: .45rem; margin: 0; color: #92400e; font-size: .82rem; line-height: 1.45; }
+.appfe-appointment-pending svg { flex: 0 0 auto; margin-top: .1rem; }
+[data-theme="dark"] .appfe-appointment-pending { color: #fbbf24; }
 /* Arabe : e-mail et téléphone restent écrits de gauche à droite mais alignés à droite comme le reste. */
 [dir="rtl"] .appfe-facts dd[dir="ltr"],
 [dir="rtl"] .appfe-row__main small[dir="ltr"] { text-align: right; }
@@ -316,6 +319,54 @@
 /* Statut de suivi */
 .appfe-status { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--border); }
 .appfe-status__live > * { margin-top: .6rem; }
+.appfe-callback-info { display: grid; gap: .4rem; color: var(--text-secondary); font-size: .86rem; line-height: 1.5; }
+.appfe-callback-info p { margin: 0; overflow-wrap: anywhere; }
+.appfe-callback-info strong { color: var(--text); }
+
+.appfe-modal-backdrop {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow-y: auto;
+  background: rgb(15 23 42 / 62%);
+}
+.appfe-callback-modal {
+  width: min(100%, 34rem);
+  max-height: min(100%, 42rem);
+  overflow-y: auto;
+  padding: 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  color: var(--text);
+  background: var(--bg-card);
+  box-shadow: 0 24px 70px rgb(15 23 42 / 30%);
+}
+.appfe-callback-modal h2 { margin: 0; font-size: 1.15rem; line-height: 1.35; }
+.appfe-callback-modal__student { margin: .35rem 0 1.1rem; color: var(--text-secondary); font-size: .9rem; }
+.appfe-callback-modal form { display: grid; gap: .9rem; }
+.appfe-callback-modal__field { display: grid; gap: .4rem; color: var(--text); font-size: .84rem; font-weight: 650; }
+.appfe-callback-modal__field > span > span { color: #dc2626; }
+.appfe-callback-modal__field input,
+.appfe-callback-modal__field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: .65rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  background: var(--bg);
+  font: inherit;
+  font-size: .9rem;
+}
+.appfe-callback-modal__field textarea { resize: vertical; }
+.appfe-callback-modal__field input:focus,
+.appfe-callback-modal__field textarea:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
+.appfe-callback-modal form > .appfe-feedback { margin: 0; }
+.appfe-callback-modal__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; margin-top: .2rem; }
+.appfe-callback-modal__actions .appfe-btn { min-width: 8rem; }
 
 @container appfe-detail (max-width: 400px) {
   .appfe-facts { grid-template-columns: minmax(0, 1fr); }
@@ -333,6 +384,9 @@
   .appfe-row { padding: .8rem .85rem; gap: .7rem; }
   .appfe-program { gap: .3rem; padding-inline: .35rem; font-size: .8rem; }
   .appfe-program > svg { display: none; }
+  .appfe-callback-modal { padding: 1rem; }
+  .appfe-callback-modal__actions { display: grid; grid-template-columns: 1fr; }
+  .appfe-callback-modal__actions .appfe-btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .appfe-spin { animation: none; }

@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FiPlus, FiTag, FiX } from "react-icons/fi";
 import { hasTagSeparator, mergeTags, splitTags } from "../../utils/tagList.js";
 import "./TagListInput.css";
@@ -11,25 +12,27 @@ export default function TagListInput({ label, value = [], onChange, max = 20, ma
   const id = useId();
   const inputRef = useRef(null);
   const [draft, setDraft] = useState("");
-  const [message, setMessage] = useState("");
+  const { t } = useTranslation();
+  // Message d'état gardé sous forme de clés : il suit un changement de langue.
+  const [notes, setNotes] = useState([]);
 
   const add = (text) => {
     const incoming = splitTags(text);
     if (!incoming.length) return;
     const { tags, added, rejected } = mergeTags(value, incoming, { max, maxLength });
     if (added) onChange(tags);
-    const notes = [];
-    if (added) notes.push(added === 1 ? "1 technologie ajoutée" : `${added} technologies ajoutées`);
-    if (rejected.duplicates) notes.push(rejected.duplicates === 1 ? "1 déjà présente" : `${rejected.duplicates} déjà présentes`);
-    if (rejected.tooLong) notes.push(`${rejected.tooLong} trop longue(s) (${maxLength} caractères max.)`);
-    if (rejected.overLimit) notes.push(`limite de ${max} atteinte : ${rejected.overLimit} non ajoutée(s)`);
-    setMessage(notes.join(" · "));
+    const next = [];
+    if (added) next.push(["tagListInput.added", { count: added }]);
+    if (rejected.duplicates) next.push(["tagListInput.duplicates", { count: rejected.duplicates }]);
+    if (rejected.tooLong) next.push(["tagListInput.tooLong", { count: rejected.tooLong, max: maxLength }]);
+    if (rejected.overLimit) next.push(["tagListInput.overLimit", { count: rejected.overLimit, max }]);
+    setNotes(next);
     setDraft("");
   };
 
   const remove = (tag) => {
     onChange(value.filter((item) => item !== tag));
-    setMessage(`« ${tag} » retirée`);
+    setNotes([["tagListInput.removed", { tag }]]);
     inputRef.current?.focus();
   };
 
@@ -51,6 +54,7 @@ export default function TagListInput({ label, value = [], onChange, max = 20, ma
   };
 
   const full = value.length >= max;
+  const message = notes.map(([key, params]) => t(key, params)).join(t("tagListInput.separator"));
 
   return (
     <div className="tli">
@@ -66,7 +70,7 @@ export default function TagListInput({ label, value = [], onChange, max = 20, ma
               {value.map((tag) => (
                 <li className="tli__chip" key={tag}>
                   <span>{tag}</span>
-                  <button type="button" aria-label={`Retirer ${tag}`} onClick={() => remove(tag)}><FiX aria-hidden="true" /></button>
+                  <button type="button" aria-label={t("tagListInput.removeTag", { tag })} onClick={() => remove(tag)}><FiX aria-hidden="true" /></button>
                 </li>
               ))}
             </ul>
@@ -82,12 +86,12 @@ export default function TagListInput({ label, value = [], onChange, max = 20, ma
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
             onBlur={() => { if (draft.trim() && hasTagSeparator(draft)) add(draft); }}
-            placeholder={full ? `Maximum ${max}` : value.length ? "Ajouter une autre…" : placeholder}
+            placeholder={full ? t("tagListInput.max", { max }) : value.length ? t("tagListInput.addAnother") : placeholder}
             aria-describedby={`${id}-hint`}
           />
         </div>
         <button type="button" className="tli__add" onClick={() => add(draft)} disabled={!draft.trim() || full}>
-          <FiPlus aria-hidden="true" /> Ajouter
+          <FiPlus aria-hidden="true" /> {t("tagListInput.add")}
         </button>
       </div>
       <p className="tli__hint" id={`${id}-hint`}>{hint}</p>

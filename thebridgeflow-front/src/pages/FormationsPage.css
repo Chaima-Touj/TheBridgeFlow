@@ -249,6 +249,10 @@
   border: 1px solid var(--border);
   white-space: nowrap;
 }
+.fp-chip__prices { display: inline-flex; align-items: center; gap: 0.3rem; }
+.fp-chip__old-price { color: #b42318; text-decoration-thickness: 1.5px; }
+.fp-chip__promo-price { color: var(--primary); font-weight: 800; }
+[data-theme="dark"] .fp-chip__old-price { color: #fca5a5; }
 
 /* ─── Details / accordion ────────────────────────────────────────────────── */
 .fp-details {

@@ -694,6 +694,33 @@ const eventReminderTemplate = (data) => ({
   }),
 });
 
+const pfePackCallbackReminderTemplate = ({ adminName, studentName, program, callbackAt, note: callbackNote, link }) => {
+  const programName = program === "summer-camp" ? "Summer Camp" : "Pack PFE";
+  const when = dateAndTime(callbackAt, { locale: "fr-FR", timeZone: TIMEZONE });
+  return {
+    subject: `Rappel à effectuer : ${studentName}`,
+    html: renderEmail({
+      title: "Rappel étudiant à effectuer",
+      preheader: `Rappelez ${studentName} au sujet de sa demande ${programName}.`,
+      hero: {
+        badge: "Rappel planifié",
+        title: "Rappel étudiant à effectuer",
+        subtitleHtml: `Il est temps de recontacter ${strongWhite(studentName)}.`,
+      },
+      bodyHtml: joinHtml(
+        greeting(adminName || "Administrateur", "le rappel planifié est arrivé."),
+        detailsTable([
+          { label: "Étudiant", value: studentName },
+          { label: "Programme", value: programName },
+          { label: "Heure prévue", value: when },
+        ], { title: "Détails du rappel" }),
+        infoBox(`<strong>Note :</strong> ${escapeHtml(callbackNote)}`, { tone: "amber" }),
+        ctaButton("Ouvrir les demandes", clientUrl(link)),
+      ),
+    }),
+  };
+};
+
 const eventFeedbackRequestTemplate = ({ recipientName, event, feedbackUrl }) => {
   const details = eventEmailData(event);
   return {
@@ -1171,6 +1198,7 @@ export const emailTemplates = {
   eventRegistrationCancelled: eventRegistrationCancelledTemplate,
   eventUpdated: eventUpdatedTemplate,
   eventReminder: eventReminderTemplate,
+  pfePackCallbackReminder: pfePackCallbackReminderTemplate,
   eventFeedbackRequest: eventFeedbackRequestTemplate,
   eventRecordingAvailable: eventRecordingAvailableTemplate,
   newMessage: newMessageTemplate,
@@ -1259,6 +1287,7 @@ const emailService = {
   sendEventRegistrationCancelled: (to, data) => sendEmail({ to, ...eventRegistrationCancelledTemplate(data) }),
   sendEventUpdated:        (to, data) => sendEmail({ to, ...eventUpdatedTemplate(data) }),
   sendEventReminder:       (to, data) => sendEmail({ to, ...eventReminderTemplate(data) }),
+  sendPfePackCallbackReminder: (to, data) => sendEmail({ to, ...pfePackCallbackReminderTemplate(data) }),
   sendEventFeedbackRequest: (to, data) => sendEmail({ to, ...eventFeedbackRequestTemplate(data) }),
   sendEventRecordingAvailable: (to, data) => sendEmail({ to, ...eventRecordingAvailableTemplate(data) }),
   sendNewMessage:          (to, data) => sendEmail({ to, ...newMessageTemplate(data) }),

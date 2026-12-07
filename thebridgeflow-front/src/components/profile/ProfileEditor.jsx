@@ -201,7 +201,7 @@ const ProfileEditor = ({
         </div>
         <div className="form-group">
           <label className="label">{t("profileEditor.email")}</label>
-          <input {...register("email")} type="email" className="input" placeholder="email@exemple.com" />
+          <input {...register("email")} type="email" className="input" placeholder={t("profileEditor.emailPlaceholder")} />
           {errors.email && <p className="error-text">{t(errors.email.message)}</p>}
         </div>
         <div className="form-group">

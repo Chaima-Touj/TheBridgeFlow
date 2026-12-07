@@ -6,6 +6,7 @@ import SiteNavbar from "../components/common/SiteNavbar.jsx";
 import Loader from "../components/common/Loader.jsx";
 import { eventsService } from "../services/events.service.js";
 import { getEventVideoSource } from "../utils/eventVideoSource.js";
+import { formatLocalDate, formatLocalTime } from "../utils/dateLocale.js";
 import "./Events.css";
 
 export default function EventSessionAccessPage() {
@@ -58,8 +59,8 @@ export default function EventSessionAccessPage() {
                     <h2>{t("events.descriptionLabel")}</h2>
                     <p>{event?.description || "—"}</p>
                     <div className="ev-recording__facts">
-                      {event?.startsAt && <span><CalendarDays size={17} />{new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeZone: event.timezone || "Africa/Tunis" }).format(new Date(event.startsAt))}</span>}
-                      {event?.startsAt && <span><Clock3 size={17} />{new Intl.DateTimeFormat(i18n.language, { timeStyle: "short", timeZone: event.timezone || "Africa/Tunis" }).format(new Date(event.startsAt))}</span>}
+                      {event?.startsAt && <span><CalendarDays size={17} />{formatLocalDate(event.startsAt, i18n.language, { dateStyle: "long", timeZone: event.timezone || "Africa/Tunis" })}</span>}
+                      {event?.startsAt && <span><Clock3 size={17} />{formatLocalTime(event.startsAt, i18n.language, { timeStyle: "short", timeZone: event.timezone || "Africa/Tunis" })}</span>}
                       {event?.location && <span><MapPin size={17} />{event.location}</span>}
                       {event?.mode && <span><Video size={17} />{t(`events.modes.${event.mode}`)}</span>}
                     </div>

@@ -8,6 +8,7 @@ import {
 } from "react-icons/fi";
 import DashboardLayout         from "../../components/layout/DashboardLayout.jsx";
 import { interviewsService }   from "../../services/interviews.service.js";
+import { formatLocalDate, formatLocalTime } from "../../utils/dateLocale.js";
 import "./Interviews.css";
 
 /* ── helpers ──────────────────────────────────────── */
@@ -20,16 +21,12 @@ function getLogoColor(name = "") {
   return LOGO_PALETTES[Math.abs(h) % LOGO_PALETTES.length];
 }
 
-function formatDate(iso) {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("fr-FR", {
-    weekday: "long", day: "numeric", month: "long", year: "numeric",
-  });
+function formatDate(iso, language) {
+  return formatLocalDate(iso, language, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) || "—";
 }
 
-function formatTime(iso) {
-  if (!iso) return "";
-  return new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+function formatTime(iso, language) {
+  return formatLocalTime(iso, language);
 }
 
 function getCountdown(scheduledAt, t) {
@@ -114,6 +111,7 @@ function StatCard({ value, label, icon: Icon, dotColor }) {
 
 /* ── InterviewCard ────────────────────────────────── */
 function InterviewCard({ iv, t, onAction }) {
+  const { i18n } = useTranslation();
   const [busy, setBusy] = useState(false);
   const conf        = STATUS_CONFIG[iv.status] || STATUS_CONFIG["proposé"];
   const StatusIcon  = conf.icon;
@@ -153,7 +151,7 @@ function InterviewCard({ iv, t, onAction }) {
           </div>
           <div className="iv-card-title-block">
             <h3 className="iv-card-title">
-              {iv.applicationId?.offerId?.title || "Offre"}
+              {iv.applicationId?.offerId?.title || t("applications.offerLabel")}
             </h3>
             <span className="iv-card-company">
               {iv.companyId?.name || iv.applicationId?.offerId?.companyName}
@@ -165,11 +163,11 @@ function InterviewCard({ iv, t, onAction }) {
         <div className="iv-card-meta">
           <span className="iv-meta-item">
             <FiCalendar size={12} />
-            {formatDate(iv.scheduledAt)}
+            {formatDate(iv.scheduledAt, i18n.language)}
           </span>
           <span className="iv-meta-item">
             <FiClock size={12} />
-            {formatTime(iv.scheduledAt)}
+            {formatTime(iv.scheduledAt, i18n.language)}
           </span>
           <span
             className="iv-mode-chip"

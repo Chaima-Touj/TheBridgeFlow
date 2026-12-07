@@ -12,8 +12,9 @@ import { pfePackService } from "../../services/pfePack.service.js";
 import { buildPfePackEmailsPdf } from "../../utils/exportPfePackEmails.js";
 import {
   applyStatusUpdate, countByProgram, countByStatus, filterRegistrations, groupTechnologies, initials, mailtoHref,
-  normalizeProgramFilter, programOf, registrationStatus, telHref,
+  normalizeProgramFilter, programOf, registrationName, registrationStatus, telHref,
 } from "../../utils/pfePackAdmin.js";
+import { pdfExportContext } from "./candidatures/candidatesUtils.js";
 import "./AdminPfePack.css";
 
 const LOCALES = { fr: "fr-FR", en: "en-GB", ar: "ar-TN" };
@@ -21,6 +22,7 @@ const LOCALES = { fr: "fr-FR", en: "en-GB", ar: "ar-TN" };
 const WIDE_LAYOUT = "(min-width: 1101px)";
 const matches = (query) => typeof window !== "undefined" && Boolean(window.matchMedia?.(query)?.matches);
 const FEEDBACK_DELAY_MS = 3500;
+const PFE_PACK_STATUSES = ["new", "contacted", "confirmed", "callback"];
 /* Filtre par programme (même formulaire public, même collection), gardé dans
    l'adresse (?program=pfe-pack | summer-camp ; absent = tous) pour qu'un lien
    ouvre la bonne vue. Libellés : adminPfePack.programs.*. */
@@ -40,6 +42,12 @@ export default function AdminPfePack() {
     ? new Date(value).toLocaleString(locale, withTime
       ? { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }
       : { day: "2-digit", month: "short", year: "numeric" })
+    : "");
+  const formatAppointment = (value, timeZone) => (value
+    ? new Date(value).toLocaleString(locale, {
+      day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+      ...(timeZone ? { timeZone, timeZoneName: "short" } : {}),
+    })
     : "");
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -61,8 +69,15 @@ export default function AdminPfePack() {
   const [statusBusy, setStatusBusy] = useState(null);
   // Retour après un changement de statut : { id, type, message }.
   const [feedback, setFeedback] = useState(null);
+  const [callbackDialog, setCallbackDialog] = useState(null);
+  const [callbackTime, setCallbackTime] = useState("");
+  const [callbackNote, setCallbackNote] = useState("");
+  const [callbackError, setCallbackError] = useState("");
   const listRef = useRef(null);
   const detailRef = useRef(null);
+  const callbackDialogRef = useRef(null);
+  const callbackTimeRef = useRef(null);
+  const callbackReturnFocus = useRef(null);
   const sectionId = useId();
 
   // ?program= inconnu (ou « all ») : retiré de l'adresse, la vue « Tous » s'affiche.
@@ -122,6 +137,35 @@ export default function AdminPfePack() {
     return () => clearTimeout(timer);
   }, [feedback]);
 
+  useEffect(() => {
+    if (!callbackDialog) return undefined;
+    callbackTimeRef.current?.focus();
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && !statusBusy) {
+        setCallbackDialog(null);
+        setCallbackError("");
+        requestAnimationFrame(() => callbackReturnFocus.current?.focus());
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = callbackDialogRef.current?.querySelectorAll(
+        'button:not(:disabled), input:not(:disabled), textarea:not(:disabled)',
+      );
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [callbackDialog, statusBusy]);
+
   // Compteurs : par programme (toutes les demandes), par statut (dans le programme choisi).
   const programCounts = useMemo(() => countByProgram(registrations), [registrations]);
   const programTotal = programCounts[program];
@@ -155,7 +199,7 @@ export default function AdminPfePack() {
   };
   // E-mails des demandes du programme choisi (tous les programmes pour « Tous »).
   const exportEmails = () => {
-    const { doc, filename } = buildPfePackEmailsPdf(registrations, { program });
+    const { doc, filename } = buildPfePackEmailsPdf(registrations, { program, t: pdfExportContext(i18n).t });
     doc.save(filename);
   };
 
@@ -214,7 +258,26 @@ export default function AdminPfePack() {
     });
   };
 
+  const closeCallbackDialog = () => {
+    if (statusBusy) return;
+    setCallbackDialog(null);
+    setCallbackError("");
+    requestAnimationFrame(() => callbackReturnFocus.current?.focus());
+  };
+
+  const openCallbackDialog = (registration) => {
+    callbackReturnFocus.current = document.activeElement;
+    setCallbackTime("");
+    setCallbackNote("");
+    setCallbackError("");
+    setCallbackDialog(registration);
+  };
+
   const changeStatus = async (registration, nextStatus) => {
+    if (nextStatus === "callback") {
+      openCallbackDialog(registration);
+      return;
+    }
     if (statusBusy) return;
     setStatusBusy({ id: registration._id, status: nextStatus });
     try {
@@ -234,6 +297,49 @@ export default function AdminPfePack() {
       });
     } catch {
       setFeedback({ id: registration._id, type: "error", message: t("requestStatus.updateError") });
+    } finally {
+      setStatusBusy(null);
+    }
+  };
+
+  const scheduleCallback = async (event) => {
+    event.preventDefault();
+    if (!callbackDialog || statusBusy) return;
+    const [hours, minutes] = callbackTime.split(":").map(Number);
+    const now = new Date();
+    const callbackAt = new Date();
+    callbackAt.setHours(hours, minutes, 0, 0);
+    if (!callbackTime || Number.isNaN(callbackAt.getTime())) {
+      setCallbackError(ta("callbackPast"));
+      return;
+    }
+    if (callbackAt <= now) callbackAt.setDate(callbackAt.getDate() + 1);
+    if (callbackAt.getTime() - now.getTime() > 24 * 60 * 60_000) {
+      setCallbackError(ta("callbackPast"));
+      return;
+    }
+    if (!callbackNote.trim()) {
+      setCallbackError(ta("callbackNoteRequired"));
+      return;
+    }
+
+    setStatusBusy({ id: callbackDialog._id, status: "callback" });
+    try {
+      const { data } = await pfePackService.scheduleCallback(callbackDialog._id, callbackAt.toISOString(), callbackNote.trim());
+      const updated = data?.registration;
+      if (!updated?._id) throw new Error("Invalid response");
+      setRegistrations((list) => applyStatusUpdate(list, updated));
+      setDetails((current) => (current?._id === updated._id ? { ...current, ...updated } : current));
+      if (details?._id !== updated._id) setDetailReloadKey((current) => current + 1);
+      setFeedback({
+        id: updated._id,
+        type: "success",
+        message: ta("callbackScheduled", { date: formatDate(updated.callbackAt, true) }),
+      });
+      setCallbackDialog(null);
+      requestAnimationFrame(() => callbackReturnFocus.current?.focus());
+    } catch (requestError) {
+      setCallbackError(requestError.response?.status === 400 ? ta("callbackPast") : t("requestStatus.updateError"));
     } finally {
       setStatusBusy(null);
     }
@@ -301,14 +407,14 @@ export default function AdminPfePack() {
                 onClick={() => selectRegistration(registration)}
               >
                 <span className="appfe-avatar" aria-hidden="true">
-                  {initials(registration.firstName, registration.lastName) || <UserRound size={16} />}
+                  {initials(registration.fullName || registration.firstName, registration.lastName) || <UserRound size={16} />}
                 </span>
                 <span className="appfe-row__main">
                   <span className="appfe-row__name">
-                    <strong>{registration.firstName} {registration.lastName}</strong>
+                    <strong>{registrationName(registration)}</strong>
                     {programTag(registration)}
                   </span>
-                  <small className="appfe-row__email" dir="ltr">{registration.email}</small>
+                  {registration.email && <small className="appfe-row__email" dir="ltr">{registration.email}</small>}
                   {place && <small className="appfe-row__place">{place}</small>}
                 </span>
                 <span className="appfe-row__side">
@@ -358,10 +464,10 @@ export default function AdminPfePack() {
       <>
         <header className="appfe-detail__head">
           <span className="appfe-avatar appfe-avatar--lg" aria-hidden="true">
-            {initials(selected.firstName, selected.lastName) || <UserRound size={20} />}
+            {initials(selected.fullName || selected.firstName, selected.lastName) || <UserRound size={20} />}
           </span>
           <div className="appfe-detail__title">
-            <h2>{selected.firstName} {selected.lastName}</h2>
+            <h2>{registrationName(selected)}</h2>
             <div className="appfe-detail__meta">
               {programTag(selected)}
               <RequestStatusBadge status={selected.status} />
@@ -390,6 +496,24 @@ export default function AdminPfePack() {
             {fact(Mail, ta("email"), selected.email && <BreakableEmail email={selected.email} />, { dir: "ltr" })}
             {fact(Phone, ta("phone"), selected.phone, { dir: "ltr" })}
           </dl>
+        ))}
+
+        {selected.appointmentAt && section("appointment", ta("sectionAppointment"), (
+          <>
+            <dl className="appfe-facts">
+              {fact(CalendarClock, ta("appointmentDateTime"), formatAppointment(selected.appointmentAt, selected.appointmentTimeZone), { dir: "auto" })}
+            </dl>
+            <p className="appfe-appointment-pending"><CircleAlert size={15} aria-hidden="true" />{ta("appointmentPending")}</p>
+          </>
+        ))}
+
+        {selected.status === "callback" && selected.callbackAt && section("callbackInfo", ta("callbackAt"), (
+          <div className="appfe-callback-info">
+            <p>{ta("callbackAtLabel", { date: formatDate(selected.callbackAt, true) })}</p>
+            {selected.callbackNote && (
+              <p><strong>{ta("callbackNoteLabel")}:</strong> {selected.callbackNote}</p>
+            )}
+          </div>
         ))}
 
         {section("profile", ta("sectionProfile"), (
@@ -443,6 +567,8 @@ export default function AdminPfePack() {
             busyStatus={busy}
             onChange={(nextStatus) => changeStatus(selected, nextStatus)}
             meta={updatedMeta}
+            statuses={PFE_PACK_STATUSES}
+            rescheduleStatus="callback"
           />
           <div className="appfe-status__live" aria-live="polite">
             {shownFeedback && (
@@ -491,7 +617,7 @@ export default function AdminPfePack() {
               </button>
             </div>
           </div>
-          <RequestStatusFilter value={status} counts={counts} onChange={setStatus} />
+          <RequestStatusFilter value={status} counts={counts} onChange={setStatus} statuses={PFE_PACK_STATUSES} />
           <label className="appfe-search">
             <span className="appfe-sr-only">{ta("searchLabel")}</span>
             <Search size={16} aria-hidden="true" />
@@ -541,6 +667,55 @@ export default function AdminPfePack() {
             </aside>
           )}
         </div>
+
+        {callbackDialog && (
+          <div className="appfe-modal-backdrop">
+            <section
+              className="appfe-callback-modal"
+              ref={callbackDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={`${sectionId}-callback-title`}
+            >
+              <h2 id={`${sectionId}-callback-title`}>{ta("scheduleCallback")}</h2>
+              <p className="appfe-callback-modal__student">{registrationName(callbackDialog)}</p>
+              <form onSubmit={scheduleCallback}>
+                <label className="appfe-callback-modal__field">
+                  <span>{ta("callbackAt")}</span>
+                  <input
+                    ref={callbackTimeRef}
+                    type="time"
+                    value={callbackTime}
+                    required
+                    onChange={(event) => { setCallbackTime(event.target.value); setCallbackError(""); }}
+                  />
+                  <small>{ta("callbackTimeHelp")}</small>
+                </label>
+                <label className="appfe-callback-modal__field">
+                  <span>{ta("callbackNote")} <span aria-hidden="true">*</span></span>
+                  <textarea
+                    value={callbackNote}
+                    maxLength={500}
+                    required
+                    rows={3}
+                    placeholder={ta("callbackNotePlaceholder")}
+                    onChange={(event) => { setCallbackNote(event.target.value); setCallbackError(""); }}
+                  />
+                </label>
+                {callbackError && <p className="appfe-feedback appfe-feedback--error" role="alert">{callbackError}</p>}
+                <div className="appfe-callback-modal__actions">
+                  <button type="button" className="btn btn-ghost appfe-btn" onClick={closeCallbackDialog} disabled={Boolean(statusBusy)}>
+                    {ta("callbackCancel")}
+                  </button>
+                  <button type="submit" className="btn btn-primary appfe-btn" disabled={Boolean(statusBusy)}>
+                    {statusBusy ? <LoaderCircle className="appfe-spin" size={16} aria-hidden="true" /> : <CalendarClock size={16} aria-hidden="true" />}
+                    {ta("callbackSave")}
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+        )}
       </div>
     </DashboardLayout>
   );

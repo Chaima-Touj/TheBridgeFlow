@@ -15,6 +15,8 @@ import { applicationsService }   from "../../services/applications.service.js";
 import { useFormationsTechMap }  from "../../hooks/useFormationsTechMap.js";
 import { usePhoneRequirement }   from "../../hooks/usePhoneRequirement.jsx";
 import { buildSkillFormationMatcher } from "../../utils/techMatch.js";
+import { formatLocalDate } from "../../utils/dateLocale.js";
+import { offerTypeLabel } from "../../constants/offerTypes.js";
 import "./OfferDetail.css";
 
 /* ── helpers ─────────────────────────────────────────────────────────────── */
@@ -43,16 +45,7 @@ const timeAgo = (d, t) => {
   return t("offers.daysAgo", { count: days });
 };
 
-const formatDate = (d) => {
-  if (!d) return null;
-  try {
-    return new Date(d).toLocaleDateString("fr-FR", {
-      day: "numeric", month: "long", year: "numeric",
-    });
-  } catch {
-    return null;
-  }
-};
+const formatDate = (d, language) => formatLocalDate(d, language, { day: "numeric", month: "long", year: "numeric" }) || null;
 
 const STATUS_CONFIG = {
   "en attente": { bg: "rgba(245,158,11,0.1)",  color: "#D97706" },
@@ -121,7 +114,7 @@ function NotFound({ t }) {
       </div>
       <h2 className="od-not-found-title">{t("offers.offerNotFound")}</h2>
       <p className="od-not-found-desc">
-        L'offre que vous cherchez n'existe plus ou a été supprimée.
+        {t("offers.notFoundDesc")}
       </p>
       <Link to="/dashboard/student/offers" className="btn btn-primary od-not-found-btn">
         <FiArrowLeft size={14} /> {t("offers.backToOffers")}
@@ -259,8 +252,8 @@ export default function OfferDetail() {
     : Array.isArray(offer.motsCles) ? offer.motsCles : [];
   const missions    = Array.isArray(offer.missions)  ? offer.missions : [];
   const description = offer.description || offer.desc || "";
-  const deadline    = formatDate(offer.deadline);
-  const published   = formatDate(offer.createdAt);
+  const deadline    = formatDate(offer.deadline, language);
+  const published   = formatDate(offer.createdAt, language);
   const statusConf  = appliedApp
     ? (STATUS_CONFIG[appliedApp.status] || STATUS_CONFIG["en attente"])
     : null;
@@ -289,7 +282,7 @@ export default function OfferDetail() {
                 </div>
 
                 <div className="od-header-info">
-                  <span className="od-type-badge">{offer.type || "Stage"}</span>
+                  <span className="od-type-badge">{offerTypeLabel(offer.type || "stage", t)}</span>
                   <h1 className="od-title">{offer.title}</h1>
                   <div className="od-company-row">
                     <span className="od-company-label">{offer.companyName}</span>
@@ -420,7 +413,7 @@ export default function OfferDetail() {
                       <div className="od-info-item__ico"><FiBriefcase size={16} /></div>
                       <div>
                         <div className="od-info-item__lbl">{t("offers.typeCol")}</div>
-                        <div className="od-info-item__val">{offer.type || "—"}</div>
+                        <div className="od-info-item__val">{offerTypeLabel(offer.type, t) || "—"}</div>
                       </div>
                     </div>
                     <div className="od-info-item">
@@ -592,7 +585,7 @@ export default function OfferDetail() {
                     <div className="od-applied-title">{t("offers.alreadyApplied")}</div>
                     {appliedApp.createdAt && (
                       <div className="od-applied-date">
-                        {t("offers.appliedOn")} {formatDate(appliedApp.createdAt)}
+                        {t("offers.appliedOn")} {formatDate(appliedApp.createdAt, language)}
                       </div>
                     )}
                     {statusConf && (

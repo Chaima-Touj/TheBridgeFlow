@@ -3,7 +3,7 @@ import Enrollment from "../models/enrollment.model.js";
 import Formation  from "../models/formation.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { buildInitialWeekProgress } from "../utils/enrollmentProgress.js";
-import { notifyAdmins, notifyUser } from "../services/notification.service.js";
+import { notificationI18n, notifyAdmins, notifyUser } from "../services/notification.service.js";
 
 /* ── GET /api/enrollments ─────────────────────────────────────────────────────
    Toutes les inscriptions de l'étudiant connecté, formation peuplée           */
@@ -71,6 +71,7 @@ export const cancelEnrollment = asyncHandler(async (req, res) => {
       message: `Votre inscription à "${formation.title}" a été annulée par l'administration.`,
       type: "warning",
       link,
+      i18n: notificationI18n("enrollmentCancelled", { formationTitle: formation.title }),
     },
     emailMethod: "sendEnrollmentRequestStatus",
     emailData: {
@@ -118,6 +119,7 @@ export const enroll = asyncHandler(async (req, res) => {
       message: `${req.user.name} est maintenant inscrit à la formation "${formation.title}".`,
       type: "info",
       link: "/dashboard/admin/inscriptions",
+      i18n: notificationI18n("enrollmentNew", { studentName: req.user.name, formationTitle: formation.title }),
     },
     emailMethod: "sendEnrollmentRequestReceived",
     emailData: {
@@ -137,6 +139,7 @@ export const enroll = asyncHandler(async (req, res) => {
       message: `Votre inscription à "${formation.title}" est confirmée.`,
       type: "success",
       link: formation.slug ? `/dashboard/student/formations/${formation.slug}` : "/dashboard/student/formations",
+      i18n: notificationI18n("enrollmentConfirmed", { formationTitle: formation.title }),
     },
     emailMethod: "sendEnrollmentRequestStatus",
     emailData: {

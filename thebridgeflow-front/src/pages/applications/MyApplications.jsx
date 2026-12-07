@@ -10,6 +10,8 @@ import {
 } from "react-icons/fi";
 import DashboardLayout         from "../../components/layout/DashboardLayout.jsx";
 import { applicationsService } from "../../services/applications.service.js";
+import { formatLocalDate } from "../../utils/dateLocale.js";
+import { offerTypeLabel } from "../../constants/offerTypes.js";
 import "./MyApplications.css";
 
 
@@ -23,9 +25,8 @@ function getLogoColor(name = "") {
   return LOGO_PALETTES[Math.abs(h) % LOGO_PALETTES.length];
 }
 
-function formatDate(iso, locale = "fr-FR") {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+function formatDate(iso, language) {
+  return formatLocalDate(iso, language, { day: "numeric", month: "long", year: "numeric" }) || "—";
 }
 
 const STATUS_CONFIG = {
@@ -69,6 +70,7 @@ const FILTER_TABS = [
 
 /* ── Timeline ──────────────────────────────────────────────────── */
 function Timeline({ app, t }) {
+  const { i18n } = useTranslation();
   const steps = [
     {
       key:   "submitted",
@@ -111,7 +113,7 @@ function Timeline({ app, t }) {
           <div className="ma-tl-body">
             <div className="ma-tl-label">{step.label}</div>
             {step.date && (
-              <div className="ma-tl-date">{formatDate(step.date)}</div>
+              <div className="ma-tl-date">{formatDate(step.date, i18n.language)}</div>
             )}
           </div>
         </div>
@@ -122,6 +124,7 @@ function Timeline({ app, t }) {
 
 /* ── Detail Modal ──────────────────────────────────────────────── */
 function DetailModal({ app, t, onClose }) {
+  const { i18n } = useTranslation();
   const conf = STATUS_CONFIG[app.status] || STATUS_CONFIG["en attente"];
   const StatusIcon = conf.icon;
   const overlayRef = useRef(null);
@@ -155,7 +158,7 @@ function DetailModal({ app, t, onClose }) {
             {initial}
           </div>
           <div className="ma-modal-header-body">
-            <h2 className="ma-modal-title">{app.offerId?.title || "Offre supprimée"}</h2>
+            <h2 className="ma-modal-title">{app.offerId?.title || t("adminCandidates.common.deletedOffer")}</h2>
             <span className="ma-modal-company">{app.offerId?.companyName}</span>
           </div>
           <button
@@ -179,7 +182,7 @@ function DetailModal({ app, t, onClose }) {
           </div>
           <div className="ma-modal-date">
             <FiCalendar size={13} />
-            {t("applications.appliedOn")} {formatDate(app.createdAt)}
+            {t("applications.appliedOn")} {formatDate(app.createdAt, i18n.language)}
           </div>
           {app.offerId?._id && (
             <Link
@@ -271,6 +274,7 @@ function StatCard({ value, label, dotColor, icon: Icon }) {
 
 /* ── Application card ──────────────────────────────────────────── */
 function AppCard({ app, t, onDetails }) {
+  const { i18n } = useTranslation();
   const conf  = STATUS_CONFIG[app.status] || STATUS_CONFIG["en attente"];
   const StatusIcon = conf.icon;
   const logoColor  = getLogoColor(app.offerId?.companyName || "");
@@ -285,7 +289,7 @@ function AppCard({ app, t, onDetails }) {
 
       {/* Main info */}
       <div className="ma-card-body">
-        <h3 className="ma-card-title">{app.offerId?.title || "Offre supprimée"}</h3>
+        <h3 className="ma-card-title">{app.offerId?.title || t("adminCandidates.common.deletedOffer")}</h3>
         <span className="ma-card-company">{app.offerId?.companyName}</span>
         <div className="ma-card-chips">
           {app.offerId?.location && (
@@ -297,7 +301,7 @@ function AppCard({ app, t, onDetails }) {
           {app.offerId?.type && (
             <span className="ma-chip">
               <FiBriefcase size={10} />
-              {app.offerId.type}
+              {offerTypeLabel(app.offerId.type, t)}
             </span>
           )}
         </div>
@@ -315,7 +319,7 @@ function AppCard({ app, t, onDetails }) {
 
         <div className="ma-card-date">
           <FiCalendar size={11} />
-          {formatDate(app.createdAt)}
+          {formatDate(app.createdAt, i18n.language)}
         </div>
 
         <div className="ma-card-actions">
@@ -565,14 +569,14 @@ export default function MyApplications() {
         {/* ── Results count ── */}
         {!loading && applications.length > 0 && (
           <div className="ma-results-info">
-            {filtered.length} / {applications.length} candidature{applications.length !== 1 ? "s" : ""}
+            {t("applications.resultsCount", { shown: filtered.length, count: applications.length })}
             {hasFilters && (
               <button
                 type="button"
                 className="ma-reset-filters"
                 onClick={() => { setSearch(""); setStatusFilter("all"); }}
               >
-                <FiX size={12} /> Réinitialiser
+                <FiX size={12} /> {t("offers.reset")}
               </button>
             )}
           </div>

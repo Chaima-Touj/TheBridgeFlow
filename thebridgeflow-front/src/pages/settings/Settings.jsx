@@ -8,6 +8,7 @@ import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import Loader from "../../components/common/Loader.jsx";
 import { profileService } from "../../services/profile.service.js";
 import { normalizeTunisianPhone } from "../../utils/tunisianPhone.js";
+import { formatLocalDate } from "../../utils/dateLocale.js";
 import {
   FiUser, FiMoon, FiSun, FiBell, FiShield, FiLock, FiCpu,
   FiBriefcase, FiAlertTriangle, FiCheck, FiX,
@@ -116,6 +117,7 @@ const LANGS = [
   { code: "ar", label: "العربية",  flag: "🇹🇳" },
 ];
 
+// Valeurs enregistrées (inchangées) ; libellés : settings.preferences.typeOptions.*
 const STAGE_TYPES = ["", "Stage", "PFE", "Alternance", "CDI", "CDD"];
 
 // ─── Main Component ──────────────────────────────────────────────────────────
@@ -610,7 +612,7 @@ export default function Settings() {
             <div className="stg-session-icon"><FiSmartphone size={18}/></div>
             <div className="stg-session-info">
               <span className="stg-session-name">{t("settings.security.currentSession")}</span>
-              <span className="stg-session-sub">{t("settings.security.sessionSub")} — {new Date().toLocaleDateString()}</span>
+              <span className="stg-session-sub">{t("settings.security.sessionSub")} — {formatLocalDate(new Date(), lang)}</span>
             </div>
             <span className="stg-session-badge">{t("settings.security.sessionActive")}</span>
           </div>
@@ -698,7 +700,7 @@ export default function Settings() {
             onChange={e => setStagePrefs(s => ({ ...s, type: e.target.value }))}
           >
             {STAGE_TYPES.map(tp => (
-              <option key={tp} value={tp}>{tp || t("settings.preferences.typeDefault")}</option>
+              <option key={tp} value={tp}>{tp ? t(`settings.preferences.typeOptions.${tp.toLowerCase()}`, { defaultValue: tp }) : t("settings.preferences.typeDefault")}</option>
             ))}
           </select>
         </div>

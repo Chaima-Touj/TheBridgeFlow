@@ -4,6 +4,7 @@ import User          from "../models/users.model.js";
 import Notification  from "../models/notification.model.js";
 import asyncHandler  from "../utils/asyncHandler.js";
 import emailService  from "../services/email.service.js";
+import { notificationI18n } from "../services/notification.service.js";
 
 const MESSAGES_ROUTE_BY_ROLE = {
   admin: "/dashboard/admin/messages",
@@ -79,6 +80,7 @@ export const sendMessage = asyncHandler(async (req, res) => {
     message: content.trim().slice(0, 140),
     type:    "info",
     link:    messagesLink,
+    i18n:    notificationI18n("messageNew", { senderName: req.user.name }),
   });
 
   emailService.sendNewMessage(receiver.email, {

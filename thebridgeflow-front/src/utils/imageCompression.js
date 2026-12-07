@@ -1,3 +1,5 @@
+import i18n from "i18next";
+
 /**
  * Compression d'image côté client (FileReader + canvas) — remplace l'upload
  * disque (multer) pour les images admin (miniatures de vidéos, actualités).
@@ -14,12 +16,12 @@ export function compressImageToBase64(file, { maxWidth = 800, quality = 0.8 } = 
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
 
-    reader.onerror = () => reject(new Error("Impossible de lire le fichier sélectionné."));
+    reader.onerror = () => reject(new Error(i18n.t("imageUpload.readError")));
 
     reader.onload = () => {
       const img = new Image();
 
-      img.onerror = () => reject(new Error("Fichier image invalide ou corrompu."));
+      img.onerror = () => reject(new Error(i18n.t("imageUpload.invalidImage")));
 
       img.onload = () => {
         const scale = Math.min(1, maxWidth / img.width);

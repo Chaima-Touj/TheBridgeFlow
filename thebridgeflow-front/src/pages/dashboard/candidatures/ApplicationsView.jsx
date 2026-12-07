@@ -10,6 +10,7 @@ import { applicationsService } from "../../../services/applications.service.js";
 import ProposeInterviewForm from "./ProposeInterviewForm.jsx";
 import CandidateAvatar from "./shared/CandidateAvatar.jsx";
 import { ApplicationStatusBadge } from "./shared/StatusBadges.jsx";
+import { pdfExportContext, resolveLocale } from "./candidatesUtils.js";
 import "../StudentDashboard.css";
 import "../AdminFormations.css";
 import "../AdminUsers.css";
@@ -22,9 +23,9 @@ import "../AdminUsers.css";
 
 const PAGE_SIZES = [6, 10, 25, 50];
 
-function formatDate(d) {
+function formatDate(d, locale = "fr-FR") {
   if (!d) return "—";
-  return new Date(d).toLocaleDateString("fr-FR");
+  return new Date(d).toLocaleDateString(locale);
 }
 
 function getPageNumbers(current, total) {
@@ -46,38 +47,39 @@ function extractErrorMessage(err, fallback) {
   return err?.response?.data?.message || fallback;
 }
 
-function exportApplicationsCSV(rows, t) {
+function exportApplicationsCSV(rows, t, locale = "fr-FR") {
   const headers = [
     t("adminCandidatures.colStudent"), t("adminCandidatures.csvColEmail"), t("adminCandidatures.colOffer"),
     t("adminCandidatures.colCompany"), t("adminCandidatures.colDate"), t("adminCandidatures.colStatus"),
   ];
   const body = rows.map((a) => [
     a.studentId?.name, a.studentId?.email, a.offerId?.title,
-    a.offerId?.companyName, formatDate(a.createdAt), t(`status.${a.status}`),
+    a.offerId?.companyName, formatDate(a.createdAt, locale), t(`status.${a.status}`),
   ]);
   downloadCSV(`candidatures-${new Date().toISOString().slice(0, 10)}.csv`, headers, body);
 }
 
-function exportApplicationsPDF(rows, t) {
+function exportApplicationsPDF(rows, t, locale = "fr-FR") {
   const head = [
     t("adminCandidatures.colStudent"), t("adminCandidatures.colOffer"),
     t("adminCandidatures.colCompany"), t("adminCandidatures.colDate"), t("adminCandidatures.colStatus"),
   ];
   const body = rows.map((a) => [
     a.studentId?.name || "—", a.offerId?.title || "—",
-    a.offerId?.companyName || "—", formatDate(a.createdAt), t(`status.${a.status}`),
+    a.offerId?.companyName || "—", formatDate(a.createdAt, locale), t(`status.${a.status}`),
   ]);
   exportSingleTablePDF({
     filename: `candidatures-${new Date().toISOString().slice(0, 10)}.pdf`,
     title: t("adminCandidatures.pdfTitle"),
-    dateLabel: t("adminFormations.pdfExportedOn", { date: new Date().toLocaleDateString("fr-FR") }),
+    dateLabel: t("adminFormations.pdfExportedOn", { date: new Date().toLocaleDateString(locale) }),
     head,
     body,
   });
 }
 
 export default function ApplicationsView({ initialStatus = "en attente", onDataChanged, pushToast }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = resolveLocale(i18n.resolvedLanguage || i18n.language);
   const tl = (key, options) => t(`adminCandidates.list.applications.${key}`, options);
   const navigate = useNavigate();
 
@@ -195,8 +197,8 @@ export default function ApplicationsView({ initialStatus = "en attente", onDataC
             </div>
 
             <ExportMenu
-              onExportPDF={() => exportApplicationsPDF(filtered, t)}
-              onExportCSV={() => exportApplicationsCSV(filtered, t)}
+              onExportPDF={() => { const pdf = pdfExportContext(i18n); exportApplicationsPDF(filtered, pdf.t, pdf.locale); }}
+              onExportCSV={() => exportApplicationsCSV(filtered, t, locale)}
             />
           </div>
         </div>
@@ -257,7 +259,7 @@ export default function ApplicationsView({ initialStatus = "en attente", onDataC
                         </td>
                         <td>{app.offerId?.title || "—"}</td>
                         <td>{app.offerId?.companyName || "—"}</td>
-                        <td>{formatDate(app.createdAt)}</td>
+                        <td>{formatDate(app.createdAt, locale)}</td>
                         <td><ApplicationStatusBadge status={app.status} /></td>
                         <td><AdminRowActions
                           ariaLabel={t("adminFormations.actionsAriaLabel")}
@@ -366,14 +368,14 @@ export default function ApplicationsView({ initialStatus = "en attente", onDataC
                   profileTarget.studentId?.education?.fieldOfStudy,
                   profileTarget.studentId?.education?.institution,
                   profileTarget.studentId?.education?.grade,
-                  profileTarget.studentId?.education?.startDate && formatDate(profileTarget.studentId.education.startDate),
-                  profileTarget.studentId?.education?.endDate && formatDate(profileTarget.studentId.education.endDate),
+                  profileTarget.studentId?.education?.startDate && formatDate(profileTarget.studentId.education.startDate, locale),
+                  profileTarget.studentId?.education?.endDate && formatDate(profileTarget.studentId.education.endDate, locale),
                   profileTarget.studentId?.education?.current && t("profileEditor.current"),
                   ...(profileTarget.studentId?.education?.courses || []),
                 ].filter(Boolean).join(" · ") || t("adminCandidatures.profile.notProvided")}</dd></div>
                 <div><dt>{t("adminCandidatures.profile.experience")}</dt><dd>{profileTarget.studentId?.experience?.map((item) => [
                   item.position, item.company, item.location,
-                  [item.startDate && formatDate(item.startDate), item.current ? t("profileEditor.current") : item.endDate && formatDate(item.endDate)].filter(Boolean).join(" – "),
+                  [item.startDate && formatDate(item.startDate, locale), item.current ? t("profileEditor.current") : item.endDate && formatDate(item.endDate, locale)].filter(Boolean).join(" – "),
                   item.description, ...(item.technologies || []),
                 ].filter(Boolean).join(" — ")).filter(Boolean).join("; ") || t("adminCandidatures.profile.notProvided")}</dd></div>
                 <div><dt>{t("adminCandidatures.profile.skills")}</dt><dd>{profileTarget.studentId?.skills?.map((skill) => [skill.name, skill.level].filter(Boolean).join(" — ")).filter(Boolean).join(", ") || t("adminCandidatures.profile.notProvided")}</dd></div>
@@ -387,7 +389,7 @@ export default function ApplicationsView({ initialStatus = "en attente", onDataC
                 <div><dt>{t("adminCandidatures.profile.offer")}</dt><dd>{profileTarget.offerId?.title || t("adminCandidatures.profile.notProvided")}</dd></div>
                 <div><dt>{t("adminCandidatures.profile.company")}</dt><dd>{profileTarget.offerId?.companyName || t("adminCandidatures.profile.notProvided")}</dd></div>
                 <div><dt>{t("adminCandidatures.profile.status")}</dt><dd>{t(`status.${profileTarget.status}`)}</dd></div>
-                <div><dt>{t("adminCandidatures.profile.submitted")}</dt><dd>{formatDate(profileTarget.createdAt)}</dd></div>
+                <div><dt>{t("adminCandidatures.profile.submitted")}</dt><dd>{formatDate(profileTarget.createdAt, locale)}</dd></div>
                 <div><dt>{t("adminCandidatures.profile.applicationNote")}</dt><dd>{profileTarget.note || t("adminCandidatures.profile.notProvided")}</dd></div>
                 <div><dt>{t("adminCandidatures.profile.cv")}</dt><dd>{profileTarget.cvUrl ? <a href={profileTarget.cvUrl} target="_blank" rel="noreferrer">{t("adminCandidatures.profile.openDocument")}</a> : profileTarget.studentId?.cv?.fileUrl ? <a href={profileTarget.studentId.cv.fileUrl} target="_blank" rel="noreferrer">{profileTarget.studentId.cv.fileName || "CV"}</a> : t("adminCandidatures.profile.notProvided")}</dd></div>
                 <div><dt>{t("adminCandidatures.profile.coverLetter")}</dt><dd>{profileTarget.coverLetterUrl ? <a href={profileTarget.coverLetterUrl} target="_blank" rel="noreferrer">{profileTarget.coverLetterName || t("adminCandidatures.profile.openDocument")}</a> : profileTarget.coverLetter || t("adminCandidatures.profile.notProvided")}</dd></div>

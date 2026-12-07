@@ -12,14 +12,12 @@ import { resolveDriveThumbnailProxyUrl, resolveDriveUrl } from "../constants/vid
 import { isSafeContentUrl } from "../utils/safeContentUrl.js";
 import { resolveMediaUrl } from "../utils/testimonialMedia.js";
 import { contentLangProps } from "../utils/contentLang.js";
+import { formatLocalDate } from "../utils/dateLocale.js";
 import { BRAND_NAME } from "../constants/brand.js";
 import "./NewsDetailPage.css";
 
 function formatDate(value, language) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const locale = language.startsWith("ar") ? "ar-TN" : language.startsWith("en") ? "en-US" : "fr-FR";
-  return new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(date);
+  return formatLocalDate(value, language, { dateStyle: "long" });
 }
 
 // Image d'illustration : même texte que le titre h1 juste en dessous → alt vide.

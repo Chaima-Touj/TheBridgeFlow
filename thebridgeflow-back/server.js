@@ -58,6 +58,7 @@ import studentWorkRoutes          from "./routes/studentWork.routes.js";
 import { cleanupUnusedUploads }   from "./controllers/siteSettings.controller.js";
 import { startNewsletterWorker } from "./services/newsletter.service.js";
 import { startEventReminderWorker } from "./services/eventReminder.service.js";
+import { startPfePackCallbackWorker } from "./services/pfePackCallback.service.js";
 import { startIndexNowJob } from "./services/indexNow.service.js";
 import { migrateLegacyContactMessages } from "./services/legacyContactMigration.service.js";
 import { redactStoredPageVisitPaths } from "./services/pageVisitRedaction.service.js";
@@ -307,6 +308,7 @@ const PORT = process.env.PORT || 5000;
 connectDB().then(() => {
   startNewsletterWorker();
   startEventReminderWorker();
+  startPfePackCallbackWorker();
   // IndexNow : pages publiques modifiées signalées aux moteurs (production seulement).
   startIndexNowJob();
   // Anciens « Messages du site » → demandes de participation (une seule fois,

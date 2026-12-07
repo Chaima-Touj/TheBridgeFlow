@@ -1,6 +1,5 @@
 import PfePackRegistration from "../models/pfePackRegistration.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
-import { isRequestStatus } from "../utils/requestStatuses.js";
 import { normalizePfePackProgram, validatePfePackRegistration } from "../utils/validatePfePackRegistration.js";
 
 function fail(message, statusCode) {
@@ -11,9 +10,16 @@ function fail(message, statusCode) {
 
 // Identifiant MongoDB : uniquement 24 caractères hexadécimaux.
 const isRegistrationId = (value) => typeof value === "string" && /^[a-f\d]{24}$/i.test(value);
+const PFE_PACK_STATUSES = new Set(["new", "contacted", "confirmed", "callback"]);
+const callbackDateInTunis = (value) => new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Africa/Tunis",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+}).format(value);
 
 // Champs nécessaires à la liste du tableau de bord (filtres et recherche côté client).
-const LIST_FIELDS = "firstName lastName email phone university city technologies locationMode preferredLocation program status statusUpdatedAt createdAt";
+const LIST_FIELDS = "fullName firstName lastName email phone university city technologies locationMode preferredLocation appointmentAt appointmentTimeZone program status statusUpdatedAt callbackAt createdAt";
 
 // Message de confirmation affiché au visiteur, selon le programme demandé.
 const SUCCESS_MESSAGES = {
@@ -29,6 +35,7 @@ const SUCCESS_MESSAGES = {
 export function serializePfePackRegistration(registration, { detail = false } = {}) {
   const item = {
     _id: registration._id,
+    fullName: registration.fullName || [registration.firstName, registration.lastName].filter(Boolean).join(" "),
     firstName: registration.firstName || "",
     lastName: registration.lastName || "",
     email: registration.email || "",
@@ -38,9 +45,12 @@ export function serializePfePackRegistration(registration, { detail = false } = 
     technologies: Array.isArray(registration.technologies) ? registration.technologies : [],
     locationMode: registration.locationMode || "",
     preferredLocation: registration.preferredLocation || "",
+    appointmentAt: registration.appointmentAt || null,
+    appointmentTimeZone: registration.appointmentTimeZone || "",
     program: normalizePfePackProgram(registration.program),
-    status: isRequestStatus(registration.status) ? registration.status : "new",
+    status: PFE_PACK_STATUSES.has(registration.status) ? registration.status : "new",
     statusUpdatedAt: registration.statusUpdatedAt || null,
+    callbackAt: registration.callbackAt || null,
     createdAt: registration.createdAt,
   };
   if (!detail) return item;
@@ -50,6 +60,13 @@ export function serializePfePackRegistration(registration, { detail = false } = 
     ...item,
     subject: registration.subject || "",
     consentConfirmed: registration.consentConfirmed === true,
+    callbackNote: registration.callbackNote || "",
+    callbackScheduledBy: registration.callbackScheduledBy && registration.callbackScheduledBy._id
+      ? {
+        _id: registration.callbackScheduledBy._id,
+        name: typeof registration.callbackScheduledBy.name === "string" ? registration.callbackScheduledBy.name : "",
+      }
+      : null,
     statusUpdatedBy: updatedBy && updatedBy._id
       ? { _id: updatedBy._id, name: typeof updatedBy.name === "string" ? updatedBy.name : "" }
       : null,
@@ -86,6 +103,7 @@ export const getPfePackRegistrationById = asyncHandler(async (req, res) => {
   if (!isRegistrationId(req.params.id)) fail("Identifiant de demande invalide.", 400);
   const registration = await PfePackRegistration.findById(req.params.id)
     .populate("statusUpdatedBy", "name")
+    .populate("callbackScheduledBy", "name")
     .lean();
   if (!registration) fail("Demande introuvable.", 404);
   res.json(serializePfePackRegistration(registration, { detail: true }));
@@ -95,13 +113,64 @@ export const getPfePackRegistrationById = asyncHandler(async (req, res) => {
 export const updatePfePackRegistrationStatus = asyncHandler(async (req, res) => {
   if (!isRegistrationId(req.params.id)) fail("Identifiant de demande invalide.", 400);
   const status = req.body?.status;
-  if (!isRequestStatus(status)) fail("Statut invalide.", 400);
+  if (!PFE_PACK_STATUSES.has(status) || status === "callback") fail("Statut invalide.", 400);
 
   const registration = await PfePackRegistration.findByIdAndUpdate(
     req.params.id,
-    { $set: { status, statusUpdatedAt: new Date(), statusUpdatedBy: req.user._id } },
+    {
+      $set: { status, statusUpdatedAt: new Date(), statusUpdatedBy: req.user._id },
+      $unset: {
+        callbackAt: 1,
+        callbackNote: 1,
+        callbackScheduledBy: 1,
+        callbackSentAt: 1,
+        callbackNextAttemptAt: 1,
+        callbackAttempts: 1,
+        callbackClaimedAt: 1,
+      },
+    },
     { returnDocument: "after", runValidators: true },
   ).populate("statusUpdatedBy", "name").lean();
+  if (!registration) fail("Demande introuvable.", 404);
+  res.json({ registration: serializePfePackRegistration(registration, { detail: true }) });
+});
+
+// Planifie ou reprogramme un rappel demandé par l'administrateur.
+export const schedulePfePackCallback = asyncHandler(async (req, res) => {
+  if (!isRegistrationId(req.params.id)) fail("Identifiant de demande invalide.", 400);
+
+  const callbackAt = new Date(req.body?.callbackAt);
+  const note = typeof req.body?.note === "string" ? req.body.note.trim() : "";
+  const now = new Date();
+  const latestCallbackAt = new Date(now.getTime() + 24 * 60 * 60_000);
+  if (
+    Number.isNaN(callbackAt.getTime())
+    || callbackAt <= now
+    || callbackAt > latestCallbackAt
+    || callbackDateInTunis(callbackAt) > callbackDateInTunis(latestCallbackAt)
+  ) {
+    fail("Choisissez une heure aujourd’hui ou demain, dans les prochaines 24 heures.", 400);
+  }
+  if (!note || note.length > 500) fail("La note du rappel est obligatoire (500 caractères maximum).", 400);
+
+  const registration = await PfePackRegistration.findByIdAndUpdate(
+    req.params.id,
+    {
+      $set: {
+        status: "callback",
+        statusUpdatedAt: now,
+        statusUpdatedBy: req.user._id,
+        callbackAt,
+        callbackNote: note,
+        callbackScheduledBy: req.user._id,
+        callbackSentAt: null,
+        callbackNextAttemptAt: null,
+        callbackAttempts: 0,
+        callbackClaimedAt: null,
+      },
+    },
+    { returnDocument: "after", runValidators: true },
+  ).populate("statusUpdatedBy", "name").populate("callbackScheduledBy", "name").lean();
   if (!registration) fail("Demande introuvable.", 404);
   res.json({ registration: serializePfePackRegistration(registration, { detail: true }) });
 });

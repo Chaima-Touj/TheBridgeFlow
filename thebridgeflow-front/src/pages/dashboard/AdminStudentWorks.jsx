@@ -24,17 +24,26 @@ import "./AdminFeedbacks.css";
 import "./AdminStudentWorks.css";
 
 const EMPTY_FORM = { kind: "presentation", reportType: "pfe", title: "", summary: "", university: "", year: "", company: "", domain: "", technologies: [], thumbnail: "", thumbnailIsAuto: false, media: { provider: "google_drive", driveUrl: "", upload: "" }, isPublished: false };
-const typeText = (item) => item.kind === "presentation" ? "Présentation PFE" : item.reportType === "stage" ? "Rapport de stage" : "Rapport PFE";
-const dateTime = (value) => value ? new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Africa/Tunis" }).format(new Date(value)) : "—";
+const typeText = (item, t) => t(item.kind === "presentation" ? "studentWorks.presentationBadge" : item.reportType === "stage" ? "studentWorks.internshipReport" : "studentWorks.pfeReport");
+// Dates et heures dans la langue affichée (chiffres latins, heure de Tunis).
+const LOCALES = { fr: "fr-FR", en: "en-GB", ar: "ar-TN" };
+const localeOf = (language) => LOCALES[String(language || "").slice(0, 2)] || LOCALES.fr;
+const dateTime = (value, locale) => value ? new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", numberingSystem: "latn", timeZone: "Africa/Tunis" }).format(new Date(value)) : "—";
 const tunisDateKey = (value) => new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Africa/Tunis" }).format(value).replaceAll("/", "-");
 // Lien Drive → proxy du backend (le point /thumbnail de Drive est bloqué dans un <img>).
 const cardImage = (src) => resolveDriveThumbnailProxyUrl(src) || src;
-const timeText = (value) => new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Africa/Tunis" }).format(value);
+const timeText = (value, locale) => new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", numberingSystem: "latn", timeZone: "Africa/Tunis" }).format(value);
 // Empreinte du formulaire : sert à savoir si un document publié a des modifications non enregistrées.
 const formFingerprint = (form) => JSON.stringify([form.kind, form.reportType, form.title, form.summary, form.university, form.year, form.company, form.domain, form.technologies, form.thumbnail, form.media, form.isPublished]);
-const errorText = (error) => error?.response?.data?.message || error?.message || "Une erreur est survenue.";
+// Messages gardés dans l'état : clé de traduction ({ key, params }), traduite à
+// l'affichage (elle suit un changement de langue), ou texte déjà prêt (serveur).
+const msgKey = (key, params) => ({ key, params });
+const resolveText = (t, value) => (value && typeof value === "object" ? t(value.key, value.params) : value);
+const errorText = (error) => error?.response?.data?.message || error?.message || msgKey("studentWorks.admin.errors.generic");
 
 function WorkEditor({ initial, submitting, formError, onClose, onSubmit, onDraftSaved, apiRef }) {
+  const { t, i18n } = useTranslation();
+  const locale = localeOf(i18n.language);
   const [form, setForm] = useState(() => structuredClone(initial));
   // Nouveau document ou document non publié : brouillon enregistré
   // automatiquement (une sortie par erreur ne perd rien). Un document déjà
@@ -142,7 +151,7 @@ function WorkEditor({ initial, submitting, formError, onClose, onSubmit, onDraft
     });
   };
   const autoClass = (key) => (autoFilled.has(key) ? " is-autofilled" : "");
-  const autoBadge = (key) => (autoFilled.has(key) ? <em className="sw-auto-badge">Rempli depuis le rapport</em> : null);
+  const autoBadge = (key) => (autoFilled.has(key) ? <em className="sw-auto-badge">{t("studentWorks.admin.editor.autoFilledBadge")}</em> : null);
 
   // Arrête la lecture en cours et retire les repères (autre source choisie).
   const resetReading = () => {
@@ -211,7 +220,7 @@ function WorkEditor({ initial, submitting, formError, onClose, onSubmit, onDraft
     event.target.value = "";
     if (!file) return;
     const problem = studentWorkFileProblem(file);
-    if (problem) { setUploadError(problem === "size" ? "Le PDF est limité à 80 Mo et les vidéos à 300 Mo." : "Choisissez un PDF ou une vidéo MP4, WebM ou MOV."); return; }
+    if (problem) { setUploadError(msgKey(problem === "size" ? "studentWorks.admin.editor.fileTooLarge" : "studentWorks.admin.editor.fileTypeInvalid")); return; }
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -248,14 +257,14 @@ function WorkEditor({ initial, submitting, formError, onClose, onSubmit, onDraft
   const handleSubmit = async (event) => {
     event.preventDefault();
     setFieldError("");
-    if (busy) { setFieldError("Attendez la fin de l’envoi du fichier."); return; }
+    if (busy) { setFieldError(msgKey("studentWorks.admin.editor.errors.uploadInProgress")); return; }
     const hasMedia = form.media.provider === "upload" ? Boolean(form.media.upload) : Boolean(form.media.driveUrl.trim());
-    if (form.isPublished && !form.title.trim()) { setFieldError("Ajoutez un titre avant de publier ce document."); return; }
-    if (form.isPublished && !hasMedia) { setFieldError("Ajoutez le document (lien Google Drive ou fichier depuis l’ordinateur) avant de publier."); return; }
+    if (form.isPublished && !form.title.trim()) { setFieldError(msgKey("studentWorks.admin.editor.errors.titleRequired")); return; }
+    if (form.isPublished && !hasMedia) { setFieldError(msgKey("studentWorks.admin.editor.errors.mediaRequired")); return; }
     const body = { ...draftPayload(form), isPublished: form.isPublished };
     // Lien saisi mais incomplet : envoyé tel quel pour que le serveur explique le problème.
     if (!body.media && form.media.provider === "google_drive" && form.media.driveUrl.trim()) body.media = { provider: "google_drive", driveUrl: form.media.driveUrl.trim() };
-    if (!workIdRef.current && !hasDraftContent(body)) { setFieldError("Le formulaire est vide."); return; }
+    if (!workIdRef.current && !hasDraftContent(body)) { setFieldError(msgKey("studentWorks.admin.editor.errors.empty")); return; }
     readIdRef.current += 1; // une lecture tardive ne modifie plus le formulaire envoyé
     await queueRef.current; // un enregistrement automatique en cours se termine d'abord
     await onSubmit(body, workIdRef.current);
@@ -263,71 +272,72 @@ function WorkEditor({ initial, submitting, formError, onClose, onSubmit, onDraft
 
   return (
     <form className="sw-admin-form" onSubmit={handleSubmit} noValidate>
-      {fieldError && <p className="af-form-error" role="alert">{fieldError}</p>}
-      {formError && <p className="af-form-error" role="alert">{formError}</p>}
-      {uploadError && <p className="af-form-error" role="alert">{uploadError}</p>}
+      {fieldError && <p className="af-form-error" role="alert">{resolveText(t, fieldError)}</p>}
+      {formError && <p className="af-form-error" role="alert">{resolveText(t, formError)}</p>}
+      {uploadError && <p className="af-form-error" role="alert">{resolveText(t, uploadError)}</p>}
       {draftMode && <p className={`sw-autosave sw-autosave--${autoSave.state}`} role="status" aria-live="polite">
-        {autoSave.state === "saving" ? "Enregistrement du brouillon…"
-          : autoSave.state === "error" ? `Brouillon non enregistré : ${autoSave.message}`
-            : autoSave.state === "saved" ? (autoSave.at ? `Brouillon enregistré à ${timeText(autoSave.at)}` : "Brouillon : vos modifications sont enregistrées automatiquement.")
-              : "Vos saisies sont enregistrées automatiquement en brouillon : vous pourrez reprendre plus tard."}
+        {autoSave.state === "saving" ? t("studentWorks.admin.autosave.saving")
+          : autoSave.state === "error" ? t("studentWorks.admin.autosave.error", { message: resolveText(t, autoSave.message) })
+            : autoSave.state === "saved" ? (autoSave.at ? t("studentWorks.admin.autosave.savedAt", { time: timeText(autoSave.at, locale) }) : t("studentWorks.admin.autosave.saved"))
+              : t("studentWorks.admin.autosave.idle")}
       </p>}
       <section className="sw-admin-source">
-        <h3>1. Le document</h3>
-        <p className="sw-admin-source__lead">Choisissez le rapport ou la présentation en PDF depuis l’ordinateur : le titre, l'université, l'année, l'entreprise, le domaine, les technologies et le résumé se remplissent automatiquement. Vérifiez-les avant de publier.</p>
-        <div className="af-thumb-mode-toggle" role="group" aria-label="Source du document">
-          <button type="button" aria-pressed={form.media.provider === "google_drive"} className={`af-thumb-mode-btn${form.media.provider === "google_drive" ? " af-thumb-mode-btn--active" : ""}`} disabled={busy} onClick={() => { resetReading(); setForm((previous) => ({ ...previous, media: { ...previous.media, provider: "google_drive" } })); }}>Lien Google Drive</button>
-          <button type="button" aria-pressed={form.media.provider === "upload"} className={`af-thumb-mode-btn${form.media.provider === "upload" ? " af-thumb-mode-btn--active" : ""}`} onClick={() => { setForm({ ...form, media: { ...form.media, provider: "upload" } }); if (!form.media.upload) inputRef.current?.click(); }}>Depuis l’ordinateur</button>
+        <h3>{t("studentWorks.admin.editor.documentStep")}</h3>
+        <p className="sw-admin-source__lead">{t("studentWorks.admin.editor.documentLead")}</p>
+        <div className="af-thumb-mode-toggle" role="group" aria-label={t("studentWorks.admin.editor.sourceLabel")}>
+          <button type="button" aria-pressed={form.media.provider === "google_drive"} className={`af-thumb-mode-btn${form.media.provider === "google_drive" ? " af-thumb-mode-btn--active" : ""}`} disabled={busy} onClick={() => { resetReading(); setForm((previous) => ({ ...previous, media: { ...previous.media, provider: "google_drive" } })); }}>{t("studentWorks.admin.editor.sourceDrive")}</button>
+          <button type="button" aria-pressed={form.media.provider === "upload"} className={`af-thumb-mode-btn${form.media.provider === "upload" ? " af-thumb-mode-btn--active" : ""}`} onClick={() => { setForm({ ...form, media: { ...form.media, provider: "upload" } }); if (!form.media.upload) inputRef.current?.click(); }}>{t("studentWorks.admin.editor.sourceUpload")}</button>
         </div>
-        {form.media.provider === "google_drive" ? <label className="sw-admin-field"><span>Lien Google Drive, Docs ou Slides</span><input type="url" value={form.media.driveUrl || ""} onChange={(event) => setForm({ ...form, media: { ...form.media, driveUrl: event.target.value } })} placeholder="https://drive.google.com/file/d/…" /><small>Pour une présentation PowerPoint, exportez-la en PDF ou utilisez un lien Google Slides. Le remplissage automatique des champs fonctionne seulement avec un PDF choisi depuis l’ordinateur.</small></label> : <div className="sw-admin-file-box">
+        {form.media.provider === "google_drive" ? <label className="sw-admin-field"><span>{t("studentWorks.admin.editor.driveLabel")}</span><input type="url" value={form.media.driveUrl || ""} onChange={(event) => setForm({ ...form, media: { ...form.media, driveUrl: event.target.value } })} placeholder="https://drive.google.com/file/d/…" /><small>{t("studentWorks.admin.editor.driveHelp")}</small></label> : <div className="sw-admin-file-box">
           <input ref={inputRef} type="file" accept={STUDENT_WORK_UPLOAD_ACCEPT} hidden onChange={selectDocument} />
-          {busy ? <div className="afd-video-upload__progress" role="status" aria-live="polite"><div className="afd-video-upload__progress-head"><span>{fileName}</span><strong>{Math.round(progress * 100)}%</strong></div><div className="afd-video-upload__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${progress * 100}%` }} /></div><button type="button" className="btn btn-ghost" onClick={() => { resetReading(); abortRef.current?.abort(); }}><FiX /> Annuler l’envoi</button></div>
-            : form.media.upload ? <div className="sw-admin-uploaded"><FiCheck /><span>{fileName || form.media.upload.split("/").at(-1)}</span><button className="btn btn-ghost" type="button" onClick={() => inputRef.current?.click()}><FiUpload /> Remplacer</button></div>
-              : <button className="sw-admin-pick" type="button" onClick={() => inputRef.current?.click()}><FiUpload /><strong>Choisir un PDF ou une vidéo</strong><span>PDF ≤ 80 Mo · MP4, WebM ou MOV ≤ 300 Mo</span></button>}
+          {busy ? <div className="afd-video-upload__progress" role="status" aria-live="polite"><div className="afd-video-upload__progress-head"><span>{fileName}</span><strong>{Math.round(progress * 100)}%</strong></div><div className="afd-video-upload__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${progress * 100}%` }} /></div><button type="button" className="btn btn-ghost" onClick={() => { resetReading(); abortRef.current?.abort(); }}><FiX /> {t("studentWorks.admin.editor.cancelUpload")}</button></div>
+            : form.media.upload ? <div className="sw-admin-uploaded"><FiCheck /><span>{fileName || form.media.upload.split("/").at(-1)}</span><button className="btn btn-ghost" type="button" onClick={() => inputRef.current?.click()}><FiUpload /> {t("studentWorks.admin.editor.replace")}</button></div>
+              : <button className="sw-admin-pick" type="button" onClick={() => inputRef.current?.click()}><FiUpload /><strong>{t("studentWorks.admin.editor.choose")}</strong><span>{t("studentWorks.admin.editor.formats")}</span></button>}
         </div>}
         <p className={`sw-admin-reading sw-admin-reading--${reading.state}`} role="status" aria-live="polite">
-          {reading.state === "idle" ? "" : reading.state === "reading" ? "Lecture du document… les champs vides vont se remplir automatiquement."
-            : reading.state === "done" ? (reading.count ? `${reading.count === 1 ? "1 champ rempli" : `${reading.count} champs remplis`} à partir du document : vérifiez-les avant de publier.` : "Document lu : aucun champ vide à compléter.")
-              : reading.state === "none" ? "Ce PDF ne contient pas de texte lisible (document scanné ?) : remplissez les champs à la main."
-                : `Lecture automatique impossible : ${reading.message} Remplissez les champs à la main.`}
+          {reading.state === "idle" ? "" : reading.state === "reading" ? t("studentWorks.admin.reading.reading")
+            : reading.state === "done" ? (reading.count ? t("studentWorks.admin.reading.done", { count: reading.count }) : t("studentWorks.admin.reading.nothingToFill"))
+              : reading.state === "none" ? t("studentWorks.admin.reading.noText")
+                : t("studentWorks.admin.reading.failed", { message: resolveText(t, reading.message) })}
         </p>
       </section>
 
-      <h3 className="sw-admin-step">2. Les informations</h3>
+      <h3 className="sw-admin-step">{t("studentWorks.admin.editor.infoStep")}</h3>
       <div className="sw-admin-form__grid">
-        <label className={`sw-admin-field sw-admin-field--wide${autoClass("title")}`}><span>Titre <small>(obligatoire pour publier)</small>{autoBadge("title")}</span><input maxLength={200} value={form.title} onChange={(event) => edit("title", event.target.value)} /></label>
-        {form.kind === "report" && <label className={`sw-admin-field${autoClass("reportType")}`}><span>Type de rapport *{autoBadge("reportType")}</span><select value={form.reportType} onChange={(event) => { reportTypeTouchedRef.current = true; edit("reportType", event.target.value); }}><option value="stage">Rapport de stage</option><option value="pfe">Rapport PFE</option></select></label>}
-        <label className={`sw-admin-field${autoClass("university")}`}><span>Université / école{autoBadge("university")}</span><input maxLength={200} value={form.university} onChange={(event) => edit("university", event.target.value)} /></label>
-        <label className={`sw-admin-field${autoClass("year")}`}><span>Année{autoBadge("year")}</span><input type="number" min="2000" max="2100" value={form.year} onChange={(event) => edit("year", event.target.value)} /></label>
-        <label className={`sw-admin-field${autoClass("company")}`}><span>Entreprise d’accueil{autoBadge("company")}</span><input maxLength={200} value={form.company} onChange={(event) => edit("company", event.target.value)} /></label>
-        <label className={`sw-admin-field${autoClass("domain")}`}><span>Domaine{autoBadge("domain")}</span><input maxLength={120} value={form.domain} onChange={(event) => edit("domain", event.target.value)} /></label>
-        <label className={`sw-admin-field sw-admin-field--wide${autoClass("summary")}`}><span>Résumé{autoBadge("summary")}</span><textarea rows={5} maxLength={2000} value={form.summary} onChange={(event) => edit("summary", event.target.value)} /><small>{form.summary.length}/2000</small></label>
+        <label className={`sw-admin-field sw-admin-field--wide${autoClass("title")}`}><span>{t("studentWorks.admin.fields.title")} <small>{t("studentWorks.admin.fields.titleRequired")}</small>{autoBadge("title")}</span><input maxLength={200} value={form.title} onChange={(event) => edit("title", event.target.value)} /></label>
+        {form.kind === "report" && <label className={`sw-admin-field${autoClass("reportType")}`}><span>{t("studentWorks.reportType")} *{autoBadge("reportType")}</span><select value={form.reportType} onChange={(event) => { reportTypeTouchedRef.current = true; edit("reportType", event.target.value); }}><option value="stage">{t("studentWorks.internshipReport")}</option><option value="pfe">{t("studentWorks.pfeReport")}</option></select></label>}
+        <label className={`sw-admin-field${autoClass("university")}`}><span>{t("studentWorks.admin.fields.university")}{autoBadge("university")}</span><input maxLength={200} value={form.university} onChange={(event) => edit("university", event.target.value)} /></label>
+        <label className={`sw-admin-field${autoClass("year")}`}><span>{t("studentWorks.year")}{autoBadge("year")}</span><input type="number" min="2000" max="2100" value={form.year} onChange={(event) => edit("year", event.target.value)} /></label>
+        <label className={`sw-admin-field${autoClass("company")}`}><span>{t("studentWorks.admin.fields.company")}{autoBadge("company")}</span><input maxLength={200} value={form.company} onChange={(event) => edit("company", event.target.value)} /></label>
+        <label className={`sw-admin-field${autoClass("domain")}`}><span>{t("studentWorks.domain")}{autoBadge("domain")}</span><input maxLength={120} value={form.domain} onChange={(event) => edit("domain", event.target.value)} /></label>
+        <label className={`sw-admin-field sw-admin-field--wide${autoClass("summary")}`}><span>{t("studentWorks.admin.fields.summary")}{autoBadge("summary")}</span><textarea rows={5} maxLength={2000} value={form.summary} onChange={(event) => edit("summary", event.target.value)} /><small>{form.summary.length}/2000</small></label>
         <div className={`sw-admin-field--wide${autoClass("technologies")}`}>
           <TagListInput
-            label="Technologies"
+            label={t("studentWorks.admin.fields.technologies")}
             badge={autoBadge("technologies")}
             value={form.technologies}
             onChange={(technologies) => edit("technologies", technologies)}
-            placeholder="Ex. : Angular 12, Spring Boot, JWT, MySQL"
-            hint="Collez une liste séparée par des virgules ou tapez une technologie puis Entrée : chaque élément devient une étiquette."
+            placeholder={t("studentWorks.admin.fields.technologiesPlaceholder")}
+            hint={t("studentWorks.admin.fields.technologiesHint")}
           />
         </div>
       </div>
 
 
       <section className="sw-admin-source">
-        <h3>Miniature de la carte</h3>
-        <DriveOrUploadField label="Lien d’image Drive ou image depuis le PC" value={form.thumbnail} hint={form.thumbnailIsAuto ? "Miniature extraite automatiquement du document" : ""} onBusyChange={setThumbnailBusy} onChange={(thumbnail) => setForm((previous) => ({ ...previous, thumbnail, thumbnailIsAuto: false }))} />
+        <h3>{t("studentWorks.admin.editor.thumbnailStep")}</h3>
+        <DriveOrUploadField label={t("studentWorks.admin.editor.thumbnailLabel")} value={form.thumbnail} hint={form.thumbnailIsAuto ? t("studentWorks.admin.editor.thumbnailAuto") : ""} onBusyChange={setThumbnailBusy} onChange={(thumbnail) => setForm((previous) => ({ ...previous, thumbnail, thumbnailIsAuto: false }))} />
       </section>
 
-      <label className="sw-admin-publish"><input type="checkbox" checked={form.isPublished} onChange={(event) => setForm({ ...form, isPublished: event.target.checked })} /><span><strong>Publier ce document</strong><small>Seuls les documents publiés sont visibles sur le site. Sans cette case, le document reste un brouillon.</small></span></label>
-      <div className="sw-admin-form__actions"><button type="button" className="btn btn-ghost" onClick={onClose} disabled={submitting || busy}>Annuler</button><button type="submit" className="btn btn-primary" disabled={submitting || busy || thumbnailBusy}>{submitting ? "Enregistrement…" : "Enregistrer"}</button></div>
+      <label className="sw-admin-publish"><input type="checkbox" checked={form.isPublished} onChange={(event) => setForm({ ...form, isPublished: event.target.checked })} /><span><strong>{t("studentWorks.admin.editor.publish")}</strong><small>{t("studentWorks.admin.editor.publishHelp")}</small></span></label>
+      <div className="sw-admin-form__actions"><button type="button" className="btn btn-ghost" onClick={onClose} disabled={submitting || busy}>{t("common.cancel")}</button><button type="submit" className="btn btn-primary" disabled={submitting || busy || thumbnailBusy}>{submitting ? t("studentWorks.admin.editor.saving") : t("common.save")}</button></div>
     </form>
   );
 }
 
 export default function AdminStudentWorks() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = localeOf(i18n.language);
   const [tab, setTab] = useState("presentation");
   const [works, setWorks] = useState([]);
   const [reportChoices, setReportChoices] = useState([]);
@@ -412,7 +422,7 @@ export default function AdminStudentWorks() {
       else await studentWorksService.create(body);
       setEditor(null);
       draftSavedRef.current = false;
-      setNotice(body.isPublished ? "Le document est enregistré et publié." : "Le document est enregistré en brouillon (non visible sur le site).");
+      setNotice(msgKey(body.isPublished ? "studentWorks.admin.notices.savedPublished" : "studentWorks.admin.notices.savedDraft"));
       await loadWorks(currentKind);
     } catch (saveError) { setEditorError(errorText(saveError)); }
     finally { setSaving(false); }
@@ -423,7 +433,7 @@ export default function AdminStudentWorks() {
     setEditor(null);
     if (draftSavedRef.current) {
       draftSavedRef.current = false;
-      setNotice("Brouillon enregistré automatiquement : cliquez sur sa carte pour continuer.");
+      setNotice(msgKey("studentWorks.admin.notices.draftAutoSaved"));
       await loadWorks(currentKind).catch((loadError) => setError(errorText(loadError)));
     }
   };
@@ -442,7 +452,7 @@ export default function AdminStudentWorks() {
     try {
       await studentWorksService.update(work._id, { isPublished: !work.isPublished });
       await loadWorks(currentKind);
-      setNotice(work.isPublished ? "Le document n’est plus publié." : "Le document est publié.");
+      setNotice(msgKey(work.isPublished ? "studentWorks.admin.notices.unpublished" : "studentWorks.admin.notices.published"));
     } catch (saveError) { setError(errorText(saveError)); }
   };
 
@@ -480,7 +490,7 @@ export default function AdminStudentWorks() {
       await studentWorksService.remove(removing._id);
       setRemoving(null);
       await loadWorks(currentKind);
-      setNotice("Le document a été supprimé.");
+      setNotice(msgKey("studentWorks.admin.notices.deleted"));
     } catch (deleteError) { setRemoveError(errorText(deleteError)); }
   };
 
@@ -495,45 +505,45 @@ export default function AdminStudentWorks() {
         const next = await studentWorksService.downloads({ page: currentPage, limit: 100, work: workFilter });
         allItems.push(...(next.data.items || []));
       }
-      const rows = allItems.map((entry) => [entry.user?.name || "", entry.user?.email || "", entry.work?.title || "", entry.work ? typeText(entry.work) : "", dateTime(entry.createdAt)]);
-      downloadCSV(`telechargements-travaux-${tunisDateKey(new Date())}.csv`, ["Nom", "Email", "Document", "Type", "Date et heure (Africa/Tunis)"], rows);
+      const rows = allItems.map((entry) => [entry.user?.name || "", entry.user?.email || "", entry.work?.title || "", entry.work ? typeText(entry.work, t) : "", dateTime(entry.createdAt, locale)]);
+      downloadCSV(`telechargements-travaux-${tunisDateKey(new Date())}.csv`, [t("studentWorks.admin.downloads.csvName"), t("studentWorks.admin.downloads.colEmail"), t("studentWorks.admin.downloads.colDocument"), t("studentWorks.admin.downloads.colType"), t("studentWorks.admin.downloads.csvDate")], rows);
     } catch (exportError) { setError(errorText(exportError)); }
   };
 
   return (
-    <DashboardLayout title="Présentations & rapports" subtitle="Gérez les documents visibles sur le site et suivez les téléchargements.">
+    <DashboardLayout title={t("studentWorks.admin.title")} subtitle={t("studentWorks.admin.subtitle")}>
       <section className="af-page sw-admin-page">
-        <div className="af-header"><div><h1>Présentations & rapports</h1><p>Les documents sont publiés uniquement après votre validation.</p></div>{tab !== "downloads" && <button type="button" className="btn btn-primary" onClick={openNew}><FiPlus /> Ajouter un document</button>}</div>
-        <div className="sw-admin-tabs" role="group" aria-label="Types de documents">
-          <button type="button" aria-pressed={tab === "presentation"} className={tab === "presentation" ? "is-active" : ""} onClick={() => { setTab("presentation"); setQuery(""); setNotice(""); }}>Présentations</button>
-          <button type="button" aria-pressed={tab === "report"} className={tab === "report" ? "is-active" : ""} onClick={() => { setTab("report"); setQuery(""); setNotice(""); }}>Rapports</button>
-          <button type="button" aria-pressed={tab === "downloads"} className={tab === "downloads" ? "is-active" : ""} onClick={() => { setTab("downloads"); setPage(1); setNotice(""); }}>Téléchargements</button>
+        <div className="af-header"><div><h1>{t("studentWorks.admin.title")}</h1><p>{t("studentWorks.admin.lead")}</p></div>{tab !== "downloads" && <button type="button" className="btn btn-primary" onClick={openNew}><FiPlus /> {t("studentWorks.admin.addDocument")}</button>}</div>
+        <div className="sw-admin-tabs" role="group" aria-label={t("studentWorks.admin.tabs.label")}>
+          <button type="button" aria-pressed={tab === "presentation"} className={tab === "presentation" ? "is-active" : ""} onClick={() => { setTab("presentation"); setQuery(""); setNotice(""); }}>{t("studentWorks.admin.tabs.presentations")}</button>
+          <button type="button" aria-pressed={tab === "report"} className={tab === "report" ? "is-active" : ""} onClick={() => { setTab("report"); setQuery(""); setNotice(""); }}>{t("studentWorks.admin.tabs.reports")}</button>
+          <button type="button" aria-pressed={tab === "downloads"} className={tab === "downloads" ? "is-active" : ""} onClick={() => { setTab("downloads"); setPage(1); setNotice(""); }}>{t("studentWorks.admin.tabs.downloads")}</button>
         </div>
-        {notice && <p className="sw-admin-notice" role="status"><FiCheck /> {notice}<button type="button" aria-label="Fermer" onClick={() => setNotice("")}><FiX /></button></p>}
-        {error && <p className="af-form-error" role="alert">{error}<button type="button" onClick={() => setError("")}>Fermer</button></p>}
+        {notice && <p className="sw-admin-notice" role="status"><FiCheck /> {resolveText(t, notice)}<button type="button" aria-label={t("common.close")} onClick={() => setNotice("")}><FiX /></button></p>}
+        {error && <p className="af-form-error" role="alert">{resolveText(t, error)}<button type="button" onClick={() => setError("")}>{t("common.close")}</button></p>}
 
         {tab !== "downloads" ? <>
-          <label className="sw-admin-search"><FiSearch /><span className="sr-only">Rechercher les documents</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher par titre, entreprise ou technologie…" /></label>
-          {loading ? <div className="sw-admin-empty">Chargement des documents…</div> : filteredWorks.length === 0 ? <div className="sw-admin-empty"><FiFileText /><h2>{works.length ? "Aucun résultat" : "Aucun document ajouté"}</h2><p>{works.length ? "Modifiez votre recherche." : "Ajoutez les présentations et rapports à publier sur le site."}</p>{!works.length && <button className="btn btn-primary" type="button" onClick={openNew}><FiPlus /> Ajouter un document</button>}</div> : <div ref={cardGridRef} className="afd-grid sw-admin-grid">
+          <label className="sw-admin-search"><FiSearch /><span className="sr-only">{t("studentWorks.admin.search.label")}</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("studentWorks.admin.search.placeholder")} /></label>
+          {loading ? <div className="sw-admin-empty">{t("studentWorks.admin.list.loading")}</div> : filteredWorks.length === 0 ? <div className="sw-admin-empty"><FiFileText /><h2>{works.length ? t("studentWorks.noResults") : t("studentWorks.admin.list.emptyTitle")}</h2><p>{works.length ? t("studentWorks.admin.list.noResultsText") : t("studentWorks.admin.list.emptyText")}</p>{!works.length && <button className="btn btn-primary" type="button" onClick={openNew}><FiPlus /> {t("studentWorks.admin.addDocument")}</button>}</div> : <div ref={cardGridRef} className="afd-grid sw-admin-grid">
             {filteredWorks.map((work) => { const index = works.findIndex((entry) => entry._id === work._id); return <article className="afd-card sw-admin-card" key={work._id} data-reorder-key={work._id} draggable onDragStart={() => setDragId(work._id)} onDragEnd={() => setDragId("")} onDragOver={(event) => event.preventDefault()} onDrop={() => handleDrop(work._id)}>
-              <div className="afd-card-thumb sw-admin-card__thumb" onClick={() => openEdit(work)}>{work.thumbnail ? <img src={cardImage(work.thumbnail)} alt="" loading="lazy" /> : <span><FiFileText /></span>}<span className={`sw-admin-status ${work.isPublished ? "is-published" : ""}`}>{work.isPublished ? "Publié" : "Brouillon"}</span></div>
-              <div className="afd-card-body sw-admin-card__body"><span className="sw-admin-card__type">{typeText(work)}</span><h2 className="afd-card-name"><button type="button" className="sw-admin-card__open" onClick={() => openEdit(work)}>{work.title || "Brouillon sans titre"}</button></h2><p>{[work.university, work.year].filter(Boolean).join(" · ") || "Université et année non renseignées"}</p>{work.company && <p>{work.company}</p>}{work.domain && <p>{work.domain}</p>}{work.technologies?.length > 0 && <div className="sw-admin-card__tags">{work.technologies.slice(0, 5).map((technology) => <span key={technology}>{technology}</span>)}</div>}{work.kind === "report" && <small className="sw-admin-card__downloads">{work.downloadCount || 0} téléchargement(s)</small>}
-                <div className="sw-admin-card__actions"><button type="button" className="btn btn-ghost" onClick={() => openEdit(work)}><FiEdit2 /> {work.isPublished ? "Modifier" : "Continuer"}</button><details className="sw-admin-menu"><summary aria-label={`Actions pour ${work.title || "le brouillon sans titre"}`}><FiMoreVertical /></summary><div role="menu"><button type="button" role="menuitem" onClick={() => togglePublication(work)}>{work.isPublished ? "Dépublier" : "Publier"}</button><button type="button" role="menuitem" onClick={() => reorder(work._id, 0)}>Mettre en premier</button><button type="button" role="menuitem" disabled={index === 0} onClick={() => reorder(work._id, index - 1)}><FiArrowUp /> Avancer</button><button type="button" role="menuitem" disabled={index === works.length - 1} onClick={() => reorder(work._id, index + 1)}><FiArrowDown /> Reculer</button><button type="button" role="menuitem" className="is-danger" onClick={() => { setRemoveError(""); setRemoving(work); }}>Supprimer</button></div></details></div>
+              <div className="afd-card-thumb sw-admin-card__thumb" onClick={() => openEdit(work)}>{work.thumbnail ? <img src={cardImage(work.thumbnail)} alt="" loading="lazy" /> : <span><FiFileText /></span>}<span className={`sw-admin-status ${work.isPublished ? "is-published" : ""}`}>{work.isPublished ? t("studentWorks.admin.card.published") : t("studentWorks.admin.card.draft")}</span></div>
+              <div className="afd-card-body sw-admin-card__body"><span className="sw-admin-card__type">{typeText(work, t)}</span><h2 className="afd-card-name"><button type="button" className="sw-admin-card__open" onClick={() => openEdit(work)}>{work.title || t("studentWorks.admin.card.untitledDraft")}</button></h2><p>{[work.university, work.year].filter(Boolean).join(" · ") || t("studentWorks.admin.card.metaMissing")}</p>{work.company && <p>{work.company}</p>}{work.domain && <p>{work.domain}</p>}{work.technologies?.length > 0 && <div className="sw-admin-card__tags">{work.technologies.slice(0, 5).map((technology) => <span key={technology}>{technology}</span>)}</div>}{work.kind === "report" && <small className="sw-admin-card__downloads">{t("studentWorks.admin.downloadsCount", { count: work.downloadCount || 0 })}</small>}
+                <div className="sw-admin-card__actions"><button type="button" className="btn btn-ghost" onClick={() => openEdit(work)}><FiEdit2 /> {work.isPublished ? t("studentWorks.admin.card.edit") : t("studentWorks.admin.card.continue")}</button><details className="sw-admin-menu"><summary aria-label={work.title ? t("studentWorks.admin.card.actionsFor", { title: work.title }) : t("studentWorks.admin.card.actionsForUntitled")}><FiMoreVertical /></summary><div role="menu"><button type="button" role="menuitem" onClick={() => togglePublication(work)}>{work.isPublished ? t("studentWorks.admin.card.unpublish") : t("studentWorks.admin.card.publish")}</button><button type="button" role="menuitem" onClick={() => reorder(work._id, 0)}>{t("studentWorks.admin.card.moveFirst")}</button><button type="button" role="menuitem" disabled={index === 0} onClick={() => reorder(work._id, index - 1)}><FiArrowUp /> {t("studentWorks.admin.card.moveUp")}</button><button type="button" role="menuitem" disabled={index === works.length - 1} onClick={() => reorder(work._id, index + 1)}><FiArrowDown /> {t("studentWorks.admin.card.moveDown")}</button><button type="button" role="menuitem" className="is-danger" onClick={() => { setRemoveError(""); setRemoving(work); }}>{t("studentWorks.admin.card.delete")}</button></div></details></div>
               </div>
             </article>; })}
           </div>}
         </> : <section className="sw-admin-downloads">
-          <div className="sw-admin-downloads__toolbar"><label><span>Filtrer par document</span><select value={workFilter} onChange={(event) => changeWorkFilter(event.target.value)}><option value="">Tous les rapports</option>{reportChoices.map((work) => <option value={work._id} key={work._id}>{work.title}</option>)}</select></label><button type="button" className="btn btn-ghost" onClick={exportDownloads} disabled={!total}><FiDownload /> Exporter CSV</button></div>
-          {loading ? <div className="sw-admin-empty">Chargement des téléchargements…</div> : downloads.length === 0 ? <div className="sw-admin-empty"><FiDownload /><h2>Aucun téléchargement</h2><p>Les téléchargements enregistrés s’afficheront ici.</p></div> : <>
-            <div className="sw-admin-table-wrap"><table className="sw-admin-table"><thead><tr><th>Utilisateur</th><th>Email</th><th>Document</th><th>Type</th><th>Date et heure (Tunis)</th></tr></thead><tbody>{downloads.map((entry) => <tr key={entry._id}><td>{entry.user?.name || "—"}</td><td>{entry.user?.email || "—"}</td><td>{entry.work?.title || "Document supprimé"}</td><td>{entry.work ? typeText(entry.work) : "—"}</td><td>{dateTime(entry.createdAt)}</td></tr>)}</tbody></table></div>
-            <div className="sw-admin-pagination"><span>{total} téléchargement(s)</span><div><button type="button" className="btn btn-ghost" disabled={page <= 1} onClick={() => changeDownloadsPage(page - 1)}>Précédent</button><span>Page {page} / {pages}</span><button type="button" className="btn btn-ghost" disabled={page >= pages} onClick={() => changeDownloadsPage(page + 1)}>Suivant</button></div></div>
+          <div className="sw-admin-downloads__toolbar"><label><span>{t("studentWorks.admin.downloads.filterLabel")}</span><select value={workFilter} onChange={(event) => changeWorkFilter(event.target.value)}><option value="">{t("studentWorks.allReports")}</option>{reportChoices.map((work) => <option value={work._id} key={work._id}>{work.title}</option>)}</select></label><button type="button" className="btn btn-ghost" onClick={exportDownloads} disabled={!total}><FiDownload /> {t("studentWorks.admin.downloads.exportCsv")}</button></div>
+          {loading ? <div className="sw-admin-empty">{t("studentWorks.admin.downloads.loading")}</div> : downloads.length === 0 ? <div className="sw-admin-empty"><FiDownload /><h2>{t("studentWorks.admin.downloads.emptyTitle")}</h2><p>{t("studentWorks.admin.downloads.emptyText")}</p></div> : <>
+            <div className="sw-admin-table-wrap"><table className="sw-admin-table"><thead><tr><th>{t("studentWorks.admin.downloads.colUser")}</th><th>{t("studentWorks.admin.downloads.colEmail")}</th><th>{t("studentWorks.admin.downloads.colDocument")}</th><th>{t("studentWorks.admin.downloads.colType")}</th><th>{t("studentWorks.admin.downloads.colDate")}</th></tr></thead><tbody>{downloads.map((entry) => <tr key={entry._id}><td>{entry.user?.name || "—"}</td><td>{entry.user?.email || "—"}</td><td>{entry.work?.title || t("studentWorks.admin.downloads.deletedDocument")}</td><td>{entry.work ? typeText(entry.work, t) : "—"}</td><td>{dateTime(entry.createdAt, locale)}</td></tr>)}</tbody></table></div>
+            <div className="sw-admin-pagination"><span>{t("studentWorks.admin.downloadsCount", { count: total })}</span><div><button type="button" className="btn btn-ghost" disabled={page <= 1} onClick={() => changeDownloadsPage(page - 1)}>{t("studentWorks.admin.downloads.previous")}</button><span>{t("studentWorks.admin.downloads.pageOf", { page, pages })}</span><button type="button" className="btn btn-ghost" disabled={page >= pages} onClick={() => changeDownloadsPage(page + 1)}>{t("studentWorks.admin.downloads.next")}</button></div></div>
           </>}
         </section>}
       </section>
 
-      {editor && <Modal title={editor._id ? (editor.isPublished ? "Modifier le document" : "Continuer le brouillon") : "Ajouter un document"} onClose={requestCloseEditor} maxWidth={760} className="sw-admin-modal"><WorkEditor initial={editor} submitting={saving} formError={editorError} onClose={requestCloseEditor} onSubmit={submitEditor} onDraftSaved={handleDraftSaved} apiRef={editorApiRef} /></Modal>}
-      {confirmLeave && <DestructiveActionModal title="Quitter sans enregistrer ?" description="Ce document est publié : vos modifications ne seront pas enregistrées si vous quittez maintenant." itemName={editor?.title} consequence="Le document publié reste tel qu’il était." isLoading={false} confirmLabel="Quitter sans enregistrer" loadingLabel="…" cancelLabel="Continuer l’édition" onCancel={() => setConfirmLeave(false)} onConfirm={finishCloseEditor} />}
-      {removing && <DestructiveActionModal title="Supprimer le document ?" description="Le document ne sera plus accessible sur le site :" itemName={removing.title} consequence="Cette action est définitive." error={removeError} isLoading={false} confirmLabel="Supprimer" loadingLabel="Suppression…" cancelLabel={t("common.cancel")} onCancel={() => setRemoving(null)} onConfirm={confirmDelete} />}
+      {editor && <Modal title={editor._id ? (editor.isPublished ? t("studentWorks.admin.modal.edit") : t("studentWorks.admin.modal.continueDraft")) : t("studentWorks.admin.addDocument")} onClose={requestCloseEditor} maxWidth={760} className="sw-admin-modal"><WorkEditor initial={editor} submitting={saving} formError={editorError} onClose={requestCloseEditor} onSubmit={submitEditor} onDraftSaved={handleDraftSaved} apiRef={editorApiRef} /></Modal>}
+      {confirmLeave && <DestructiveActionModal title={t("studentWorks.admin.leave.title")} description={t("studentWorks.admin.leave.description")} itemName={editor?.title} consequence={t("studentWorks.admin.leave.consequence")} isLoading={false} confirmLabel={t("studentWorks.admin.leave.confirm")} loadingLabel="…" cancelLabel={t("studentWorks.admin.leave.cancel")} onCancel={() => setConfirmLeave(false)} onConfirm={finishCloseEditor} />}
+      {removing && <DestructiveActionModal title={t("studentWorks.admin.remove.title")} description={t("studentWorks.admin.remove.description")} itemName={removing.title} consequence={t("studentWorks.admin.remove.consequence")} error={resolveText(t, removeError)} isLoading={false} confirmLabel={t("studentWorks.admin.card.delete")} loadingLabel={t("studentWorks.admin.remove.deleting")} cancelLabel={t("common.cancel")} onCancel={() => setRemoving(null)} onConfirm={confirmDelete} />}
     </DashboardLayout>
   );
 }

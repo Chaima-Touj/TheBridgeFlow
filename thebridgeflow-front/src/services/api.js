@@ -1,6 +1,8 @@
 import axios from "axios";
+import i18next from "i18next";
 import { getToken, clearToken } from "../utils/tokenStorage.js";
 import { clearPrivateCaches } from "../utils/clearPrivateCaches.js";
+import { createApiMessageInterceptor } from "../utils/apiMessages.js";
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
 });
@@ -31,6 +33,16 @@ api.interceptors.request.use((config) => {
 // clearToken()/redirection automatique : le composant appelant (ex.
 // Login.jsx) doit pouvoir afficher son propre message d'erreur.
 const PUBLIC_AUTH_ROUTES = /\/auth\/(login|register)(\?|$)/;
+
+// Messages de l'API (rédigés en français par le backend) traduits en anglais
+// et en arabe ; le texte d'origine reste disponible dans data.messageFr.
+// La table de correspondance n'est téléchargée qu'en anglais ou en arabe.
+const apiMessages = createApiMessageInterceptor({
+  getLanguage: () => i18next.resolvedLanguage || i18next.language,
+  getT: (language) => i18next.getFixedT(language),
+  loadTable: () => import("../utils/apiMessages.table.js"),
+});
+api.interceptors.response.use(apiMessages.onFulfilled, apiMessages.onRejected);
 
 // Gestion globale des erreurs
 api.interceptors.response.use(

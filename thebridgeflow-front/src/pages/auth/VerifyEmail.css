@@ -164,6 +164,9 @@
   padding:     0;
 }
 .verify-back:hover { color: var(--primary); }
+/* Flèche « retour » : alignée sur le texte, retournée en arabe (RTL). */
+.verify-back__icon { vertical-align: -0.15em; }
+html[dir="rtl"] .verify-back__icon { transform: scaleX(-1); }
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 480px) {

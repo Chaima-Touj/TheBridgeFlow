@@ -17,6 +17,7 @@ import { aiService } from "../../services/ai.service.js";
 import api from "../../services/api.js";
 import { computeCompletion } from "../../utils/profileUtils";
 import { isValidTunisianPhone } from "../../utils/tunisianPhone.js";
+import { localizeNotification, notificationLocale } from "../../utils/notificationText.js";
 import "./StudentDashboard.css";
 
 /* ─── Constants ───────────────────────────────────────────────────────────── */
@@ -58,6 +59,27 @@ const NOTIF_COLORS = {
   error:   "#EF4444",
   info:    "#2563EB",
 };
+
+// Valeurs enregistrées (type d'offre, mode de demande) → clés de libellé.
+const OFFER_TYPE_KEYS = {
+  stage:      "adminOffers.typeStage",
+  PFE:        "adminOffers.typePFE",
+  alternance: "adminOffers.typeAlternance",
+  "vidéo":    "adminOffers.typeVideo",
+};
+
+const REQUEST_MODE_KEYS = {
+  "Présentiel": "dashboard.student.onsite",
+  "En ligne":   "dashboard.student.online",
+};
+
+// Date + heure d'un entretien dans la langue de l'interface (chiffres latins, 24 h).
+function formatInterviewDate(iso, language) {
+  return new Date(iso).toLocaleString(notificationLocale(language), {
+    weekday: "short", day: "numeric", month: "short",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23", numberingSystem: "latn",
+  });
+}
 
 const REQUEST_STATUS = {
   en_attente: { labelKey: "mesDemandes.statusPending",  color: "#F59E0B" },
@@ -219,7 +241,7 @@ function AIChatbot({ user }) {
       {!open && (
         <button className="ai-fab" onClick={() => setOpen(true)} title={t("dashboard.student.aiWidget.fabTitle")}>
           <AnimatedRobot size={44} />
-          <span className="ai-fab__badge">IA</span>
+          <span className="ai-fab__badge">{t("dashboard.student.aiBadge")}</span>
         </button>
       )}
 
@@ -235,7 +257,12 @@ function AIChatbot({ user }) {
                 </div>
               </div>
             </div>
-            <button className="ai-panel__close" onClick={() => setOpen(false)}>
+            <button
+              className="ai-panel__close"
+              onClick={() => setOpen(false)}
+              aria-label={t("common.close")}
+              title={t("common.close")}
+            >
               <FiX size={18} />
             </button>
           </div>
@@ -328,6 +355,8 @@ function AIChatbot({ user }) {
               className="ai-panel__send"
               onClick={() => sendMessage()}
               disabled={loading || !input.trim()}
+              aria-label={t("messages.send")}
+              title={t("messages.send")}
             >
               <FiSend size={16} />
             </button>
@@ -424,13 +453,13 @@ export default function StudentDashboard() {
     })),
     ...notifications.slice(0, 2).map((n) => ({
       color: NOTIF_COLORS[n.type] || NOTIF_COLORS.info,
-      text:  n.message,
+      text:  localizeNotification(n, t, i18n.language).message,
       time:  timeAgo(n.createdAt, t),
     })),
   ].slice(0, 5);
 
   const completionPct = computeCompletion(user);
-  const firstName     = user?.name?.split(" ")[0] || "Étudiant";
+  const firstName     = user?.name?.split(" ")[0] || t("aiAssistant.defaultFirstName");
   const avatarColor   = getAvatarColor(user?.name || "");
   const greeting      = getGreeting(t);
 
@@ -562,12 +591,9 @@ export default function StudentDashboard() {
           <div className="sd-imminent">
             <FiAlertCircle size={18} />
             <span>
-              <strong>{t("dashboard.student.imminentAlert")} :</strong>{" "}
+              <strong>{t("dashboard.student.imminentAlertLabel")}</strong>{" "}
               {imminentInterview.applicationId?.offerId?.title || t("dashboard.student.interviewFallback")} —{" "}
-              {new Date(imminentInterview.scheduledAt).toLocaleString("fr-FR", {
-                weekday: "short", day: "numeric", month: "short",
-                hour: "2-digit", minute: "2-digit",
-              })}
+              {formatInterviewDate(imminentInterview.scheduledAt, i18n.language)}
             </span>
           </div>
         )}
@@ -670,10 +696,7 @@ export default function StudentDashboard() {
                       {iv.companyId?.name || iv.applicationId?.offerId?.companyName || ""}
                     </div>
                     <div className="sd-iv-date">
-                      {new Date(iv.scheduledAt).toLocaleString("fr-FR", {
-                        weekday: "short", day: "numeric", month: "short",
-                        hour: "2-digit", minute: "2-digit",
-                      })}
+                      {formatInterviewDate(iv.scheduledAt, i18n.language)}
                     </div>
                   </div>
                   <span className={`sd-mode-badge ${iv.mode === "présentiel" ? "sd-mode--pres" : "sd-mode--online"}`}>
@@ -710,7 +733,11 @@ export default function StudentDashboard() {
                     <div className="sd-offer-logo">
                       {o.companyName?.[0]?.toUpperCase() || "?"}
                     </div>
-                    {o.type && <span className="sd-offer-type">{o.type}</span>}
+                    {o.type && (
+                      <span className="sd-offer-type">
+                        {OFFER_TYPE_KEYS[o.type] ? t(OFFER_TYPE_KEYS[o.type]) : o.type}
+                      </span>
+                    )}
                   </div>
                   <div className="sd-offer-title">{o.title}</div>
                   <div className="sd-offer-company">{o.companyName}</div>
@@ -793,7 +820,7 @@ export default function StudentDashboard() {
                       <FiBell size={13}/>
                     </div>
                     <div className="sd-notif-body">
-                      <div className="sd-notif-title">{n.title}</div>
+                      <div className="sd-notif-title">{localizeNotification(n, t, i18n.language).title}</div>
                       <div className="sd-notif-time">{timeAgo(n.createdAt, t)}</div>
                     </div>
                     {!n.isRead && <div className="sd-notif-dot"/>}
@@ -828,7 +855,7 @@ export default function StudentDashboard() {
                 const formation = req.formation || {};
                 const icons = getIconEntry(formation.slug || "");
                 const status = REQUEST_STATUS[req.status] || REQUEST_STATUS.en_attente;
-                const locale = i18n.language === "ar" ? "ar-TN" : i18n.language === "en" ? "en-US" : "fr-FR";
+                const locale = notificationLocale(i18n.language);
                 return (
                   <div key={req._id} className="sd-req-item">
                     <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
@@ -850,7 +877,9 @@ export default function StudentDashboard() {
                     <div className="sd-req-info">
                       <div className="sd-req-title">{formation.title || t("dashboardFormations.title")}</div>
                       <div className="sd-req-meta">
-                        {req.mode} · {new Date(req.createdAt).toLocaleDateString(locale)}
+                        {REQUEST_MODE_KEYS[req.mode] ? t(REQUEST_MODE_KEYS[req.mode]) : req.mode}
+                        {" · "}
+                        {new Date(req.createdAt).toLocaleDateString(locale, { numberingSystem: "latn" })}
                       </div>
                     </div>
                     <span
@@ -903,7 +932,7 @@ export default function StudentDashboard() {
               <p className="sd-goal-desc">
                 {completionPct < 100
                   ? t("dashboard.student.profileCompleteAction")
-                  : <><FiCheckCircle size={14} aria-hidden="true" /> Complet</>}
+                  : <><FiCheckCircle size={14} aria-hidden="true" /> {t("dashboard.student.profileComplete")}</>}
               </p>
             </div>
 
@@ -947,7 +976,10 @@ export default function StudentDashboard() {
                 />
               </div>
               <p className="sd-goal-desc">
-                {counts.acceptee + counts.refusee} réponses reçues sur {counts.total}
+                {t("dashboard.student.responsesReceived", {
+                  received: counts.acceptee + counts.refusee,
+                  total: counts.total,
+                })}
               </p>
             </div>
 

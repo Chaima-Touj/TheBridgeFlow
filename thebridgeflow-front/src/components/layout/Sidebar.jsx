@@ -10,6 +10,7 @@ import {
 } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext.jsx";
 import BrandName from "../common/BrandName.jsx";
+import { BRAND_NAME } from "../../constants/brand.js";
 import "./Sidebar.css";
 
 /* ─── Structure menus par rôle ────────────────────────────────────────────── */
@@ -102,7 +103,8 @@ export default function Sidebar({ isOpen, onToggle, onNavigate, unreadNotifCount
       {/* ── Header : logo + toggle ──────────────────────────────────────── */}
       <div className="msb__head">
         <Link to="/" className="msb__logo">
-          <img src="/favicon.png" alt="Logo" className="msb__logo-ico" />
+          {/* Nom de marque comme texte alternatif quand le libellé est masqué (barre repliée) */}
+          <img src="/favicon.png" alt={isOpen ? "" : BRAND_NAME} className="msb__logo-ico" />
           {isOpen && (
             <BrandName className="msb__logo-txt" accentClassName="msb__logo-accent" />
           )}

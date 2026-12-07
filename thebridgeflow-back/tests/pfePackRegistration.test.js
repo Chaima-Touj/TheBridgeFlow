@@ -5,7 +5,7 @@ import { validatePfePackRegistration } from "../utils/validatePfePackRegistratio
 import PfePackRegistration from "../models/pfePackRegistration.model.js";
 import {
   createPfePackRegistration, getPfePackRegistrations, serializePfePackRegistration, updatePfePackRegistrationStatus,
-  getPfePackRegistrationById,
+  getPfePackRegistrationById, schedulePfePackCallback,
 } from "../controllers/pfePackRegistration.controller.js";
 
 const validInput = {
@@ -22,9 +22,13 @@ const validInput = {
   subject: "Application de gestion",
 };
 
+const minimalInput = { fullName: " Amel Ben Salah ", phone: " 20 111 222 ", consentConfirmed: true };
+const futureAppointment = () => new Date(Date.now() + 86_400_000).toISOString();
+
 test("normalizes a valid Pack PFE request", () => {
   assert.deepEqual(validatePfePackRegistration(validInput), {
     ...validInput,
+    fullName: "Sara Ben Ali",
     firstName: "Sara",
     lastName: "Ben Ali",
     email: "sara@example.com",
@@ -39,31 +43,80 @@ test("normalizes a valid Pack PFE request", () => {
 
 test("rejects malformed or incomplete registration fields", () => {
   for (const input of [
-    { ...validInput, firstName: " " },
+    { ...validInput, fullName: " " },
+    { ...validInput, phone: " " },
     { ...validInput, email: "not-an-email" },
-    { ...validInput, technologies: [] },
-    { ...validInput, technologies: ["  ", ""] },
     { ...validInput, technologies: Array.from({ length: 21 }, (_, index) => `Tech ${index}`) },
-    { ...validInput, university: "" },
-    { ...validInput, city: "" },
-    { ...validInput, locationMode: "onsite", preferredLocation: "" },
-    { ...validInput, consentConfirmed: false },
+    { ...validInput, technologies: "React" },
+    { ...validInput, locationMode: "hybrid" },
     { ...validInput, subject: "x".repeat(3001) },
   ]) {
     assert.throws(() => validatePfePackRegistration(input), { statusCode: 400 });
   }
 });
 
-test("one technology is enough, for Pack PFE and Summer Camp", async () => {
+test("full name, phone and contact confirmation are required; other details may be omitted", async () => {
+  const result = validatePfePackRegistration(minimalInput);
+  assert.equal(result.fullName, "Amel Ben Salah");
+  assert.equal(result.phone, "20 111 222");
+  assert.equal(result.email, "");
+  assert.equal(result.university, "");
+  assert.equal(result.city, "");
+  assert.deepEqual(result.technologies, []);
+  assert.equal(result.locationMode, "");
+  assert.equal(result.consentConfirmed, true);
+  await new PfePackRegistration(result).validate();
+});
+
+test("contact confirmation must be explicitly checked", () => {
+  for (const consentConfirmed of [undefined, false, "true"]) {
+    const input = { ...minimalInput, consentConfirmed };
+    if (consentConfirmed === undefined) delete input.consentConfirmed;
+    assert.throws(
+      () => validatePfePackRegistration(input),
+      { statusCode: 400 },
+      `consentConfirmed=${String(consentConfirmed)}`,
+    );
+  }
+});
+
+test("legacy first and last-name submissions remain accepted", () => {
+  const result = validatePfePackRegistration({ firstName: " Sara ", lastName: " Ben Ali ", phone: "20 000 000", consentConfirmed: true });
+  assert.equal(result.fullName, "Sara Ben Ali");
+  assert.equal(result.firstName, "Sara");
+  assert.equal(result.lastName, "Ben Ali");
+});
+
+test("a proposed future appointment is stored with its validated timezone", async () => {
+  const appointmentAt = futureAppointment();
+  const result = validatePfePackRegistration({
+    ...minimalInput,
+    appointmentAt,
+    appointmentTimeZone: "Africa/Tunis",
+  });
+  assert.equal(result.appointmentAt.toISOString(), appointmentAt);
+  assert.equal(result.appointmentTimeZone, "Africa/Tunis");
+  await new PfePackRegistration(result).validate();
+
+  for (const appointment of [
+    { appointmentAt },
+    { appointmentAt: "not-a-date", appointmentTimeZone: "Africa/Tunis" },
+    { appointmentAt: new Date(Date.now() - 86_400_000).toISOString(), appointmentTimeZone: "Africa/Tunis" },
+    { appointmentAt, appointmentTimeZone: "Not/A_Timezone" },
+  ]) {
+    assert.throws(() => validatePfePackRegistration({ ...minimalInput, ...appointment }), { statusCode: 400 });
+  }
+});
+
+test("optional technologies may be empty, for Pack PFE and Summer Camp", async () => {
   for (const program of ["pfe-pack", "summer-camp"]) {
-    const result = validatePfePackRegistration({ ...validInput, program, technologies: [" React "] });
-    assert.deepEqual(result.technologies, ["React"]);
+    const result = validatePfePackRegistration({ ...minimalInput, program, technologies: [] });
+    assert.deepEqual(result.technologies, []);
     assert.equal(result.program, program);
     await new PfePackRegistration(result).validate();
   }
-  // Doublons fusionnés : une seule technologie retenue, toujours acceptée.
+  // Les doublons sont toujours fusionnés lorsqu'une ou plusieurs technologies sont renseignées.
   assert.deepEqual(validatePfePackRegistration({ ...validInput, technologies: ["React", "React"] }).technologies, ["React"]);
-  await assert.rejects(new PfePackRegistration({ ...validatePfePackRegistration(validInput), technologies: [] }).validate(), { name: "ValidationError" });
 });
 
 test("remote requests do not keep an onsite location", () => {
@@ -121,6 +174,7 @@ test("a visitor can never set the follow-up status on the public form", () => {
 test("the model only accepts the shared follow-up statuses", async () => {
   const data = validatePfePackRegistration(validInput);
   await new PfePackRegistration({ ...data, status: "contacted" }).validate();
+  await new PfePackRegistration({ ...data, status: "callback" }).validate();
   await assert.rejects(new PfePackRegistration({ ...data, status: "archived" }).validate(), { name: "ValidationError" });
 });
 
@@ -135,6 +189,7 @@ test("requests saved before the follow-up existed are serialised as new", () => 
 test("the list item contains what the dashboard list needs, and nothing more", () => {
   assert.deepEqual(serializePfePackRegistration(storedRegistration), {
     _id: registrationId,
+    fullName: "Sara Ben Ali",
     firstName: "Sara",
     lastName: "Ben Ali",
     email: "sara@example.com",
@@ -144,17 +199,23 @@ test("the list item contains what the dashboard list needs, and nothing more", (
     technologies: ["React", "Node.js"],
     locationMode: "onsite",
     preferredLocation: "LAC1 – Tunis",
+    appointmentAt: null,
+    appointmentTimeZone: "",
     program: "pfe-pack",
     status: "new",
     statusUpdatedAt: null,
+    callbackAt: null,
     createdAt: storedRegistration.createdAt,
   });
 });
 
-test("the detail serialises the subject, the consent and who changed the status", () => {
+test("the detail serialises the subject, appointment, consent and who changed the status", () => {
   const updatedAt = new Date("2026-11-21T10:00:00Z");
+  const appointmentAt = new Date(Date.now() + 86_400_000);
   const detail = serializePfePackRegistration({
     ...storedRegistration,
+    appointmentAt,
+    appointmentTimeZone: "Africa/Tunis",
     status: "contacted",
     statusUpdatedAt: updatedAt,
     statusUpdatedBy: { _id: adminId, name: "Admin TBF", email: "admin@example.com", password: "hash" },
@@ -163,6 +224,10 @@ test("the detail serialises the subject, the consent and who changed the status"
   assert.equal(detail.consentConfirmed, true);
   assert.equal(detail.status, "contacted");
   assert.equal(detail.statusUpdatedAt, updatedAt);
+  assert.equal(detail.callbackNote, "");
+  assert.equal(detail.callbackScheduledBy, null);
+  assert.equal(detail.appointmentAt, appointmentAt);
+  assert.equal(detail.appointmentTimeZone, "Africa/Tunis");
   assert.deepEqual(detail.statusUpdatedBy, { _id: adminId, name: "Admin TBF" });
   assert.equal("__v" in detail, false);
   assert.equal("updatedAt" in detail, false);
@@ -192,7 +257,7 @@ function stubModel(method, implementation) {
   PfePackRegistration[method] = implementation;
   return () => { PfePackRegistration[method] = original; };
 }
-const query = (result) => ({ populate: () => ({ lean: async () => result }) });
+const query = (result) => ({ populate: () => query(result), lean: async () => result });
 
 test("PATCH /:id/status rejects a bad id or an unknown status before touching the database", async () => {
   let calls = 0;
@@ -201,7 +266,7 @@ test("PATCH /:id/status rejects a bad id or an unknown status before touching th
     const badId = await run(updatePfePackRegistrationStatus, { params: { id: "123" }, body: { status: "new" }, user: { _id: adminId } });
     assert.equal(badId.error.statusCode, 400);
     assert.equal(badId.error.message, "Identifiant de demande invalide.");
-    for (const status of [undefined, "", "archived", ["new"], { $ne: "new" }, 1]) {
+    for (const status of [undefined, "", "archived", "callback", ["new"], { $ne: "new" }, 1]) {
       const result = await run(updatePfePackRegistrationStatus, { params: { id: registrationId.toString() }, body: { status }, user: { _id: adminId } });
       assert.equal(result.error.statusCode, 400, JSON.stringify(status));
       assert.equal(result.error.message, "Statut invalide.");
@@ -236,14 +301,85 @@ test("PATCH /:id/status records who changed the status and when", async () => {
     assert.equal(result.error, undefined);
     assert.equal(received.id, registrationId.toString());
     assert.deepEqual(received.options, { returnDocument: "after", runValidators: true });
-    assert.deepEqual(Object.keys(received.update), ["$set"]);
+    assert.deepEqual(Object.keys(received.update), ["$set", "$unset"]);
     assert.equal(received.update.$set.status, "confirmed");
+    assert.deepEqual(received.update.$unset, {
+      callbackAt: 1,
+      callbackNote: 1,
+      callbackScheduledBy: 1,
+      callbackSentAt: 1,
+      callbackNextAttemptAt: 1,
+      callbackAttempts: 1,
+      callbackClaimedAt: 1,
+    });
     assert.equal(received.update.$set.statusUpdatedBy, adminId);
     assert.ok(received.update.$set.statusUpdatedAt instanceof Date);
     assert.ok(received.update.$set.statusUpdatedAt.getTime() >= before);
     assert.equal(result.body.registration.status, "confirmed");
     assert.deepEqual(result.body.registration.statusUpdatedBy, { _id: adminId, name: "Admin TBF" });
     assert.equal(result.body.registration.subject, "Application de gestion");
+  } finally {
+    restore();
+  }
+});
+
+test("PATCH /:id/callback requires a near-term time and a non-empty note", async () => {
+  let calls = 0;
+  const restore = stubModel("findByIdAndUpdate", () => { calls += 1; return query(null); });
+  try {
+    const invalidId = await run(schedulePfePackCallback, {
+      params: { id: "bad" }, body: { callbackAt: futureAppointment(), note: "Rappeler" }, user: { _id: adminId },
+    });
+    assert.equal(invalidId.error.statusCode, 400);
+    for (const body of [
+      { callbackAt: "not-a-date", note: "Rappeler" },
+      { callbackAt: new Date(Date.now() - 60_000).toISOString(), note: "Rappeler" },
+      { callbackAt: new Date(Date.now() + 48 * 60 * 60_000).toISOString(), note: "Rappeler" },
+      { callbackAt: futureAppointment(), note: " " },
+      { callbackAt: futureAppointment(), note: "x".repeat(501) },
+    ]) {
+      const result = await run(schedulePfePackCallback, {
+        params: { id: registrationId.toString() }, body, user: { _id: adminId },
+      });
+      assert.equal(result.error.statusCode, 400);
+    }
+    assert.equal(calls, 0);
+  } finally {
+    restore();
+  }
+});
+
+test("PATCH /:id/callback records the admin, time and required note", async () => {
+  let received;
+  const callbackAt = new Date(Date.now() + 10 * 60_000);
+  const restore = stubModel("findByIdAndUpdate", (id, update, options) => {
+    received = { id, update, options };
+    return query({
+      ...storedRegistration,
+      ...update.$set,
+      statusUpdatedBy: { _id: adminId, name: "Admin TBF" },
+      callbackScheduledBy: { _id: adminId, name: "Admin TBF" },
+    });
+  });
+  try {
+    const result = await run(schedulePfePackCallback, {
+      params: { id: registrationId.toString() },
+      body: { callbackAt: callbackAt.toISOString(), note: "  Réessayer après le cours  " },
+      user: { _id: adminId },
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(received.id, registrationId.toString());
+    assert.deepEqual(received.options, { returnDocument: "after", runValidators: true });
+    assert.equal(received.update.$set.status, "callback");
+    assert.equal(received.update.$set.statusUpdatedBy, adminId);
+    assert.equal(received.update.$set.callbackScheduledBy, adminId);
+    assert.equal(received.update.$set.callbackAt.toISOString(), callbackAt.toISOString());
+    assert.equal(received.update.$set.callbackNote, "Réessayer après le cours");
+    assert.equal(received.update.$set.callbackSentAt, null);
+    assert.equal(result.body.registration.status, "callback");
+    assert.equal(result.body.registration.callbackNote, "Réessayer après le cours");
+    assert.equal(result.body.registration.callbackAt.toISOString(), callbackAt.toISOString());
+    assert.deepEqual(result.body.registration.callbackScheduledBy, { _id: adminId, name: "Admin TBF" });
   } finally {
     restore();
   }
@@ -289,8 +425,7 @@ test("a Summer Camp request keeps every other rule and still cannot set its stat
   assert.equal(result.program, "summer-camp");
   assert.equal("status" in result, false);
   assert.equal("statusUpdatedBy" in result, false);
-  assert.throws(() => validatePfePackRegistration({ ...validInput, program: "summer-camp", technologies: [] }), { statusCode: 400 });
-  assert.throws(() => validatePfePackRegistration({ ...validInput, program: "summer-camp", consentConfirmed: false }), { statusCode: 400 });
+  assert.doesNotThrow(() => validatePfePackRegistration({ ...minimalInput, program: "summer-camp", technologies: [] }));
 });
 
 test("the model stores the program and only accepts the two programs", async () => {
@@ -326,6 +461,14 @@ test("POST / stores the program and answers with a message for that program", as
 
     assert.deepEqual(created.map((data) => data.program), ["pfe-pack", "summer-camp"]);
     assert.equal("status" in created[1], false);
+
+    const newRequest = await run(createPfePackRegistration, {
+      body: { ...minimalInput, appointmentAt: futureAppointment(), appointmentTimeZone: "Africa/Tunis" },
+    });
+    assert.equal(newRequest.statusCode, 201);
+    assert.equal(created[2].fullName, "Amel Ben Salah");
+    assert.ok(created[2].appointmentAt instanceof Date);
+    assert.equal(created[2].appointmentTimeZone, "Africa/Tunis");
   } finally {
     restore();
   }

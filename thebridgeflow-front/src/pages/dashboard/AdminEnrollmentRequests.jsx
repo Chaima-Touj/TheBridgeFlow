@@ -9,6 +9,7 @@ import ExportMenu from "../../components/common/ExportMenu.jsx";
 import AdminRowActions from "../../components/common/AdminRowActions.jsx";
 import { downloadCSV, exportSingleTablePDF } from "../../utils/exportTable.js";
 import { enrollmentRequestsService } from "../../services/enrollmentRequests.service.js";
+import { pdfExportContext, resolveLocale } from "./candidatures/candidatesUtils.js";
 import "./StudentDashboard.css";
 import "./AdminFormations.css";
 import "./MesDemandes.css";
@@ -27,6 +28,13 @@ const STATUS_LABEL_KEY = {
   "refusée":  "mesDemandes.statusRejected",
 };
 
+/* Valeurs mode en français (enum DB) ; seul l'affichage est traduit */
+const MODE_LABEL_KEY = {
+  "Présentiel": "formationDetail.modeOnsite",
+  "En ligne":   "formationDetail.modeOnline",
+};
+const modeLabel = (mode, t) => (MODE_LABEL_KEY[mode] ? t(MODE_LABEL_KEY[mode]) : mode);
+
 const PAGE_SIZES = [6, 10, 25, 50];
 
 const AVATAR_COLORS = ["#4F46E5", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#0EA5E9", "#EC4899"];
@@ -36,9 +44,9 @@ function avatarColor(name = "") {
   return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
 }
 
-function formatDate(d) {
+function formatDate(d, locale = "fr-FR") {
   if (!d) return "—";
-  return new Date(d).toLocaleDateString("fr-FR");
+  return new Date(d).toLocaleDateString(locale);
 }
 
 function getPageNumbers(current, total) {
@@ -60,38 +68,39 @@ function extractErrorMessage(err, fallback) {
   return err?.response?.data?.message || fallback;
 }
 
-function exportRequestsCSV(rows, t) {
+function exportRequestsCSV(rows, t, locale = "fr-FR") {
   const headers = [
     t("adminDemandes.csvColStudent"), t("adminDemandes.csvColEmail"), t("adminDemandes.colFormation"),
     t("adminDemandes.colMode"), t("adminDemandes.colDate"), t("adminDemandes.colStatus"),
   ];
   const body = rows.map((r) => [
     r.student?.name, r.student?.email, r.formation?.title,
-    r.mode, formatDate(r.createdAt), t(STATUS_LABEL_KEY[r.status] || r.status),
+    modeLabel(r.mode, t), formatDate(r.createdAt, locale), t(STATUS_LABEL_KEY[r.status] || r.status),
   ]);
   downloadCSV(`demandes-inscription-${new Date().toISOString().slice(0, 10)}.csv`, headers, body);
 }
 
-function exportRequestsPDF(rows, t) {
+function exportRequestsPDF(rows, t, locale = "fr-FR") {
   const head = [
     t("adminDemandes.csvColStudent"), t("adminDemandes.colFormation"),
     t("adminDemandes.colMode"), t("adminDemandes.colDate"), t("adminDemandes.colStatus"),
   ];
   const body = rows.map((r) => [
     r.student?.name || "—", r.formation?.title || "—",
-    r.mode || "—", formatDate(r.createdAt), t(STATUS_LABEL_KEY[r.status] || r.status),
+    r.mode ? modeLabel(r.mode, t) : "—", formatDate(r.createdAt, locale), t(STATUS_LABEL_KEY[r.status] || r.status),
   ]);
   exportSingleTablePDF({
     filename: `demandes-inscription-${new Date().toISOString().slice(0, 10)}.pdf`,
     title: t("adminDemandes.pdfTitle"),
-    dateLabel: t("adminFormations.pdfExportedOn", { date: new Date().toLocaleDateString("fr-FR") }),
+    dateLabel: t("adminFormations.pdfExportedOn", { date: new Date().toLocaleDateString(locale) }),
     head,
     body,
   });
 }
 
 export default function AdminEnrollmentRequests() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = resolveLocale(i18n.resolvedLanguage || i18n.language);
 
   const [requests, setRequests] = useState([]);
   const [loading,  setLoading]  = useState(true);
@@ -184,8 +193,8 @@ export default function AdminEnrollmentRequests() {
               </div>
 
               <ExportMenu
-                onExportPDF={() => exportRequestsPDF(filtered, t)}
-                onExportCSV={() => exportRequestsCSV(filtered, t)}
+                onExportPDF={() => { const pdf = pdfExportContext(i18n); exportRequestsPDF(filtered, pdf.t, pdf.locale); }}
+                onExportCSV={() => exportRequestsCSV(filtered, t, locale)}
               />
             </div>
           </div>
@@ -244,10 +253,10 @@ export default function AdminEnrollmentRequests() {
                           <td>
                             <span className="md-chip" style={{ display: "inline-flex" }}>
                               {req.mode === "Présentiel" ? <FiMapPin size={11} /> : <FiMonitor size={11} />}
-                              {req.mode}
+                              {modeLabel(req.mode, t)}
                             </span>
                           </td>
-                          <td>{formatDate(req.createdAt)}</td>
+                          <td>{formatDate(req.createdAt, locale)}</td>
                           <td>
                             <span className={`badge ${STATUS_BADGE[req.status] || "badge-warning"}`}>
                               {t(STATUS_LABEL_KEY[req.status] || "mesDemandes.statusPending")}

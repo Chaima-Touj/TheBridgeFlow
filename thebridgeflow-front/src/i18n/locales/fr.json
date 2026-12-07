@@ -79,12 +79,12 @@
     "university": "Institut / Université",
     "city": "Ville",
     "technologies": "Technologies utilisées",
-    "technologyInstructions": "Sélectionnez les technologies utilisées dans votre PFE. Choisissez-en une ou plusieurs.",
+    "technologyInstructions": "Choisissez les technologies pertinentes pour votre demande si vous le souhaitez. Vous pouvez laisser ce champ vide.",
     "technologyPlaceholder": "Choisir les formations et technologies",
     "addTechnology": "Ajouter",
     "removeTechnologyNamed": "Supprimer {{technology}}",
     "technologyRequired": "Veuillez choisir au moins une technologie.",
-    "technologyMinimum": "{{count}} sélectionnée(s) — 1 minimum",
+    "technologyMinimum": "Technologies sélectionnées : {{count}}",
     "otherTechnology": "Autre",
     "otherTechnologyHint": "Séparez plusieurs technologies par un espace, une virgule, / ou \\.",
     "otherTechnologyRequired": "Écrivez l’autre technologie utilisée, ou décochez « Autre ».",
@@ -108,7 +108,7 @@
     "submitting": "Envoi en cours…",
     "formError": "Impossible d’envoyer ta demande. Réessaie dans un instant.",
     "successTitle": "Demande envoyée !",
-    "successDescription": "Merci pour ton intérêt. Ta demande Pack PFE a bien été transmise à l’équipe.",
+    "successDescription": "Merci pour votre inscription. Votre demande de rendez-vous a été transmise à l’équipe ; elle vous contactera pour confirmer le créneau proposé.",
     "placeholders": {
       "lastName": "Votre nom",
       "firstName": "Votre prénom",
@@ -117,11 +117,27 @@
       "university": "Votre institut / université",
       "city": "Votre ville",
       "otherTechnology": "Vos autres technologies",
-      "customLocation": "Votre lieu de stage souhaité"
+      "customLocation": "Votre lieu de stage souhaité",
+      "fullName": "Votre nom et prénom"
     },
     "locationModeRequired": "Veuillez choisir votre lieu de stage : à distance ou en présentiel.",
     "seoTitle": "Pack PFE : accompagnement de projet de fin d'études | 9antra.tn",
-    "seoDescription": "Pack PFE 9antra.tn : un accompagnement adapté à ton sujet et à tes technologies pour structurer ton projet de fin d'études et préparer ta soutenance."
+    "seoDescription": "Pack PFE 9antra.tn : un accompagnement adapté à ton sujet et à tes technologies pour structurer ton projet de fin d'études et préparer ta soutenance.",
+    "fullName": "Nom et prénom",
+    "contactInstruction": "Pour confirmer votre inscription merci de nous contacter : 58840064",
+    "requiredContactError": "Le nom complet et le numéro de téléphone sont obligatoires.",
+    "appointmentTitle": "Proposez votre rendez-vous",
+    "appointmentDescription": "Choisissez une date et une heure auxquelles vous êtes disponible. Ce créneau est une proposition et devra être confirmé par le responsable.",
+    "appointmentDate": "Date souhaitée",
+    "appointmentTime": "Heure souhaitée",
+    "appointmentTimezone": "Heure locale du rendez-vous ({{timezone}}).",
+    "timezoneUnavailable": "indisponible",
+    "appointmentRequired": "Veuillez choisir une date et une heure.",
+    "appointmentPast": "Choisissez une date et une heure dans le futur.",
+    "timezoneError": "Impossible de déterminer le fuseau horaire de votre appareil. Réessayez ou contactez-nous.",
+    "continueToAppointment": "Continuer",
+    "backToForm": "Retour au formulaire",
+    "confirmAppointment": "Confirmer mon inscription"
   },
   "adminPfePack": {
     "title": "Pack PFE & Summer Camp",
@@ -172,7 +188,27 @@
     },
     "emptyProgramTitle": "Aucune demande {{program}} pour le moment",
     "emptyProgramText": "Les demandes envoyées depuis la page {{program}} apparaîtront ici.",
-    "showAllPrograms": "Afficher tous les programmes"
+    "showAllPrograms": "Afficher tous les programmes",
+    "emailsExport": {
+      "all": "Pack PFE & Summer Camp - adresses e-mail",
+      "pfePack": "Pack PFE - adresses e-mail",
+      "summerCamp": "Summer Camp - adresses e-mail"
+    },
+    "sectionAppointment": "Rendez-vous proposé",
+    "appointmentDateTime": "Date et heure",
+    "appointmentPending": "Ce créneau est en attente de confirmation du responsable.",
+    "scheduleCallback": "Programmer un rappel",
+    "callbackAt": "Heure du rappel",
+    "callbackNote": "Note pour le rappel",
+    "callbackNotePlaceholder": "Pourquoi faut-il rappeler cet étudiant ?",
+    "callbackNoteRequired": "Ajoutez une note pour programmer le rappel.",
+    "callbackPast": "Choisissez une heure valide dans les prochaines 24 heures.",
+    "callbackSave": "Programmer le rappel",
+    "callbackCancel": "Annuler",
+    "callbackScheduled": "Rappel programmé pour {{date}}.",
+    "callbackAtLabel": "Rappel prévu le {{date}}",
+    "callbackNoteLabel": "Note",
+    "callbackTimeHelp": "Si cette heure est déjà passée, le rappel sera programmé demain."
   },
   "events": {
     "badge": "Événements 9antra.tn",
@@ -334,7 +370,21 @@
     "participantStatus": "Statut",
     "registrationStatuses": { "registered": "Inscrit", "cancelled": "Annulé" },
     "noParticipants": "Aucune inscription pour cet événement.",
-    "seoDescription": "Découvrez les événements de la communauté 9antra.tn : ateliers, sessions en ligne et rencontres. Consultez le programme et inscrivez-vous en ligne."
+    "seoDescription": "Découvrez les événements de la communauté 9antra.tn : ateliers, sessions en ligne et rencontres. Consultez le programme et inscrivez-vous en ligne.",
+    "categorySuggestions": {
+      "workshop": "Workshop",
+      "conference": "Conférence",
+      "seminar": "Séminaire",
+      "webinar": "Webinaire",
+      "hackathon": "Hackathon",
+      "networking": "Networking",
+      "ceremony": "Cérémonie",
+      "openDay": "Journée portes ouvertes",
+      "recruitment": "Recrutement",
+      "orientation": "Orientation",
+      "other": "Autre",
+      "iot": "IoT & Systèmes Embarqués"
+    }
   },
   "formationDetail": {
     "monthFallback": "Mois {{n}}",
@@ -398,7 +448,9 @@
     "ctaTitle": "Prêt à démarrer votre carrière ?",
     "ctaSubtitle": "Rejoignez des milliers d'étudiants qui ont transformé leur parcours avec 9antra.tn.",
     "ctaBtn": "S'inscrire maintenant",
-    "ctaLogin": "Se connecter pour s'inscrire"
+    "ctaLogin": "Se connecter pour s'inscrire",
+    "levelBeginnerIntermediate": "Débutant à Intermédiaire",
+    "levelIntermediateAdvanced": "Intermédiaire à Avancé"
   },
   "news": {
     "badge": "Actualités",
@@ -434,7 +486,11 @@
     "week": "Sem.",
     "loginToEnroll": "Se connecter",
     "free": "Gratuit",
-    "curriculum": "Programme"
+    "curriculum": "Programme",
+    "whatsappPrefill": "Bonjour, je suis intéressé(e) par la formation {{title}}.\nJ'aimerais savoir :\n- En quoi consiste exactement cette formation ?\n- Comment puis-je m'inscrire ?\n- Quel est le tarif et la durée ?",
+    "supervisionSessions_one": "{{count}} session d'encadrement",
+    "supervisionSessions_other": "{{count}} sessions d'encadrement",
+    "standardPrice": "Ancien prix : {{price}}"
   },
   "common": {
     "loading": "Chargement...",
@@ -447,7 +503,11 @@
     "back": "Retour",
     "clearSearch": "Effacer la recherche",
     "whatsappPrefill": "Bonjour, bienvenue chez 9antra.tn !\n- Je suis intéressé(e) par votre plateforme, pouvez-vous m'en dire plus ?\n- Qu'est-ce que 9antra.tn exactement ?\n- Quelles formations proposez-vous ?",
-    "skipToContent": "Aller au contenu principal"
+    "skipToContent": "Aller au contenu principal",
+    "retry": "Réessayer",
+    "optional": "Facultatif",
+    "chooseLanguage": "Choisir une langue",
+    "actions": "Actions"
   },
   "sidebar": {
     "roles": {
@@ -580,7 +640,13 @@
         "panelName": "SAGE",
         "inputPlaceholder": "Posez votre question...",
         "suggestionText": "La préparation d'aujourd'hui fait le succès de demain."
-      }
+      },
+      "daysAgo_one": "Il y a {{count}} j.",
+      "daysAgo_other": "Il y a {{count}} j.",
+      "aiBadge": "IA",
+      "profileComplete": "Complet",
+      "responsesReceived": "{{received}} réponses reçues sur {{total}}",
+      "imminentAlertLabel": "Entretien imminent :"
     },
     "admin": {
       "placeholderSubtitle": "Cette section arrive bientôt",
@@ -715,7 +781,8 @@
     "domainLabel": "Domaine",
     "internsLabel": "Stagiaires",
     "salaryLabel": "Rémunération",
-    "salarySuffix": "DT/mois"
+    "salarySuffix": "DT/mois",
+    "notFoundDesc": "L'offre que vous cherchez n'existe plus ou a été supprimée."
   },
   "apply": {
     "title": "Postuler à l'offre",
@@ -759,7 +826,8 @@
     "coverLetterAdd": "Joindre une lettre de motivation",
     "cvProfileUsed": "Ce CV sera envoyé avec votre candidature.",
     "cvWillBeSaved": "Ce CV sera aussi enregistré dans votre profil pour vos prochaines candidatures.",
-    "cvProfileSaved": "Votre CV a été ajouté à votre profil."
+    "cvProfileSaved": "Votre CV a été ajouté à votre profil.",
+    "errorSubmit": "Erreur lors de l'envoi de la candidature."
   },
   "applications": {
     "title": "Mes candidatures",
@@ -797,7 +865,9 @@
     "timeline": "Progression",
     "timelineSubmitted": "Candidature envoyée",
     "timelineReview": "En cours d'examen",
-    "timelineDecision": "Décision finale"
+    "timelineDecision": "Décision finale",
+    "resultsCount_one": "{{shown}} / {{count}} candidature",
+    "resultsCount_other": "{{shown}} / {{count}} candidatures"
   },
   "interviews": {
     "title": "Mes entretiens",
@@ -881,7 +951,16 @@
     "existingConversation": "Conversation existante",
     "attachment": "Pièce jointe",
     "emoji": "Emoji",
-    "inputHint": "Entrée pour envoyer · Maj+Entrée pour la ligne"
+    "inputHint": "Entrée pour envoyer · Maj+Entrée pour la ligne",
+    "statAdmins": "Administrateurs",
+    "tabAdmin": "Contacter l'administration",
+    "file": "Fichier",
+    "fileTooLarge": "Fichier trop volumineux (max 10 MB)",
+    "fileTypeUnsupported": "Type non supporté. Acceptés : PDF, DOC, DOCX, PNG, JPG",
+    "fileUploadFailed": "Échec de l'envoi du fichier",
+    "timeMinutes": "{{count}} min",
+    "timeHours": "{{count}}h",
+    "timeDays": "{{count}}j"
   },
   "notifications": {
     "title": "Centre de notifications",
@@ -913,7 +992,129 @@
     "unreadBadge": "Nouveau",
     "viewLink": "Voir",
     "loadMore": "Charger plus",
-    "loadingMore": "Chargement..."
+    "loadingMore": "Chargement...",
+    "reset": "Réinitialiser",
+    "resultsCount_one": "{{shown}} / {{count}} notification",
+    "resultsCount_other": "{{shown}} / {{count}} notifications",
+    "items": {
+      "applicationSent": {
+        "title": "Candidature envoyée",
+        "message": "Votre candidature pour l'offre \"{{offerTitle}}\" a bien été transmise."
+      },
+      "applicationNew": {
+        "title": "Nouvelle candidature",
+        "message": "{{studentName}} a postulé à l'offre \"{{offerTitle}}\"."
+      },
+      "applicationStatus": {
+        "title": "Mise à jour de candidature",
+        "messageAccepted": "Bonne nouvelle ! Ta candidature pour \"{{offerTitle}}\" a été acceptée.",
+        "messageRejected": "Ta candidature pour \"{{offerTitle}}\" n'a pas été retenue cette fois.",
+        "messageInReview": "Ta candidature pour \"{{offerTitle}}\" est en cours d'examen."
+      },
+      "enrollmentCancelled": {
+        "title": "Inscription annulée",
+        "message": "Votre inscription à \"{{formationTitle}}\" a été annulée par l'administration."
+      },
+      "enrollmentNew": {
+        "title": "Nouvelle inscription à une formation",
+        "message": "{{studentName}} est maintenant inscrit à la formation \"{{formationTitle}}\"."
+      },
+      "enrollmentConfirmed": {
+        "title": "Inscription confirmée",
+        "message": "Votre inscription à \"{{formationTitle}}\" est confirmée."
+      },
+      "enrollmentRequestNew": {
+        "title": "Nouvelle demande d'inscription",
+        "message": "{{studentName}} a demandé l'inscription à la formation \"{{formationTitle}}\"."
+      },
+      "enrollmentRequestAccepted": {
+        "title": "Demande d'inscription acceptée",
+        "message": "Votre demande d'inscription à \"{{formationTitle}}\" a été acceptée."
+      },
+      "enrollmentRequestRejected": {
+        "title": "Demande d'inscription refusée",
+        "message": "Votre demande d'inscription à \"{{formationTitle}}\" n'a pas été retenue."
+      },
+      "contactMessageNew": {
+        "title": "Nouveau message depuis le site"
+      },
+      "participationRequestNew": {
+        "title": "Nouvelle demande de participation"
+      },
+      "eventPublished": {
+        "title": "Un nouvel événement est disponible !",
+        "message": "Un nouvel événement vient d'être publié : \"{{eventTitle}}\"."
+      },
+      "eventRecordingAvailable": {
+        "title": "Enregistrement disponible",
+        "message": "L'enregistrement de l'événement \"{{eventTitle}}\" est maintenant disponible."
+      },
+      "eventCancelled": {
+        "title": "Événement annulé",
+        "message": "L'événement \"{{eventTitle}}\" a été annulé."
+      },
+      "eventUpdated": {
+        "title": "Mise à jour d'un événement",
+        "message": "Les informations de l'événement \"{{eventTitle}}\" ont changé."
+      },
+      "eventRegistrationConfirmed": {
+        "title": "Votre participation est confirmée",
+        "message": "Votre participation à l'événement \"{{eventTitle}}\" a bien été enregistrée."
+      },
+      "eventRegistrationConfirmedLegacy": {
+        "title": "Inscription à l'événement confirmée",
+        "message": "Votre inscription à \"{{eventTitle}}\" est confirmée."
+      },
+      "eventRegistrationNew": {
+        "title": "Nouvelle participation à un événement",
+        "message": "{{studentName}} vient de participer à l'événement \"{{eventTitle}}\"."
+      },
+      "eventRegistrationCancelled": {
+        "title": "Participation annulée",
+        "message": "Votre participation à l'événement \"{{eventTitle}}\" a été annulée."
+      },
+      "eventRegistrationCancelledAdmin": {
+        "title": "Participation annulée",
+        "message": "{{studentName}} a annulé sa participation à l'événement \"{{eventTitle}}\"."
+      },
+      "interviewProposed": {
+        "title": "Entretien proposé",
+        "messageOnline": "Nous vous proposons un entretien le {{date}} à {{time}} en ligne. Merci de confirmer votre disponibilité.",
+        "messageOnsite": "Nous vous proposons un entretien le {{date}} à {{time}} en présentiel. Merci de confirmer votre disponibilité.",
+        "meetLink": "Rejoindre Google Meet : {{url}}"
+      },
+      "interviewStatus": {
+        "titleConfirmed": "Entretien confirmé",
+        "titleCancelled": "Entretien annulé",
+        "titleCompleted": "Entretien terminé",
+        "messageAdminConfirmed": "L'administration a confirmé l'entretien pour l'offre \"{{offerTitle}}\".",
+        "messageAdminCancelled": "L'administration a annulé l'entretien pour l'offre \"{{offerTitle}}\".",
+        "messageAdminCompleted": "L'administration a mis à jour l'entretien pour l'offre \"{{offerTitle}}\".",
+        "messageStudentConfirmed": "{{studentName}} a confirmé l'entretien pour l'offre \"{{offerTitle}}\".",
+        "messageStudentCancelled": "{{studentName}} a annulé l'entretien pour l'offre \"{{offerTitle}}\".",
+        "messageStudentCompleted": "{{studentName}} a mis à jour l'entretien pour l'offre \"{{offerTitle}}\".",
+        "studentFallback": "L'étudiant"
+      },
+      "ceremonyWinner": {
+        "title": "🏆 Vous avez gagné la Cérémonie !",
+        "message": "Félicitations, votre projet \"{{projectTitle}}\" a remporté la Cérémonie {{edition}} !"
+      },
+      "ceremonyResults": {
+        "title": "Résultats de la Cérémonie",
+        "message": "La Cérémonie {{edition}} est terminée — le projet gagnant est \"{{projectTitle}}\"."
+      },
+      "messageNew": {
+        "title": "Nouveau message de {{senderName}}"
+      },
+      "newsletterSubscriber": {
+        "title": "Nouvel abonné à la newsletter",
+        "message": "{{email}} s'est abonné à la newsletter."
+      },
+      "pfePackCallbackReminder": {
+        "title": "Rappel étudiant à effectuer",
+        "message": "Il est temps de rappeler {{studentName}} pour {{program}}, le {{date}} à {{time}}. Note : {{note}}"
+      }
+    }
   },
   "profile": {
     "edit": "Modifier le profil",
@@ -1107,7 +1308,14 @@
     "contactError": "Le message n'a pas pu être envoyé. Veuillez réessayer.",
     "footerContact": "Contact",
     "aboutSeoDescription": "Découvrez 9antra.tn : formations pratiques, offres de stage et accompagnement PFE pour aider les étudiants à construire leur parcours professionnel.",
-    "contactSeoDescription": "Une question sur une formation, un stage ou le Pack PFE ? Contactez l'équipe 9antra.tn par formulaire, e-mail ou téléphone, à Tunis ou à Sousse."
+    "contactSeoDescription": "Une question sur une formation, un stage ou le Pack PFE ? Contactez l'équipe 9antra.tn par formulaire, e-mail ou téléphone, à Tunis ou à Sousse.",
+    "categoriesPrev": "Catégories précédentes",
+    "categoriesNext": "Catégories suivantes",
+    "techMarqueePlay": "Relancer le défilement des technologies",
+    "techMarqueePause": "Mettre en pause le défilement des technologies",
+    "heroVideoPlay": "Lire la vidéo d'arrière-plan",
+    "heroVideoPause": "Mettre en pause la vidéo d'arrière-plan",
+    "socialLinks": "Réseaux sociaux"
   },
   "settings": {
     "pageTitle": "Paramètres",
@@ -1225,7 +1433,14 @@
       "technologies": "Technologies préférées",
       "technologiesPlaceholder": "Ex: React, Node.js… (Entrée pour ajouter)",
       "save": "Enregistrer",
-      "saving": "Enregistrement…"
+      "saving": "Enregistrement…",
+      "typeOptions": {
+        "stage": "Stage",
+        "pfe": "PFE",
+        "alternance": "Alternance",
+        "cdi": "CDI",
+        "cdd": "CDD"
+      }
     },
     "danger": {
       "title": "Zone Danger",
@@ -1285,7 +1500,8 @@
     "submitBtn": "Envoyer la demande",
     "submitting": "Envoi en cours…",
     "toastSuccess": "Demande envoyée ! On vous contactera bientôt.",
-    "freePreview": "Aperçu gratuit"
+    "freePreview": "Aperçu gratuit",
+    "pageTitleFallback": "Formation"
   },
   "mesDemandes": {
     "title": "Mes demandes",
@@ -1312,7 +1528,9 @@
     "fullscreen": "Plein écran",
     "supervisionSessions": "Sessions d'encadrement",
     "openExternal": "Ouvrir dans un nouvel onglet",
-    "openExternalHint": "Ouvrir dans un nouvel onglet pour une lecture fluide"
+    "openExternalHint": "Ouvrir dans un nouvel onglet pour une lecture fluide",
+    "loadingSlow": "Le chargement prend plus de temps que prévu.",
+    "thirdPartyCookies": "Cela peut arriver si votre navigateur bloque les cookies tiers (ex : navigation privée)."
   },
   "register": {
     "title": "Créer un compte",
@@ -1513,6 +1731,25 @@
       "deleteFailed": "Impossible de supprimer cette offre.",
       "statusUpdateFailed": "Impossible de mettre à jour le statut.",
       "loadFailed": "Impossible de charger les offres."
+    },
+    "translations": {
+      "legend": "Traductions (facultatif)",
+      "fr": {
+        "title": "Titre (français)",
+        "description": "Description (français)",
+        "domain": "Domaine (français)",
+        "location": "Lieu (français)",
+        "duration": "Durée (français)",
+        "skills": "Compétences (français, séparées par des virgules)"
+      },
+      "en": {
+        "title": "Titre (anglais)",
+        "description": "Description (anglais)",
+        "domain": "Domaine (anglais)",
+        "location": "Lieu (anglais)",
+        "duration": "Durée (anglais)",
+        "skills": "Compétences (anglais, séparées par des virgules)"
+      }
     }
   },
   "adminNews": {
@@ -1577,7 +1814,13 @@
     "create": "Créer",
     "editArticleTitle": "Modifier — {{title}}",
     "deleteArticleTitle": "Supprimer l'actualité",
-    "confirmDeleteQuestion": "Voulez-vous vraiment supprimer"
+    "confirmDeleteQuestion": "Voulez-vous vraiment supprimer",
+    "ctaUrlPlaceholder": "/formations ou https://...",
+    "categorySuggestions": {
+      "events": "Événements",
+      "summerCamp": "Summer Camp",
+      "education": "Éducation"
+    }
   },
   "adminNewsletter": {
     "title": "Abonnés à la newsletter",
@@ -1791,7 +2034,8 @@
       "createFailed": "Impossible de créer cet utilisateur.",
       "nameEmailRequired": "Nom et email requis.",
       "passwordTooShort": "Le mot de passe doit contenir au moins 6 caractères."
-    }
+    },
+    "emptyExport": "Aucun utilisateur à exporter."
   },
   "adminCandidatures": {
     "profile": { "title": "Détails de la candidature et de l’étudiant", "studentDetails": "Profil de l’étudiant", "applicationDetails": "Candidature", "name": "Nom complet", "email": "Email", "phone": "Téléphone", "university": "Université", "specialty": "Spécialité", "gender": "Genre", "bio": "À propos", "education": "Formation", "experience": "Expérience", "skills": "Compétences", "languages": "Langues", "socialLinks": "Liens professionnels", "offer": "Offre", "company": "Entreprise", "status": "Statut", "submitted": "Date de candidature", "applicationNote": "Note liée à la candidature", "cv": "CV", "coverLetter": "Lettre de motivation", "openDocument": "Ouvrir le document", "notProvided": "Non renseigné" },
@@ -1826,7 +2070,9 @@
       "interviewFailed": "Impossible de proposer l'entretien.",
       "decisionFailed": "Impossible de traiter cette candidature.",
       "dateRequired": "La date et l'heure sont requises."
-    }
+    },
+    "interviewDefaultMessageOnline": "Nous vous proposons un entretien le {{date}} à {{time}} en ligne. Merci de confirmer votre disponibilité.",
+    "interviewDefaultMessageOnsite": "Nous vous proposons un entretien le {{date}} à {{time}} en présentiel. Merci de confirmer votre disponibilité."
   },
   "adminDemandes": {
     "pageSubtitle": "Gérer les demandes d'inscription aux formations",
@@ -2175,7 +2421,8 @@
       "levelRequired": "Niveau requis",
       "languageNameRequired": "La langue est requise",
       "urlInvalid": "URL invalide"
-    }
+    },
+    "emailPlaceholder": "email@exemple.com"
   },
   "verifyEmail": {
     "title": "Vérifiez votre email",
@@ -2192,7 +2439,8 @@
     "resending": "Envoi...",
     "resendCountdown": "Renvoyer dans {{count}}s",
     "resendBtn": "Renvoyer un code",
-    "backToLogin": "Retour à la connexion"
+    "backToLogin": "Retour à la connexion",
+    "digitLabel": "Chiffre {{index}} sur {{total}} du code"
   },
   "forgotPassword": {
     "title": "Mot de passe oublié",
@@ -2234,7 +2482,9 @@
     "timeHoursAgo": "Il y a {{count}}h",
     "deleteTitle": "Supprimer la notification",
     "deleteWarning": "Cette notification sera définitivement supprimée.",
-    "deleteError": "Impossible de supprimer cette notification."
+    "deleteError": "Impossible de supprimer cette notification.",
+    "timeMinutesAgo_one": "Il y a {{count}} min",
+    "timeMinutesAgo_other": "Il y a {{count}} min"
   },
   "tarifs": {
     "badge": "Tarifs",
@@ -2449,7 +2699,9 @@
         "Cochez chaque semaine complétée pour mettre à jour votre progression",
         "Consultez votre avancement global depuis le tableau de bord"
       ]
-    }
+    },
+    "seoTitle": "Guides & tutoriels — {{brand}}",
+    "seoDescription": "Des guides pratiques pour bien démarrer sur {{brand}} : créer son compte, postuler à une offre, suivre une formation."
   },
   "aide": {
     "badge": "Aide",
@@ -2473,7 +2725,9 @@
     },
     "contactTitle": "Besoin d'aide supplémentaire ?",
     "contactSub": "Notre équipe vous répond rapidement.",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "seoTitle": "Aide & FAQ — {{brand}}",
+    "seoDescription": "Besoin d'aide ? Retrouvez les réponses aux questions fréquentes sur {{brand}} ou contactez notre équipe."
   },
   "legal": {
     "badge": "Légal",
@@ -2607,7 +2861,12 @@
     "archiveProjectCount_one": "{{count}} projet",
     "archiveProjectCount_other": "{{count}} projets",
     "archiveTotalVotes_one": "{{count}} vote au total",
-    "archiveTotalVotes_other": "{{count}} votes au total"
+    "archiveTotalVotes_other": "{{count}} votes au total",
+    "archivesSeoTitle": "Archives Cérémonie | {{brand}}",
+    "archivesSeoDescription": "Consultez les éditions précédentes de la Cérémonie {{brand}} et leurs projets primés.",
+    "archiveDetailSeoTitle": "Cérémonie {{edition}} — Archives | {{brand}}",
+    "archiveDetailSeoDescription": "Découvrez les projets de la Cérémonie {{edition}} chez {{brand}}.",
+    "projectSeoTitle": "{{title}} — Cérémonie | {{brand}}"
   },
   "myCeremonyProjects": {
     "pageTitle": "Mes projets — Cérémonie",
@@ -3123,7 +3382,8 @@
     "pickerLabel": "Statut de suivi",
     "updatedBy": "Modifié par {{name}} le {{date}}",
     "updated": "Statut mis à jour : {{status}}.",
-    "updateError": "Le statut n'a pas pu être modifié. Réessayez."
+    "updateError": "Le statut n'a pas pu être modifié. Réessayez.",
+    "callback": "Rappeler"
   },
   "summerCamp": {
     "eyebrow": "Summer Camp · 9antra.tn",
@@ -3146,8 +3406,8 @@
     "ctaDescription": "Partage tes objectifs et les technologies qui t’intéressent : l’équipe pourra découvrir ton besoin.",
     "formTitle": "Demande d’information — Summer Camp",
     "formNotice": "Ce formulaire concerne uniquement le Summer Camp. Il ne crée pas de compte 9antra.tn.",
-    "technologyInstructions": "Sélectionnez les technologies que vous souhaitez pratiquer pendant le Summer Camp. Choisissez-en une ou plusieurs.",
-    "successDescription": "Merci pour ton intérêt. Ta demande Summer Camp a bien été transmise à l’équipe.",
+    "technologyInstructions": "Choisissez les technologies pertinentes pour votre demande si vous le souhaitez. Vous pouvez laisser ce champ vide.",
+    "successDescription": "Merci pour votre inscription. Votre demande de rendez-vous a été transmise à l’équipe ; elle vous contactera pour confirmer le créneau proposé.",
     "seoTitle": "Summer Camp : ton stage d'été accompagné | 9antra.tn",
     "seoDescription": "Summer Camp 9antra.tn : profite de l’été pour te former, pratiquer et développer tes compétences techniques avec un accompagnement adapté à tes objectifs."
   },
@@ -3216,11 +3476,703 @@
       "zoomOut": "Réduire le zoom",
       "zoomIn": "Augmenter le zoom",
       "page": "Page {{page}}"
+    },
+    "admin": {
+      "title": "Présentations & rapports",
+      "subtitle": "Gérez les documents visibles sur le site et suivez les téléchargements.",
+      "lead": "Les documents sont publiés uniquement après votre validation.",
+      "addDocument": "Ajouter un document",
+      "tabs": {
+        "label": "Types de documents",
+        "presentations": "Présentations",
+        "reports": "Rapports",
+        "downloads": "Téléchargements"
+      },
+      "errors": {
+        "generic": "Une erreur est survenue."
+      },
+      "notices": {
+        "savedPublished": "Le document est enregistré et publié.",
+        "savedDraft": "Le document est enregistré en brouillon (non visible sur le site).",
+        "draftAutoSaved": "Brouillon enregistré automatiquement : cliquez sur sa carte pour continuer.",
+        "unpublished": "Le document n’est plus publié.",
+        "published": "Le document est publié.",
+        "deleted": "Le document a été supprimé."
+      },
+      "search": {
+        "label": "Rechercher les documents",
+        "placeholder": "Rechercher par titre, entreprise ou technologie…"
+      },
+      "list": {
+        "loading": "Chargement des documents…",
+        "emptyTitle": "Aucun document ajouté",
+        "emptyText": "Ajoutez les présentations et rapports à publier sur le site.",
+        "noResultsText": "Modifiez votre recherche."
+      },
+      "card": {
+        "published": "Publié",
+        "draft": "Brouillon",
+        "untitledDraft": "Brouillon sans titre",
+        "metaMissing": "Université et année non renseignées",
+        "edit": "Modifier",
+        "continue": "Continuer",
+        "actionsFor": "Actions pour {{title}}",
+        "actionsForUntitled": "Actions pour le brouillon sans titre",
+        "publish": "Publier",
+        "unpublish": "Dépublier",
+        "moveFirst": "Mettre en premier",
+        "moveUp": "Avancer",
+        "moveDown": "Reculer",
+        "delete": "Supprimer"
+      },
+      "downloadsCount_one": "{{count}} téléchargement",
+      "downloadsCount_other": "{{count}} téléchargements",
+      "downloads": {
+        "filterLabel": "Filtrer par document",
+        "exportCsv": "Exporter CSV",
+        "loading": "Chargement des téléchargements…",
+        "emptyTitle": "Aucun téléchargement",
+        "emptyText": "Les téléchargements enregistrés s’afficheront ici.",
+        "colUser": "Utilisateur",
+        "colEmail": "Email",
+        "colDocument": "Document",
+        "colType": "Type",
+        "colDate": "Date et heure (Tunis)",
+        "deletedDocument": "Document supprimé",
+        "previous": "Précédent",
+        "next": "Suivant",
+        "pageOf": "Page {{page}} / {{pages}}",
+        "csvName": "Nom",
+        "csvDate": "Date et heure (Africa/Tunis)"
+      },
+      "modal": {
+        "edit": "Modifier le document",
+        "continueDraft": "Continuer le brouillon"
+      },
+      "leave": {
+        "title": "Quitter sans enregistrer ?",
+        "description": "Ce document est publié : vos modifications ne seront pas enregistrées si vous quittez maintenant.",
+        "consequence": "Le document publié reste tel qu’il était.",
+        "confirm": "Quitter sans enregistrer",
+        "cancel": "Continuer l’édition"
+      },
+      "remove": {
+        "title": "Supprimer le document ?",
+        "description": "Le document ne sera plus accessible sur le site :",
+        "consequence": "Cette action est définitive.",
+        "deleting": "Suppression…"
+      },
+      "autosave": {
+        "saving": "Enregistrement du brouillon…",
+        "error": "Brouillon non enregistré : {{message}}",
+        "savedAt": "Brouillon enregistré à {{time}}",
+        "saved": "Brouillon : vos modifications sont enregistrées automatiquement.",
+        "idle": "Vos saisies sont enregistrées automatiquement en brouillon : vous pourrez reprendre plus tard."
+      },
+      "editor": {
+        "documentStep": "1. Le document",
+        "documentLead": "Choisissez le rapport ou la présentation en PDF depuis l’ordinateur : le titre, l'université, l'année, l'entreprise, le domaine, les technologies et le résumé se remplissent automatiquement. Vérifiez-les avant de publier.",
+        "sourceLabel": "Source du document",
+        "sourceDrive": "Lien Google Drive",
+        "sourceUpload": "Depuis l’ordinateur",
+        "driveLabel": "Lien Google Drive, Docs ou Slides",
+        "driveHelp": "Pour une présentation PowerPoint, exportez-la en PDF ou utilisez un lien Google Slides. Le remplissage automatique des champs fonctionne seulement avec un PDF choisi depuis l’ordinateur.",
+        "cancelUpload": "Annuler l’envoi",
+        "replace": "Remplacer",
+        "choose": "Choisir un PDF ou une vidéo",
+        "formats": "PDF ≤ 80 Mo · MP4, WebM ou MOV ≤ 300 Mo",
+        "fileTooLarge": "Le PDF est limité à 80 Mo et les vidéos à 300 Mo.",
+        "fileTypeInvalid": "Choisissez un PDF ou une vidéo MP4, WebM ou MOV.",
+        "autoFilledBadge": "Rempli depuis le rapport",
+        "infoStep": "2. Les informations",
+        "thumbnailStep": "Miniature de la carte",
+        "thumbnailLabel": "Lien d’image Drive ou image depuis le PC",
+        "thumbnailAuto": "Miniature extraite automatiquement du document",
+        "publish": "Publier ce document",
+        "publishHelp": "Seuls les documents publiés sont visibles sur le site. Sans cette case, le document reste un brouillon.",
+        "saving": "Enregistrement…",
+        "errors": {
+          "uploadInProgress": "Attendez la fin de l’envoi du fichier.",
+          "titleRequired": "Ajoutez un titre avant de publier ce document.",
+          "mediaRequired": "Ajoutez le document (lien Google Drive ou fichier depuis l’ordinateur) avant de publier.",
+          "empty": "Le formulaire est vide."
+        }
+      },
+      "reading": {
+        "reading": "Lecture du document… les champs vides vont se remplir automatiquement.",
+        "done_one": "{{count}} champ rempli à partir du document : vérifiez-les avant de publier.",
+        "done_other": "{{count}} champs remplis à partir du document : vérifiez-les avant de publier.",
+        "nothingToFill": "Document lu : aucun champ vide à compléter.",
+        "noText": "Ce PDF ne contient pas de texte lisible (document scanné ?) : remplissez les champs à la main.",
+        "failed": "Lecture automatique impossible : {{message}} Remplissez les champs à la main."
+      },
+      "fields": {
+        "title": "Titre",
+        "titleRequired": "(obligatoire pour publier)",
+        "university": "Université / école",
+        "company": "Entreprise d’accueil",
+        "summary": "Résumé",
+        "technologies": "Technologies",
+        "technologiesPlaceholder": "Ex. : Angular 12, Spring Boot, JWT, MySQL",
+        "technologiesHint": "Collez une liste séparée par des virgules ou tapez une technologie puis Entrée : chaque élément devient une étiquette."
+      }
     }
   },
   "googleAuth": {
     "continue": "Continuer avec Google",
     "unavailable": "Connexion Google bientôt disponible",
     "error": "Connexion Google impossible. Réessayez."
+  },
+  "tagListInput": {
+    "added_one": "{{count}} technologie ajoutée",
+    "added_other": "{{count}} technologies ajoutées",
+    "duplicates_one": "{{count}} déjà présente",
+    "duplicates_other": "{{count}} déjà présentes",
+    "tooLong_one": "{{count}} trop longue ({{max}} caractères max.)",
+    "tooLong_other": "{{count}} trop longues ({{max}} caractères max.)",
+    "overLimit_one": "limite de {{max}} atteinte : {{count}} non ajoutée",
+    "overLimit_other": "limite de {{max}} atteinte : {{count}} non ajoutées",
+    "removed": "« {{tag}} » retirée",
+    "removeTag": "Retirer {{tag}}",
+    "max": "Maximum {{max}}",
+    "addAnother": "Ajouter une autre…",
+    "add": "Ajouter",
+    "separator": " · "
+  },
+  "eventFeedbackPreview": {
+    "documentTitle": "Aperçu feedback événement — {{brand}}",
+    "homeAria": "{{brand}}, accueil",
+    "viewSwitchLabel": "Aperçu selon le profil",
+    "studentView": "Vue étudiant",
+    "adminView": "Vue admin",
+    "interactiveBadge": "Aperçu interactif",
+    "remindersBanner": "Les rappels par email sont prévus 24h et 6h avant l’événement.",
+    "emailPreviewButton": "Aperçu email",
+    "prompt": {
+      "title": "Vous avez participé à cet événement ?",
+      "text": "Votre retour ne prend qu’une minute.",
+      "button": "Évaluer l’événement"
+    },
+    "afterEmail": {
+      "title": "Un email de feedback sera aussi envoyé après l’événement.",
+      "text": "Le bouton dans l’email ouvre le même formulaire, sans créer un doublon.",
+      "button": "Voir l’email"
+    },
+    "footer": "Maquette de validation — données de démonstration uniquement",
+    "ratingGroup": "Évaluation",
+    "star_one": "{{count}} étoile",
+    "star_other": "{{count}} étoiles",
+    "hero": {
+      "ended": "Événement terminé",
+      "thanks": "Merci d’avoir participé. Votre expérience aide notre équipe à rendre les prochains événements encore meilleurs.",
+      "giveFeedback": "Donner mon avis"
+    },
+    "about": "À propos de l’événement",
+    "aboutEyebrow": "Retour sur l’événement",
+    "detailsLabel": "Détails de l'événement",
+    "timeLabel": "Horaire",
+    "infoLinkTitle": "Retrouver les informations de l’événement",
+    "infoLinkText": "Consulter le lieu et les détails pratiques",
+    "verifiedEyebrow": "Avis vérifiés",
+    "verifiedAria": "Avis publié par un participant",
+    "locationEyebrow": "Nous trouver",
+    "locationTitle": "Le lieu de l’événement",
+    "openMaps": "Ouvrir dans Maps",
+    "mapTitle": "Carte de {{place}}",
+    "form": {
+      "title": "Votre avis compte",
+      "intro": "Partagez votre expérience de l’événement avec notre équipe.",
+      "photo": "Votre photo",
+      "photoAlt": "Aperçu de votre photo",
+      "formats": "JPG, PNG ou WEBP",
+      "change": "Changer",
+      "browse": "Parcourir",
+      "commentPlaceholder": "Qu’avez-vous pensé de cet événement ?",
+      "photoError": "Impossible de lire cette image.",
+      "previewNote": "Mode aperçu : rien ne sera envoyé ou enregistré."
+    },
+    "thanks": {
+      "title": "Merci pour votre feedback !",
+      "heading": "Votre avis a bien été pris en compte",
+      "text": "Merci de contribuer à améliorer les prochains événements {{brand}}.",
+      "continue": "Continuer"
+    },
+    "email": {
+      "afterTitle": "Email après l’événement",
+      "reminderTitle": "Rappel avant l’événement",
+      "subject": "Objet",
+      "disclaimer": "Aperçu uniquement — aucun email ne sera envoyé."
+    },
+    "admin": {
+      "eyebrow": "Espace administration",
+      "title": "Feedback des événements",
+      "intro": "Consultez les avis envoyés après les événements {{brand}}.",
+      "download": "Télécharger ({{count}})",
+      "received_one": "{{count}} avis reçu",
+      "received_other": "{{count}} avis reçus",
+      "selectFeedback": "Sélectionner le feedback de {{name}}",
+      "published": "Publié sur la page",
+      "notPublished": "Pas encore publié",
+      "empty": "Aucun avis n’a encore été reçu pour cet événement.",
+      "demoNote": "Données de démonstration — ces avis ne sont pas enregistrés."
+    },
+    "justNow": "À l’instant",
+    "csv": {
+      "name": "Nom",
+      "date": "Date",
+      "rating": "Note",
+      "feedback": "Feedback"
+    }
+  },
+  "imageUpload": {
+    "readError": "Impossible de lire le fichier sélectionné.",
+    "invalidImage": "Fichier image invalide ou corrompu."
+  },
+  "mediaUpload": {
+    "unconfirmed": "L'envoi s'est terminé sans confirmation du serveur."
+  },
+  "apiMessages": {
+    "events": {
+      "fieldDepasseLongueurMaximaleAutorisee": "{{field}} dépasse la longueur maximale autorisée.",
+      "fieldDoitChaine": "{{field}} doit être une chaîne.",
+      "annulezAbordEvenementVenirAvant": "Annulez d'abord un événement à venir avant de l'archiver.",
+      "aucunChampEvenementValideModifier": "Aucun champ d'événement valide à modifier.",
+      "evenementNecessiteInscription": "Cet événement ne nécessite pas d'inscription.",
+      "inscriptionVientModifieeActualisezPage": "Cette inscription vient d'être modifiée. Actualisez la page.",
+      "evenementIntrouvable": "Événement introuvable.",
+      "evenementSupprime": "Événement supprimé.",
+      "identifiantAvisInvalide": "Identifiant d'avis invalide.",
+      "identifiantEvenementInvalide": "Identifiant d'événement invalide.",
+      "inscriptionActiveIntrouvable": "Inscription active introuvable.",
+      "ispublishedDoitBooleen": "isPublished doit être un booléen.",
+      "enregistrementSeraDisponibleApresFin": "L'enregistrement sera disponible après la fin de l'événement.",
+      "urlFieldInvalide": "L'URL {{field}} est invalide.",
+      "urlFieldUtiliseProtocoleAutorise": "L'URL {{field}} n'utilise pas un protocole autorisé.",
+      "capaciteDoitEntierPositifNull": "La capacité doit être un entier positif ou null.",
+      "capacitePeutInferieureNombreInscriptions": "La capacité ne peut pas être inférieure au nombre d'inscriptions actives.",
+      "categorieRequise80CaracteresMaximum": "La catégorie est requise (80 caractères maximum).",
+      "dateFieldInvalide": "La date {{field}} est invalide.",
+      "dateDebutRequise": "La date de début est requise.",
+      "dateFinDoitPosterieureDate": "La date de fin doit être postérieure à la date de début.",
+      "descriptionRequise10000Caracteres": "La description est requise (10 000 caractères maximum).",
+      "noteDoitCompriseEntre1": "La note doit être comprise entre 1 et 5.",
+      "photoDoitImageValideTaille": "La photo doit être une image valide de taille raisonnable.",
+      "suppressionAtomiqueNecessiteMongodbConfigure": "La suppression atomique nécessite un MongoDB configuré en replica set. Aucune donnée n'a été supprimée.",
+      "commentaireRequis2000Caracteres": "Le commentaire est requis (2 000 caractères maximum).",
+      "fuseauHoraireInvalide": "Le fuseau horaire est invalide.",
+      "fuseauHoraireRequis": "Le fuseau horaire est requis.",
+      "lienSeanceConfigureSecurise": "Le lien de séance configuré n'est pas sécurisé.",
+      "lienSeanceEncoreRenseigne": "Le lien de séance n'est pas encore renseigné.",
+      "modeEvenementInvalide": "Le mode d'événement est invalide.",
+      "nomRequis80CaracteresMaximum": "Le nom est requis (80 caractères maximum).",
+      "prenomRequis80CaracteresMaximum": "Le prénom est requis (80 caractères maximum).",
+      "statutEvenementInvalide": "Le statut de l'événement est invalide.",
+      "titreRequis160CaracteresMaximum": "Le titre est requis (160 caractères maximum).",
+      "inscriptionsEvenementTerminees": "Les inscriptions à cet événement sont terminées.",
+      "inscriptionsClosesEvenementComplet": "Les inscriptions sont closes ou l'événement est complet.",
+      "registrationrequiredDoitBooleen": "registrationRequired doit être un booléen.",
+      "seulsParticipantsInscritsPeuventEnvoyer": "Seuls les participants inscrits peuvent envoyer un avis.",
+      "avisPeutPublieEvenementIndisponible": "Un avis ne peut pas être publié pour un événement indisponible.",
+      "evenementPubliePeutRedevenirBrouillon": "Un événement publié ne peut pas redevenir un brouillon. Annulez-le pour informer les participants.",
+      "lienVisioconferenceRequisEvenementLigne": "Un lien de visioconférence est requis pour un événement en ligne ou hybride.",
+      "lieuRequisEvenementPresentielHybride": "Un lieu est requis pour un événement présentiel ou hybride.",
+      "avezDejaEnvoyeAvisEvenement": "Vous avez déjà envoyé votre avis pour cet événement.",
+      "etesDejaInscritEvenement": "Vous êtes déjà inscrit à cet événement.",
+      "pourrezEnvoyerAvisApresFin": "Vous pourrez envoyer votre avis après la fin de l'événement."
+    },
+    "candidates": {
+      "labelHorsPlageAutorisee": "{{label}} hors de la plage autorisée.",
+      "labelInvalide": "{{label}} invalide.",
+      "candidatureIntrouvableEtudiant": "Candidature introuvable pour cet étudiant.",
+      "candidatureInvalide": "Candidature invalide.",
+      "documentDisponibleServeur": "Ce document n'est pas disponible sur le serveur.",
+      "candidatureAppartientEtudiant": "Cette candidature n'appartient pas à cet étudiant.",
+      "requeteDejaUtiliseeAutreDossier": "Cette requête a déjà été utilisée pour un autre dossier. Actualisez la page.",
+      "tacheModifieeAutreAdministrateurActualisez": "Cette tâche a été modifiée par un autre administrateur. Actualisez.",
+      "confirmezExplicitementActionBienRealisee": "Confirmez explicitement que l'action a bien été réalisée avant de la marquer comme terminée.",
+      "descriptionInvalide": "Description invalide.",
+      "documentDemandeInvalide": "Document demandé invalide.",
+      "donneesTacheInvalides": "Données de la tâche invalides.",
+      "dossierEtudiantIntrouvable": "Dossier étudiant introuvable.",
+      "identifiantRequeteInvalide": "Identifiant de requête invalide.",
+      "descriptionDoitDepasserMaxCaracteres": "La description ne doit pas dépasser {{max}} caractères.",
+      "titreTacheRequis": "Le titre de la tâche est requis.",
+      "titreDoitDepasserMaxCaracteres": "Le titre ne doit pas dépasser {{max}} caractères.",
+      "seulAdministrateurCreeTachePeut": "Seul l'administrateur qui a créé cette tâche peut la supprimer.",
+      "statutTacheInvalide": "Statut de tâche invalide.",
+      "tacheIntrouvableDossier": "Tâche introuvable dans ce dossier.",
+      "tacheSupprimee": "Tâche supprimée.",
+      "typeTacheInvalide": "Type de tâche invalide.",
+      "versionTacheInvalide": "Version de la tâche invalide."
+    },
+    "contact": {
+      "labelDoitDepasserMaxCaracteres": "{{label}} ne doit pas dépasser {{max}} caractères.",
+      "donneesFormulaireInvalides": "Données du formulaire invalides.",
+      "message": "Le message",
+      "messageIntrouvable": "Message introuvable.",
+      "tropMessagesEnvoyesReessayez15": "Trop de messages envoyés. Réessayez dans 15 minutes.",
+      "veuillezEcrireMessage": "Veuillez écrire votre message.",
+      "veuillezIndiquerSujetMessage": "Veuillez indiquer le sujet de votre message.",
+      "veuillezIndiquerAdresseEmail": "Veuillez indiquer votre adresse email.",
+      "veuillezIndiquerNom": "Veuillez indiquer votre nom.",
+      "messageDejaEnvoye": "Votre message a déjà été envoyé.",
+      "messageEnvoye": "Votre message a été envoyé."
+    },
+    "fragments": {
+      "candidature": "{{n}} candidature(s)",
+      "conversation": "{{n}} conversation(s)",
+      "demandeInscription": "{{n}} demande(s) d'inscription",
+      "entretien": "{{n}} entretien(s)",
+      "etudiantInscrit": "{{n}} étudiant(s) inscrit(s)",
+      "tacheSuivi": "{{n}} tâche(s) de suivi",
+      "sizeMo": "{{size}} Mo",
+      "admin": "admin",
+      "categorie": "catégorie",
+      "conclusion": "conclusion",
+      "contenuPrincipal": "contenu principal",
+      "dateAction": "Date de l'action",
+      "echeance": "Échéance",
+      "etudiant": "étudiant",
+      "image": "image",
+      "introduction": "introduction",
+      "adresseEmail": "L'adresse email",
+      "questionFaqIndex": "La question FAQ {{index}}",
+      "reponseFaqIndex": "La réponse FAQ {{index}}",
+      "nom": "Le nom",
+      "sujet": "Le sujet",
+      "lienAppelAction": "lien de l'appel à l'action",
+      "metaDescription": "meta description",
+      "metaTitle": "meta title",
+      "texteAppelAction": "texte de l'appel à l'action",
+      "titrePrincipal": "titre principal"
+    },
+    "messages": {
+      "accesInterdit": "Accès interdit.",
+      "aucunFichierFourni": "Aucun fichier fourni",
+      "conversationIntrouvable": "Conversation introuvable",
+      "conversationIntrouvableDestinataireInvalide": "Conversation introuvable ou destinataire invalide.",
+      "destinataireIntrouvable": "Destinataire introuvable",
+      "messagerieReserveeEchangesEntreEtudiant": "La messagerie est réservée aux échanges entre un étudiant et un administrateur.",
+      "receiveridContentRequis": "receiverId et content requis",
+      "receiveridConversationidRequis": "receiverId ou conversationId requis",
+      "pouvezConsulterConversationAdministrateur": "Vous ne pouvez consulter que votre conversation avec l'administrateur."
+    },
+    "auth": {
+      "accesRefuseRoleRequisRoles": "Accès refusé. Rôle requis : {{roles}}",
+      "adresseEmailInvalide": "Adresse email invalide.",
+      "aucunFichierRecu": "Aucun fichier reçu",
+      "aucunParametreMettreJour": "Aucun paramètre à mettre à jour",
+      "authentificationRequise": "Authentification requise.",
+      "compteDesactive": "Ce compte a été désactivé.",
+      "compteDesactiveContactezAdministrateur": "Ce compte a été désactivé. Contactez un administrateur.",
+      "compteUtiliseConnexionGoogleFacebook": "Ce compte utilise une connexion Google/Facebook. Connectez-vous avec ce mode.",
+      "codeExpireDemandezNouveauCode": "Code expiré. Demandez un nouveau code.",
+      "codeIncorrectExpireDemandezNouveau": "Code incorrect ou expiré. Demandez un nouveau code.",
+      "codeIncorrect": "Code incorrect.",
+      "compteCreeVerifiezEmailObtenir": "Compte créé. Vérifiez votre email pour obtenir le code.",
+      "compteSupprimeDefinitivement": "Compte supprimé définitivement",
+      "connexionFacebookIndisponibleMoment": "Connexion Facebook indisponible pour le moment",
+      "connexionGoogleIndisponibleMoment": "Connexion Google indisponible pour le moment",
+      "deconnecteSucces": "Déconnecté avec succès",
+      "echecEnvoiEmailReessayezQuelques": "Échec de l'envoi de l'email. Réessayez dans quelques instants.",
+      "emailDejaUtilise": "Email déjà utilisé",
+      "emailDejaVerifie": "Email déjà vérifié",
+      "emailCodeRequis": "Email et code requis",
+      "emailMotPasseRequis": "Email et mot de passe requis",
+      "emailGoogleNonVerifie": "Email Google non vérifié",
+      "emailNonVerifieNouveauCode": "Email non vérifié. Un nouveau code vient d'être envoyé.",
+      "identifiantInvalideParam": "Identifiant invalide : {{param}}",
+      "identifiantsInvalides": "Identifiants invalides",
+      "impossibleRecupererProfilFacebook": "Impossible de récupérer votre profil Facebook",
+      "jetonFacebookInvalideExpire": "Jeton Facebook invalide ou expiré",
+      "jetonFacebookManquant": "Jeton Facebook manquant",
+      "jetonGoogleInvalideExpire": "Jeton Google invalide ou expiré",
+      "jetonGoogleManquant": "Jeton Google manquant",
+      "acceptationConditionsPolitiqueConfidentialiteRequise": "L'acceptation des conditions et de la politique de confidentialité est requise.",
+      "motPasseDoitContenirMoins": "Le mot de passe doit contenir au moins 6 caractères",
+      "motPasseDoitContenirMoins2": "Le mot de passe doit contenir au moins 8 caractères, une majuscule, un chiffre et un caractère spécial.",
+      "nouveauMotPasseDoitContenir": "Le nouveau mot de passe doit contenir au moins 6 caractères",
+      "prenomNomEmailMotPasse": "Le prénom, le nom, l'email et le mot de passe sont requis.",
+      "donneesInscriptionInvalides": "Les données d'inscription sont invalides.",
+      "lienReinitialisationInvalideExpire": "Lien de réinitialisation invalide ou expiré",
+      "motPasseActuelNouveauMot": "Mot de passe actuel et nouveau mot de passe requis",
+      "motPasseActuelIncorrect": "Mot de passe actuel incorrect",
+      "motPasseIncorrect": "Mot de passe incorrect",
+      "motPasseModifieSucces": "Mot de passe modifié avec succès",
+      "motPasseReinitialiseSucces": "Mot de passe réinitialisé avec succès.",
+      "motPasseRequisConfirmerSuppression": "Mot de passe requis pour confirmer la suppression",
+      "nonAuthentifie": "Non authentifié",
+      "nonAutoriseTokenManquant": "Non autorisé, token manquant",
+      "nouveauCodeEnvoyeEmail": "Nouveau code envoyé sur votre email.",
+      "saisissezCodeEnvoyeEmailActiver": "Saisissez le code envoyé par email pour activer votre compte.",
+      "saisissezNumeroMobileTunisienValide": "Saisissez un numéro mobile tunisien valide.",
+      "siEmailExisteLienReinitialisation": "Si cet email existe, un lien de réinitialisation vient d'être envoyé.",
+      "tokenInvalide": "Token invalide",
+      "tropCodesIncorrectsCodePlus": "Trop de codes incorrects. Ce code n'est plus valable : demandez un nouveau code.",
+      "nouveauCodeEnvoyeSaisissezDernier": "Un nouveau code vous a été envoyé : saisissez le dernier code reçu.",
+      "numeroTelephoneTunisienValideRequis": "Un numéro de téléphone tunisien valide est requis pour cette action.",
+      "utilisateurIntrouvable": "Utilisateur introuvable",
+      "adresseEmailDoitVerifieeAvant": "Votre adresse email doit être vérifiée avant d'utiliser la plateforme.",
+      "compteFacebookDoitAvoirEmail": "Votre compte Facebook doit avoir un email vérifié pour continuer. Utilisez une autre méthode de connexion."
+    },
+    "news": {
+      "actualiteIntrouvable": "Actualité introuvable.",
+      "actualiteSupprimee": "Actualité supprimée.",
+      "entreeFaqIndexInvalide": "L'entrée FAQ {{index}} est invalide.",
+      "datePublicationInvalide": "La date de publication est invalide.",
+      "faqDoitContenirMaximum25": "La FAQ doit contenir au maximum 25 entrées.",
+      "champLabelPeutContenirHtml": "Le champ « {{label}} » ne peut pas contenir de HTML brut.",
+      "libelleLienAppelActionDoivent": "Le libellé et le lien de l'appel à l'action doivent être renseignés ensemble.",
+      "lienAppelActionDoitUrl": "Le lien de l'appel à l'action doit être une URL HTTPS ou un chemin interne.",
+      "statutArticleInvalide": "Le statut de l'article est invalide."
+    },
+    "studentWorks": {
+      "ajoutezMaximum20Technologies": "Ajoutez au maximum 20 technologies.",
+      "ajoutezDocumentLienGoogleDrive": "Ajoutez le document (lien Google Drive ou fichier depuis l’ordinateur) avant de publier.",
+      "ajoutezLienGoogleDriveDocs": "Ajoutez un lien Google Drive, Docs ou Slides valide.",
+      "ajoutezTitreAvantPublierDocument": "Ajoutez un titre avant de publier ce document.",
+      "aucunTexteLisiblePdfDocument": "Aucun texte lisible dans ce PDF (document scanné ?) : remplissez les champs à la main.",
+      "chaqueTechnologieDoitTexte": "Chaque technologie doit être du texte.",
+      "choisissezLienGoogleDriveFichier": "Choisissez un lien Google Drive ou un fichier envoyé depuis votre ordinateur.",
+      "choisissezRapportStagePfe": "Choisissez un rapport de stage ou de PFE.",
+      "documentIntrouvable": "Document introuvable.",
+      "anneeDoitCompriseEntre2000": "L’année doit être comprise entre 2000 et 2100.",
+      "ordreDocumentsInvalide": "L’ordre des documents est invalide.",
+      "listeTechnologiesInvalide": "La liste des technologies est invalide.",
+      "miniatureDoitImagePngJpeg": "La miniature doit être une image PNG, JPEG ou WebP de moins de 4 Mo.",
+      "miniatureInvalide": "La miniature est invalide.",
+      "signatureTelechargementsConfiguree": "La signature des téléchargements n’est pas configurée.",
+      "documentObligatoirePublier": "Le document est obligatoire pour publier.",
+      "fichierDoitPartageDepuisGoogle": "Le fichier doit être partagé depuis Google Drive, Docs ou Slides.",
+      "fichierTravailInvalide": "Le fichier du travail est invalide.",
+      "fichierEnvoyeIntrouvableRecommencezEnvoi": "Le fichier envoyé est introuvable : recommencez l’envoi depuis votre ordinateur.",
+      "fichierEnvoyeIntrouvable": "Le fichier envoyé est introuvable.",
+      "lienTelechargementExpireValide": "Le lien de téléchargement a expiré ou n’est pas valide.",
+      "lienGoogleDriveContientIdentifiant": "Le lien Google Drive ne contient pas d’identifiant de fichier valide.",
+      "resumeDoitTexteBrutSans": "Le résumé doit être du texte brut, sans balises HTML.",
+      "titreObligatoirePublier": "Le titre est obligatoire pour publier.",
+      "typeDocumentInvalide": "Le type de document est invalide.",
+      "typeRapportInvalide": "Le type de rapport est invalide.",
+      "informationsTravailInvalides": "Les informations du travail sont invalides.",
+      "tropLecturesAutomatiquesReessayezHeure": "Trop de lectures automatiques : réessayez dans une heure ou remplissez les champs à la main.",
+      "technologieDepasse60Caracteres": "Une technologie dépasse 60 caractères."
+    },
+    "settings": {
+      "ajoutezLienGoogleDriveVideo": "Ajoutez un lien Google Drive ou une vidéo depuis votre PC.",
+      "champCeremonyenabledDoitBooleen": "Le champ ceremonyEnabled doit être un booléen.",
+      "lienGoogleDriveVideoRequis": "Le lien Google Drive de la vidéo est requis.",
+      "temoignageIntrouvable": "Témoignage introuvable.",
+      "temoignageSupprime": "Témoignage supprimé.",
+      "videoEnvoyeeIntrouvableRecommencezEnvoi": "Vidéo envoyée introuvable : recommencez l'envoi depuis votre PC."
+    },
+    "interviews": {
+      "applicationidScheduledatRequis": "applicationId et scheduledAt requis",
+      "entretienNonTrouve": "Entretien non trouvé",
+      "entretienModifieAutreActionActualisez": "L'entretien a été modifié par une autre action. Actualisez la page.",
+      "entretienDejaProposeDecisionDeja": "Un entretien a déjà été proposé (ou une décision a déjà été prise) pour cette candidature.",
+      "etesAutoriseModifierEntretien": "Vous n'êtes pas autorisé à modifier cet entretien",
+      "etesAutoriseProposerEntretienCandidature": "Vous n'êtes pas autorisé à proposer un entretien pour cette candidature"
+    },
+    "ai": {
+      "assistantIaTemporairementIndisponible": "Assistant IA temporairement indisponible.",
+      "aucunTexteCvFourni": "Aucun texte de CV fourni",
+      "etudiantNonTrouve": "Étudiant non trouvé",
+      "modeleIaPlusDisponibleCote": "Le modèle IA n'est plus disponible côté fournisseur.",
+      "limiteMaxMessagesAtteinteConversation": "Limite de {{max}} messages atteinte pour cette conversation. Démarrez une nouvelle conversation pour continuer.",
+      "messagesArrayRequis": "messages array requis"
+    },
+    "applications": {
+      "aucunEntretienEnregistreCandidatureActualisez": "Aucun entretien enregistré pour cette candidature. Actualisez la page avant de prendre une décision.",
+      "candidatureModifieeAutreActionActualisez": "La candidature a été modifiée par une autre action. Actualisez la page.",
+      "cvObligatoirePostulerJoignezCv": "Le CV est obligatoire pour postuler. Joignez un CV ou ajoutez-en un à votre profil.",
+      "offeridRequis": "offerId requis",
+      "seulsEtudiantsPeuventPostulerOffre": "Seuls les étudiants peuvent postuler à une offre",
+      "asDejaPostuleOffre": "Tu as déjà postulé à cette offre",
+      "entretienDoitAbordProposeAvant": "Un entretien doit d'abord être proposé avant d'accepter ou de refuser cette candidature.",
+      "etesAutoriseConsulterCandidature": "Vous n'êtes pas autorisé à consulter cette candidature",
+      "etesAutoriseModifierCandidature": "Vous n'êtes pas autorisé à modifier cette candidature"
+    },
+    "formations": {
+      "aucuneImageFournie": "Aucune image fournie.",
+      "avisSupprime": "Avis supprimé.",
+      "champRequisManquantName": "Champ requis manquant : name.",
+      "champsRequisManquantsTitleDuration": "Champs requis manquants : title, duration, price.onsite, price.online.",
+      "formationSupprimee": "Formation supprimée.",
+      "impossibleGenererSlugPartirTitre": "Impossible de générer un slug à partir du titre fourni.",
+      "impossibleSupprimerPartsLieFormation": "Impossible de supprimer : {{parts}} lié(s) à cette formation.",
+      "slugInvalide": "Slug invalide.",
+      "supervisionDoitTableau": "supervision doit être un tableau.",
+      "supervisionMisJour": "supervision mis à jour.",
+      "trailerMisJour": "Trailer mis à jour.",
+      "autreFormationUtiliseDejaSlug": "Une autre formation utilise déjà ce slug.",
+      "autreFormationUtiliseDejaTitre": "Une autre formation utilise déjà ce titre.",
+      "formationTitreExisteDeja": "Une formation avec ce titre existe déjà.",
+      "videosDoitTableau": "videos doit être un tableau.",
+      "videosMisJour": "videos mis à jour.",
+      "weeksDoitTableau": "weeks doit être un tableau.",
+      "weeksMisJour": "weeks mis à jour."
+    },
+    "common": {
+      "avisIntrouvable": "Avis introuvable.",
+      "candidatureNonTrouvee": "Candidature non trouvée",
+      "demandeIntrouvable": "Demande introuvable.",
+      "emailRequis": "Email requis",
+      "formationIntrouvable": "Formation introuvable.",
+      "formationidInvalideManquant": "formationId invalide ou manquant.",
+      "identifiantInvalide": "Identifiant invalide.",
+      "inscriptionAnnulee": "Inscription annulée.",
+      "listeTemoignagesChangeEntreTemps": "La liste des témoignages a changé entre-temps : rechargez la page puis recommencez.",
+      "champLabelDepasseLongueurMaximale": "Le champ « {{label}} » dépasse la longueur maximale autorisée.",
+      "champLabelDoitTexte": "Le champ « {{label}} » doit être du texte.",
+      "champLabelObligatoire": "Le champ « {{label}} » est obligatoire.",
+      "offreNonTrouvee": "Offre non trouvée",
+      "statutInvalide": "Statut invalide",
+      "statutInvalide2": "Statut invalide.",
+      "veuillezSaisirAdresseEmailValide": "Veuillez saisir une adresse email valide."
+    },
+    "testimonials": {
+      "captureIntrouvable": "Capture introuvable.",
+      "captureSupprimee": "Capture supprimée.",
+      "categorieTemoignageInvalide": "Catégorie de témoignage invalide.",
+      "champRequisManquantImageurl": "Champ requis manquant : imageUrl.",
+      "listeDocumentsChangeEntreTemps": "La liste des documents a changé entre-temps : rechargez la page puis recommencez.",
+      "ordreTemoignagesInvalide": "Ordre des témoignages invalide.",
+      "ordreInvalide": "Ordre invalide."
+    },
+    "enrollmentRequests": {
+      "demandeDejaTraitee": "Cette demande a déjà été traitée.",
+      "modeInvalideValeursAccepteesPresentiel": "Mode invalide. Valeurs acceptées : Présentiel, En ligne.",
+      "avezDejaSoumisDemandeFormation": "Vous avez déjà soumis une demande pour cette formation."
+    },
+    "errors": {
+      "valeurExisteDeja": "Cette valeur existe déjà.",
+      "erreurServeurReessayezPlusTard": "Erreur serveur. Réessayez plus tard.",
+      "fichierDepasseTailleMaximaleAutorisee": "Le fichier dépasse la taille maximale autorisée ({{size}}).",
+      "fichierDepasseTailleMaximaleAutorisee2": "Le fichier dépasse la taille maximale autorisée.",
+      "donneesEnvoyeesInvalides": "Les données envoyées sont invalides.",
+      "origineNonAutorisee": "Origine non autorisée."
+    },
+    "pfePack": {
+      "chaqueTechnologieDoitContenirMaximum": "Chaque technologie doit contenir au maximum 160 caractères.",
+      "choisissezModeStageValide": "Choisissez un mode de stage valide.",
+      "confirmezExactitudeInformationsAccordContacte": "Confirmez l’exactitude des informations et votre accord pour être contacté.",
+      "confirmezAccordAvantEnvoi": "Confirmez votre accord avant l’envoi.",
+      "identifiantDemandeInvalide": "Identifiant de demande invalide.",
+      "indiquezMoinsTechnologie": "Indiquez au moins une technologie.",
+      "indiquezEntre120Technologies": "Indiquez entre 1 et 20 technologies.",
+      "indiquezLieuStageValide": "Indiquez un lieu de stage valide.",
+      "champFieldRequisDoitDepasser": "Le champ {{field}} est requis et ne doit pas dépasser {{maxLength}} caractères.",
+      "sujetDoitDepasser3000Caracteres": "Le sujet ne doit pas dépasser 3000 caractères.",
+      "programmeInvalide": "Programme invalide.",
+      "demandePackPfeBienEnvoyee": "Votre demande pour le Pack PFE a bien été envoyée.",
+      "demandeSummerCampBienEnvoyee": "Votre demande pour le Summer Camp a bien été envoyée."
+    },
+    "admin": {
+      "compteActive": "Compte activé.",
+      "compteDesactive": "Compte désactivé.",
+      "emailDejaUtilise": "Email déjà utilisé.",
+      "impossibleSupprimerPartsLieCompte": "Impossible de supprimer : {{parts}} lié(s) à ce compte.",
+      "adresseEmailDoitVerifieeAvant": "L'adresse email doit être vérifiée avant l'activation du compte.",
+      "champIsactiveDoitBooleen": "Le champ isActive doit être un booléen.",
+      "motPasseDoitContenirMoins": "Le mot de passe doit contenir au moins 6 caractères.",
+      "nomEmailRequis": "Nom et email requis.",
+      "roleInvalideAttenduRoles": "Rôle invalide. Attendu : {{roles}}.",
+      "roleMisJour": "Rôle mis à jour.",
+      "utilisateurIntrouvable": "Utilisateur introuvable.",
+      "utilisateurSupprime": "Utilisateur supprimé.",
+      "pouvezDesactiverPropreCompte": "Vous ne pouvez pas désactiver votre propre compte.",
+      "pouvezRetirerPropreRoleAdmin": "Vous ne pouvez pas retirer votre propre rôle admin.",
+      "pouvezSupprimerPropreCompteDepuis": "Vous ne pouvez pas supprimer votre propre compte depuis cette page."
+    },
+    "ceremony": {
+      "editionIntrouvable": "Édition introuvable.",
+      "editionInvalide": "Édition invalide.",
+      "identifiantProjetInvalide": "Identifiant de projet invalide.",
+      "periodeVoteCeremonieTerminee": "La période de vote de la Cérémonie est terminée.",
+      "voteCeremonieCloture": "Le vote de la Cérémonie est clôturé.",
+      "voteCeremonieEncoreCommence": "Le vote de la Cérémonie n'a pas encore commencé.",
+      "voteDoitContenirEntre1": "Le vote doit contenir entre 1 et 3 projets.",
+      "projetsSelectionnesDoiventDistincts": "Les projets sélectionnés doivent être distincts.",
+      "projetIntrouvable": "Projet introuvable.",
+      "seulsEtudiantsPeuventSoumettreProjet": "Seuls les étudiants peuvent soumettre un projet.",
+      "seulsEtudiantsPeuventVoter": "Seuls les étudiants peuvent voter.",
+      "titreRequis": "Titre requis.",
+      "plusieursProjetsIntrouvables": "Un ou plusieurs projets sont introuvables.",
+      "voteDoitContenirEntre12": "Un vote doit contenir entre 1 et 3 projets.",
+      "voteEnregistre": "Vote enregistré.",
+      "votesReinitialises": "Votes réinitialisés.",
+      "avezDejaVote": "Vous avez déjà voté."
+    },
+    "uploads": {
+      "envoiIntrouvableExpireRecommencezEnvoi": "Envoi introuvable ou expiré : recommencez l'envoi de la vidéo.",
+      "formatNonPrisChargeMp4": "Format non pris en charge : MP4, WebM ou MOV.",
+      "formatNonPrisChargePdf": "Format non pris en charge : PDF, MP4, WebM ou MOV.",
+      "identifiantEnvoiInvalide": "Identifiant d'envoi invalide.",
+      "videoDepasse300Mo": "La vidéo dépasse 300 Mo.",
+      "fichierPdfValide": "Le fichier n'est pas un PDF valide.",
+      "fichierVideoValideMp4Webm": "Le fichier n'est pas une vidéo valide (MP4, WebM ou MOV).",
+      "fichierRecuDepasseTailleAnnoncee": "Le fichier reçu dépasse la taille annoncée.",
+      "pdfDepasse80Mo": "Le PDF dépasse 80 Mo.",
+      "morceauFichierTropGrand": "Morceau de fichier trop grand.",
+      "morceauFichierVide": "Morceau de fichier vide.",
+      "positionEnvoiInattendue": "Position d'envoi inattendue.",
+      "positionEnvoiInvalide": "Position d'envoi invalide.",
+      "seulsFichiersPdfDocDocx": "Seuls les fichiers PDF, DOC et DOCX sont acceptés",
+      "seulsFichiersPngJpgJpeg": "Seuls les fichiers PNG, JPG, JPEG et WEBP sont acceptés",
+      "tailleFichierInvalide": "Taille de fichier invalide.",
+      "typesAcceptesPdfDocDocx": "Types acceptés : PDF, DOC, DOCX, PNG, JPG, JPEG",
+      "autreMorceauVideoCoursEnvoi": "Un autre morceau de cette vidéo est en cours d'envoi."
+    },
+    "media": {
+      "identifiantFichierGoogleDriveInvalide": "Identifiant de fichier Google Drive invalide.",
+      "imageIntrouvableChoisissezImageNouveau": "Image introuvable : choisissez l'image à nouveau (fichier depuis votre PC ou lien Google Drive).",
+      "imageIntrouvable": "Image introuvable.",
+      "videoIntrouvable": "Vidéo introuvable.",
+      "videoMomentanementIndisponible": "Vidéo momentanément indisponible.",
+      "vignetteIntrouvableFichier": "Vignette introuvable pour ce fichier."
+    },
+    "enrollments": {
+      "identifiantInvalide": "Identifiant invalide",
+      "inscriptionIntrouvable": "Inscription introuvable.",
+      "semaineIntrouvableInscription": "Semaine introuvable dans cette inscription.",
+      "statutInvalideValeursAccepteesDone": "Statut invalide. Valeurs acceptées : done, not_started, in_progress.",
+      "etesDejaInscritFormation": "Vous êtes déjà inscrit à cette formation."
+    },
+    "offers": {
+      "isactiveBooleenRequis": "isActive (booléen) requis",
+      "offreSupprimee": "Offre supprimée",
+      "titreRequis": "Titre requis",
+      "titreDescriptionNomEntrepriseRequis": "Titre, description et nom d'entreprise requis"
+    },
+    "captcha": {
+      "verificationAntiRobotEchoueCochez": "La vérification anti-robot a échoué. Cochez à nouveau la case et réessayez.",
+      "verificationAntiRobotMomentanementIndisponible": "La vérification anti-robot est momentanément indisponible. Réessayez.",
+      "verificationAntiRobotCorrectementConfiguree": "La vérification anti-robot n'est pas correctement configurée sur le serveur.",
+      "veuillezCocherCaseJeSuis": "Veuillez cocher la case « Je ne suis pas un robot » avant de continuer."
+    },
+    "track": {
+      "champPathDoitCommencerMax": "Le champ 'path' doit commencer par « / » ({{max}} caractères max).",
+      "champPathRequis": "Le champ 'path' est requis.",
+      "champVideoidentifierRequis": "Le champ 'videoIdentifier' est requis.",
+      "champVideolabelRequis": "Le champ 'videoLabel' est requis.",
+      "champsVideoidentifierVideolabelLimitesMax": "Les champs 'videoIdentifier' et 'videoLabel' sont limités à {{max}} caractères.",
+      "visiteEnregistree": "Visite enregistrée.",
+      "vueVideoEnregistree": "Vue vidéo enregistrée."
+    },
+    "newsletter": {
+      "curseurPaginationInvalide": "Le curseur de pagination est invalide.",
+      "tropTentativesReessayez15Minutes": "Trop de tentatives. Réessayez dans 15 minutes."
+    },
+    "users": {
+      "nomRequis": "Nom requis"
+    },
+    "notifications": {
+      "notificationNonTrouvee": "Notification non trouvée",
+      "notificationSupprimee": "Notification supprimée",
+      "toutesNotificationsMarqueesCommeLues": "Toutes les notifications marquées comme lues"
+    },
+    "rateLimit": {
+      "tropTentativesReessayez15Minutes": "Trop de tentatives, réessayez dans 15 minutes."
+    }
   }
 }

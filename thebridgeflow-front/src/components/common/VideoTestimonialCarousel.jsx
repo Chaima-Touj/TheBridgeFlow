@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
   FiX, FiChevronLeft, FiChevronRight, FiPlay, FiArrowRight, FiExternalLink,
-  FiBriefcase,
 } from "react-icons/fi";
 import { BREAKPOINTS } from "../../constants/breakpoints.js";
 import { isGoogleDriveUrl, resolveDriveUrl, resolveDriveThumbnailProxyUrl, resolveDriveVideoProxyUrl, extractDriveFileId } from "../../constants/videoUrls.js";
@@ -103,12 +102,6 @@ function TestimonialCard({ item, isActive, wrapRef, onOpen }) {
 
         <div className="vtc-card__scrim" />
 
-        <div className="vtc-card__top">
-          {item.category === "pfe" && (
-            <span className="vtc-card__badge"><FiBriefcase aria-hidden="true" /> {t("testimonials.badgeCompany")}</span>
-          )}
-        </div>
-
         <div className="vtc-card__play-hint" aria-hidden="true"><FiPlay size={20} /></div>
       </div>
 
@@ -192,8 +185,7 @@ function TestimonialDriveFrame({ item, t }) {
         hasTimedOut ? (
           <div className="vtc-modal__loading vtc-modal__loading--timeout" role="status">
             <p>
-              Le chargement prend plus de temps que prévu.
-              Cela peut arriver si votre navigateur bloque les cookies tiers (ex : navigation privée).
+              {t("coursePreview.loadingSlow")} {t("coursePreview.thirdPartyCookies")}
             </p>
             {driveViewUrl && (
               <a className="vtc-timeout-link" href={driveViewUrl} target="_blank" rel="noopener noreferrer">
@@ -317,11 +309,6 @@ function TestimonialModal({ items, activeIndex, onClose, onNavigate }) {
             </video>
           )}
 
-          {item.category === "pfe" && (
-            <div className="vtc-modal__info">
-              <span className="vtc-modal__badge"><FiBriefcase aria-hidden="true" /> {t("testimonials.badgeCompany")}</span>
-            </div>
-          )}
         </div>
 
         {items.length > 1 && (

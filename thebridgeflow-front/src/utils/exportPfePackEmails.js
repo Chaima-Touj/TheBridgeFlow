@@ -3,17 +3,20 @@ import { programOf } from "./pfePackAdmin.js";
 
 /* Export PDF des e-mails des demandes Pack PFE / Summer Camp (tableau de bord
    admin). program : "all" (tous les programmes) | "pfe-pack" | "summer-camp".
-   Titre et nom de fichier fixes, en français : la police standard de jsPDF
-   (Helvetica) ne sait pas écrire l'arabe. */
+   Le titre est traduit avec le `t` fourni (clés adminPfePack.emailsExport.*) ;
+   sans `t`, titre français. La police standard de jsPDF (Helvetica) ne sait
+   pas écrire l'arabe : en arabe, la page passe un `t` français
+   (pdfExportContext). Nom de fichier fixe. */
 const EMAIL_EXPORTS = {
-  all: { title: "Pack PFE & Summer Camp - adresses e-mail", filename: "inscriptions-pack-pfe-summer-camp-emails.pdf" },
-  "pfe-pack": { title: "Pack PFE - adresses e-mail", filename: "inscriptions-pack-pfe-emails.pdf" },
-  "summer-camp": { title: "Summer Camp - adresses e-mail", filename: "inscriptions-summer-camp-emails.pdf" },
+  all: { titleKey: "all", title: "Pack PFE & Summer Camp - adresses e-mail", filename: "inscriptions-pack-pfe-summer-camp-emails.pdf" },
+  "pfe-pack": { titleKey: "pfePack", title: "Pack PFE - adresses e-mail", filename: "inscriptions-pack-pfe-emails.pdf" },
+  "summer-camp": { titleKey: "summerCamp", title: "Summer Camp - adresses e-mail", filename: "inscriptions-summer-camp-emails.pdf" },
 };
 
 // Titre et nom du fichier pour le programme choisi (valeur inconnue → tous les programmes).
-export function getPfePackEmailsExport(program = "all") {
-  return EMAIL_EXPORTS[Object.hasOwn(EMAIL_EXPORTS, program) ? program : "all"];
+export function getPfePackEmailsExport(program = "all", t) {
+  const { titleKey, title, filename } = EMAIL_EXPORTS[Object.hasOwn(EMAIL_EXPORTS, program) ? program : "all"];
+  return { title: t ? t(`adminPfePack.emailsExport.${titleKey}`) : title, filename };
 }
 
 // Adresses uniques (sans tenir compte de la casse) des demandes du programme choisi.
@@ -28,8 +31,8 @@ export function getPfePackEmails(registrations = [], { program = "all" } = {}) {
   return [...uniqueEmails.values()];
 }
 
-export function buildPfePackEmailsPdf(registrations = [], { program = "all" } = {}) {
-  const { title, filename } = getPfePackEmailsExport(program);
+export function buildPfePackEmailsPdf(registrations = [], { program = "all", t } = {}) {
+  const { title, filename } = getPfePackEmailsExport(program, t);
   const emails = getPfePackEmails(registrations, { program });
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   doc.setProperties({ title });

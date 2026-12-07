@@ -9,6 +9,7 @@ import Modal from "../../components/common/Modal.jsx";
 import DestructiveActionModal from "../../components/common/DestructiveActionModal.jsx";
 import ExportMenu from "../../components/common/ExportMenu.jsx";
 import { offersService } from "../../services/offers.service.js";
+import { resolveLocale } from "./candidatures/candidatesUtils.js";
 import "./StudentDashboard.css";
 import "./AdminFormations.css";
 import "./AdminOffers.css";
@@ -84,9 +85,9 @@ function extractErrorMessage(err, fallback) {
   return err?.response?.data?.message || fallback;
 }
 
-function formatDate(d) {
+function formatDate(d, locale = "fr-FR") {
   if (!d) return "—";
-  return new Date(d).toLocaleDateString("fr-FR");
+  return new Date(d).toLocaleDateString(locale);
 }
 
 function csvEscape(value) {
@@ -94,7 +95,7 @@ function csvEscape(value) {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-function exportOffersCSV(rows, t) {
+function exportOffersCSV(rows, t, locale = "fr-FR") {
   const headers = [
     t("adminOffers.colOffer"), t("adminOffers.colType"), t("adminOffers.colDomain"),
     t("adminOffers.colCompany"), t("adminOffers.colStatus"),
@@ -106,7 +107,7 @@ function exportOffersCSV(rows, t) {
     o.domain,
     o.companyName,
     o.isActive === false ? t("adminUsers.statusInactive") : t("adminUsers.statusActive"),
-    formatDate(o.createdAt),
+    formatDate(o.createdAt, locale),
     o.views ?? 0,
   ].map(csvEscape).join(","));
   const csv = [headers.join(","), ...lines].join("\n");
@@ -236,20 +237,20 @@ function OfferForm({ initial, isEdit, submitting, formError, domainOptions, onSu
       </div>
 
       <fieldset className="af-form-row" style={{ border: 0, padding: 0, marginTop: 16 }}>
-        <legend className="label">Traductions (facultatif)</legend>
+        <legend className="label">{t("adminOffers.translations.legend")}</legend>
         {["fr", "en"].map((lang) => (
           <div key={lang} className="af-form-grid">
             <div className="af-form-row">
-              <label className="label" htmlFor={`ao-${lang}-title`}>{lang === "fr" ? "Titre (français)" : "Title (English)"}</label>
+              <label className="label" htmlFor={`ao-${lang}-title`}>{t(`adminOffers.translations.${lang}.title`)}</label>
               <input id={`ao-${lang}-title`} className="input" value={form.translations?.[lang]?.title || ""} onChange={(e) => setForm((f) => ({ ...f, translations: { ...f.translations, [lang]: { ...f.translations?.[lang], title: e.target.value } } }))} />
             </div>
             <div className="af-form-row">
-              <label className="label" htmlFor={`ao-${lang}-description`}>{lang === "fr" ? "Description (français)" : "Description (English)"}</label>
+              <label className="label" htmlFor={`ao-${lang}-description`}>{t(`adminOffers.translations.${lang}.description`)}</label>
               <textarea id={`ao-${lang}-description`} className="input" rows={3} value={form.translations?.[lang]?.description || ""} onChange={(e) => setForm((f) => ({ ...f, translations: { ...f.translations, [lang]: { ...f.translations?.[lang], description: e.target.value } } }))} />
             </div>
-            {[["domain", lang === "fr" ? "Domaine (français)" : "Domain (English)"], ["location", lang === "fr" ? "Lieu (français)" : "Location (English)"], ["duration", lang === "fr" ? "Durée (français)" : "Duration (English)"], ["skills", lang === "fr" ? "Compétences (français, séparées par des virgules)" : "Skills (English, comma-separated)"]].map(([field, label]) => (
+            {["domain", "location", "duration", "skills"].map((field) => (
               <div key={field} className="af-form-row">
-                <label className="label" htmlFor={`ao-${lang}-${field}`}>{label}</label>
+                <label className="label" htmlFor={`ao-${lang}-${field}`}>{t(`adminOffers.translations.${lang}.${field}`)}</label>
                 <input id={`ao-${lang}-${field}`} className="input" value={form.translations?.[lang]?.[field] || ""} onChange={(e) => setForm((f) => ({ ...f, translations: { ...f.translations, [lang]: { ...f.translations?.[lang], [field]: e.target.value } } }))} />
               </div>
             ))}
@@ -327,7 +328,8 @@ function OfferForm({ initial, isEdit, submitting, formError, domainOptions, onSu
 
 /* ─── Page ────────────────────────────────────────────────────────────────── */
 export default function AdminOffers() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = resolveLocale(i18n.resolvedLanguage || i18n.language);
   const [offers,  setOffers]  = useState([]);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState(false);
@@ -540,7 +542,7 @@ export default function AdminOffers() {
                 </select>
               </div>
 
-              <ExportMenu onExportCSV={() => exportOffersCSV(filteredSorted, t)} />
+              <ExportMenu onExportCSV={() => exportOffersCSV(filteredSorted, t, locale)} />
 
               <button type="button" className="btn btn-primary" onClick={openCreate}>
                 <FiPlus size={15} /> {t("adminOffers.newOffer")}
@@ -617,7 +619,7 @@ export default function AdminOffers() {
                           </span>
                         </td>
                         <td>{o.location || "—"}</td>
-                        <td>{formatDate(o.deadline)}</td>
+                        <td>{formatDate(o.deadline, locale)}</td>
                         <td>
                           <span className={`badge ${o.isActive === false ? "badge-danger" : "badge-success"}`}>
                             {o.isActive === false ? t("adminUsers.statusInactive") : t("adminUsers.statusActive")}

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   applyStatusUpdate, countByProgram, countByStatus, filterRegistrations, groupTechnologies, initials, mailtoHref,
-  normalizeProgramFilter, normalizeSearchText, programOf, registrationStatus, splitTechnology, telHref,
+  normalizeProgramFilter, normalizeSearchText, programOf, registrationName, registrationStatus, splitTechnology, telHref,
 } from "./pfePackAdmin.js";
 
 const registrations = [
@@ -50,12 +50,28 @@ test("a missing or unknown status counts as new", () => {
   assert.equal(registrationStatus(registrations[3]), "new");
   assert.equal(registrationStatus(null), "new");
   assert.equal(registrationStatus(registrations[0]), "contacted");
+  assert.equal(registrationStatus({ status: "callback" }), "callback");
 });
 
 test("countByStatus counts every request once", () => {
-  assert.deepEqual(countByStatus(registrations), { all: 4, new: 2, contacted: 1, confirmed: 1 });
-  assert.deepEqual(countByStatus([]), { all: 0, new: 0, contacted: 0, confirmed: 0 });
-  assert.deepEqual(countByStatus(), { all: 0, new: 0, contacted: 0, confirmed: 0 });
+  assert.deepEqual(countByStatus(registrations), { all: 4, new: 2, contacted: 1, confirmed: 1, callback: 0 });
+  assert.deepEqual(countByStatus([]), { all: 0, new: 0, contacted: 0, confirmed: 0, callback: 0 });
+  assert.deepEqual(countByStatus(), { all: 0, new: 0, contacted: 0, confirmed: 0, callback: 0 });
+});
+
+test("callback requests can be counted, filtered and updated independently", () => {
+  const callback = { _id: "callback-1", fullName: "Amel Ben Salah", status: "callback", callbackNote: "Après les cours" };
+  assert.deepEqual(countByStatus([callback]), { all: 1, new: 0, contacted: 0, confirmed: 0, callback: 1 });
+  assert.deepEqual(ids(filterRegistrations([callback], { status: "callback" })), ["callback-1"]);
+  const updated = applyStatusUpdate([callback], {
+    ...callback,
+    status: "confirmed",
+    callbackAt: null,
+    callbackNote: "",
+    callbackScheduledBy: null,
+  });
+  assert.equal(updated[0].status, "confirmed");
+  assert.equal(updated[0].callbackNote, "");
 });
 
 test("filterRegistrations filters by normalised status", () => {
@@ -73,6 +89,14 @@ test("search matches first and last name in any order, ignoring case and accents
   assert.deepEqual(ids(filterRegistrations(registrations, { search: "ÉMNA" })), ["c"]);
   assert.deepEqual(ids(filterRegistrations(registrations, { search: "   " })), ["a", "b", "c", "d"]);
   assert.deepEqual(ids(filterRegistrations(registrations, { search: "nobody" })), []);
+});
+
+test("full-name submissions are searchable and older split-name requests still display", () => {
+  const current = { _id: "e", fullName: "Amel Ben Salah", phone: "20111222" };
+  assert.equal(registrationName(current), "Amel Ben Salah");
+  assert.equal(registrationName({ firstName: "Sara", lastName: "Ben Ali" }), "Sara Ben Ali");
+  assert.deepEqual(ids(filterRegistrations([current], { search: "ben amel" })), ["e"]);
+  assert.equal(initials("Amel Ben Salah", ""), "AS");
 });
 
 test("search covers email, university, city and technologies", () => {
@@ -124,9 +148,9 @@ test("countByProgram counts every request once, old requests as PFE Pack", () =>
 });
 
 test("countByStatus counts the statuses inside the selected program", () => {
-  assert.deepEqual(countByStatus(registrations, { program: "all" }), { all: 4, new: 2, contacted: 1, confirmed: 1 });
-  assert.deepEqual(countByStatus(registrations, { program: "pfe-pack" }), { all: 3, new: 2, contacted: 0, confirmed: 1 });
-  assert.deepEqual(countByStatus(registrations, { program: "summer-camp" }), { all: 1, new: 0, contacted: 1, confirmed: 0 });
+  assert.deepEqual(countByStatus(registrations, { program: "all" }), { all: 4, new: 2, contacted: 1, confirmed: 1, callback: 0 });
+  assert.deepEqual(countByStatus(registrations, { program: "pfe-pack" }), { all: 3, new: 2, contacted: 0, confirmed: 1, callback: 0 });
+  assert.deepEqual(countByStatus(registrations, { program: "summer-camp" }), { all: 1, new: 0, contacted: 1, confirmed: 0, callback: 0 });
 });
 
 test("filterRegistrations filters by program, then status and search", () => {
@@ -185,7 +209,7 @@ test("applyStatusUpdate updates only the changed request", () => {
   assert.equal(applyStatusUpdate(registrations, { _id: "a", status: "new" })[0].program, "summer-camp");
   assert.equal(result[0], registrations[0]);
   assert.equal(registrations[1].status, undefined);
-  assert.deepEqual(countByStatus(result), { all: 4, new: 1, contacted: 1, confirmed: 2 });
+  assert.deepEqual(countByStatus(result), { all: 4, new: 1, contacted: 1, confirmed: 2, callback: 0 });
   assert.equal(applyStatusUpdate(registrations, null), registrations);
 });
 

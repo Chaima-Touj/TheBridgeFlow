@@ -1,4 +1,5 @@
 import { useLang } from "../../context/langContext.js";
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { FiGlobe, FiX } from "react-icons/fi";
 import "./LangFlags.css";
@@ -11,6 +12,7 @@ const LANG_OPTIONS = [
 
 export default function LangFlags() {
   const { lang, changeLang } = useLang();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const dialogRef = useRef(null);
   useEffect(() => {
@@ -21,15 +23,15 @@ export default function LangFlags() {
   }, [open]);
   return (
     <>
-      <button type="button" className="lf-trigger" onClick={() => setOpen(true)} aria-label="Choose a language" title="Choose a language">
+      <button type="button" className="lf-trigger" onClick={() => setOpen(true)} aria-label={t("common.chooseLanguage")} title={t("common.chooseLanguage")}>
         <FiGlobe size={19} />
       </button>
       {open && (
         <div className="lf-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
           <div className="lf-dialog" role="dialog" aria-modal="true" aria-labelledby="lf-title" ref={dialogRef}>
             <div className="lf-dialog__header">
-              <h2 id="lf-title">Choose a language</h2>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close"><FiX size={20} /></button>
+              <h2 id="lf-title">{t("common.chooseLanguage")}</h2>
+              <button type="button" onClick={() => setOpen(false)} aria-label={t("common.close")}><FiX size={20} /></button>
             </div>
             <div className="lf-options">
               {LANG_OPTIONS.map((l) => (

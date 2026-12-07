@@ -19,7 +19,14 @@ export const normalizeProgramFilter = (value) => (PROGRAMS.includes(value) ? val
 const inProgram = (registration, program) => !program || program === "all" || programOf(registration) === program;
 
 // Une demande enregistrée avant l'ajout du suivi n'a pas de statut : « new ».
-export const registrationStatus = (registration) => normalizeRequestStatus(registration?.status);
+export const registrationStatus = (registration) => (
+  registration?.status === "callback" ? "callback" : normalizeRequestStatus(registration?.status)
+);
+
+export function registrationName(registration) {
+  const fullName = String(registration?.fullName ?? "").trim();
+  return fullName || [registration?.firstName, registration?.lastName].filter(Boolean).join(" ").trim();
+}
 
 export function countByProgram(list = []) {
   const counts = { all: 0, "pfe-pack": 0, "summer-camp": 0 };
@@ -32,7 +39,7 @@ export function countByProgram(list = []) {
 
 // Nombre de demandes de chaque statut, à l'intérieur du programme choisi ("all" : tous).
 export function countByStatus(list = [], { program = "all" } = {}) {
-  const counts = { all: 0, new: 0, contacted: 0, confirmed: 0 };
+  const counts = { all: 0, new: 0, contacted: 0, confirmed: 0, callback: 0 };
   for (const registration of list) {
     if (!inProgram(registration, program)) continue;
     counts.all += 1;
@@ -70,6 +77,7 @@ function phoneQueries(search) {
 }
 
 const searchableText = (registration) => normalizeSearchText([
+  registration.fullName,
   registration.firstName,
   registration.lastName,
   registration.email,
@@ -154,12 +162,18 @@ export function applyStatusUpdate(list = [], updated) {
       status: registrationStatus(updated),
       statusUpdatedAt: updated.statusUpdatedAt ?? null,
       statusUpdatedBy: updated.statusUpdatedBy ?? null,
+      callbackAt: updated.callbackAt ?? null,
+      callbackNote: updated.callbackNote ?? "",
+      callbackScheduledBy: updated.callbackScheduledBy ?? null,
     }
     : registration));
 }
 
 export function initials(firstName = "", lastName = "") {
-  return `${String(firstName ?? "").trim().charAt(0)}${String(lastName ?? "").trim().charAt(0)}`.toUpperCase();
+  const first = String(firstName ?? "").trim();
+  const last = String(lastName ?? "").trim();
+  const words = first.split(/\s+/).filter(Boolean);
+  return `${words[0]?.charAt(0) || ""}${last.charAt(0) || (words.length > 1 ? words[words.length - 1].charAt(0) : "")}`.toUpperCase();
 }
 
 // Adresse encodée : aucun paramètre (?cc=, &body=…) ne peut être injecté dans le lien.

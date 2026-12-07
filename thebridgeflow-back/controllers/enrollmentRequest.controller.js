@@ -5,7 +5,7 @@ import Enrollment        from "../models/enrollment.model.js";
 import User              from "../models/users.model.js";
 import asyncHandler      from "../utils/asyncHandler.js";
 import { buildInitialWeekProgress } from "../utils/enrollmentProgress.js";
-import { notifyAdmins, notifyUser } from "../services/notification.service.js";
+import { notificationI18n, notifyAdmins, notifyUser } from "../services/notification.service.js";
 import emailService from "../services/email.service.js";
 
 /* ── POST /api/enrollment-requests ────────────────────────────────────────────
@@ -56,6 +56,7 @@ export const createRequest = asyncHandler(async (req, res) => {
       message: `${req.user.name} a demandé l'inscription à la formation "${request.formation.title}".`,
       type: "info",
       link: "/dashboard/admin/demandes",
+      i18n: notificationI18n("enrollmentRequestNew", { studentName: req.user.name, formationTitle: request.formation.title }),
     },
     emailMethod: "sendEnrollmentRequestReceived",
     emailData: {
@@ -155,6 +156,7 @@ export const acceptRequest = asyncHandler(async (req, res) => {
       link: request.formation.slug
         ? `/dashboard/student/formations/${request.formation.slug}`
         : "/dashboard/student/demandes",
+      i18n: notificationI18n("enrollmentRequestAccepted", { formationTitle: request.formation.title }),
     },
     emailMethod: "sendEnrollmentRequestStatus",
     emailData: {
@@ -197,6 +199,7 @@ export const rejectRequest = asyncHandler(async (req, res) => {
       message: `Votre demande d'inscription à "${request.formation.title}" n'a pas été retenue.`,
       type: "warning",
       link: "/dashboard/student/demandes",
+      i18n: notificationI18n("enrollmentRequestRejected", { formationTitle: request.formation.title }),
     },
     emailMethod: "sendEnrollmentRequestStatus",
     emailData: {

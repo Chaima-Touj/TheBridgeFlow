@@ -13,6 +13,7 @@ import Loader from "../../components/common/Loader.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { adminService } from "../../services/admin.service.js";
 import { exportUsersPDF } from "../../utils/exportUsersPDF.js";
+import { pdfExportContext, resolveLocale } from "./candidatures/candidatesUtils.js";
 import "./StudentDashboard.css";
 import "./AdminFormations.css";
 import "./AdminUsers.css";
@@ -38,9 +39,9 @@ function avatarColor(name = "") {
 
 const PAGE_SIZES = [6, 10, 25, 50];
 
-function formatDate(d) {
+function formatDate(d, locale = "fr-FR") {
   if (!d) return "—";
-  return new Date(d).toLocaleDateString("fr-FR");
+  return new Date(d).toLocaleDateString(locale);
 }
 const isAccountActive = (user) => user?.isVerified === true && user?.isActive === true;
 
@@ -53,7 +54,7 @@ function csvEscape(value) {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-function exportUsersCSV(rows, t, emailsOnly = false) {
+function exportUsersCSV(rows, t, emailsOnly = false, locale = "fr-FR") {
   const headers = emailsOnly ? [t("adminUsers.csvColEmail")] : [
     t("adminUsers.csvColUser"), t("adminUsers.csvColEmail"), t("adminUsers.csvColRole"),
     t("adminUsers.csvColStatus"), t("adminUsers.csvColJoined"),
@@ -61,7 +62,7 @@ function exportUsersCSV(rows, t, emailsOnly = false) {
   const lines = rows.map((u) => (emailsOnly ? [u.email] : [
     u.name, u.email, t(ROLE_LABEL_KEY[u.role] || u.role),
     !u.isVerified ? t("adminUsers.verifiedNo") : isAccountActive(u) ? t("adminUsers.statusActive") : t("adminUsers.statusInactive"),
-    formatDate(u.createdAt),
+    formatDate(u.createdAt, locale),
   ]).map(csvEscape).join(","));
   const csv = [headers.join(","), ...lines].join("\n");
   const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
@@ -318,7 +319,8 @@ function CreateUserSuccess({ result, onClose, t }) {
 
 /* ─── Page ────────────────────────────────────────────────────────────────── */
 export default function AdminUsers() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = resolveLocale(i18n.resolvedLanguage || i18n.language);
   const { user: currentUser } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -480,10 +482,11 @@ export default function AdminUsers() {
       setExportError(t("adminUsers.selectUsersFirst"));
       return;
     }
-    if (emailsOnly && format === "pdf") exportUsersPDF(rows, t, true);
-    else if (emailsOnly) exportUsersCSV(rows, t, true);
-    else if (format === "pdf") exportUsersPDF(rows, t);
-    else exportUsersCSV(rows, t);
+    const pdf = pdfExportContext(i18n);
+    if (emailsOnly && format === "pdf") exportUsersPDF(rows, pdf.t, true, pdf.locale);
+    else if (emailsOnly) exportUsersCSV(rows, t, true, locale);
+    else if (format === "pdf") exportUsersPDF(rows, pdf.t, false, pdf.locale);
+    else exportUsersCSV(rows, t, false, locale);
     setShowExportModal(false);
   };
 
@@ -721,7 +724,7 @@ export default function AdminUsers() {
                             {!u.isVerified ? t("adminUsers.verifiedNo") : isAccountActive(u) ? t("adminUsers.statusActive") : t("adminUsers.statusInactive")}
                           </span>
                         </td>
-                        <td>{formatDate(u.createdAt)}</td>
+                        <td>{formatDate(u.createdAt, locale)}</td>
                         <td>
                           <RowActionsMenu
                             isSelf={isSelf(u)}

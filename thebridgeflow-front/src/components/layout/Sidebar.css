@@ -189,7 +189,7 @@
 .msb--closed .msb__item:hover::after {
   content:       attr(title);
   position:      absolute;
-  left:          calc(100% + 10px);
+  inset-inline-start: calc(100% + 10px); /* côté droit en LTR, gauche en RTL */
   top:           50%;
   transform:     translateY(-50%);
   background:    var(--text);
@@ -337,10 +337,11 @@
   transition:      all 0.15s;
 }
 .msb__logout-mini:hover { background: #FEF2F2; color: #EF4444; }
+/* Infobulle : reprend le title traduit du bouton (sidebar.logout) */
 .msb--closed .msb__logout-mini:hover::after {
-  content:       "Déconnexion";
+  content:       attr(title);
   position:      absolute;
-  left:          calc(100% + 10px);
+  inset-inline-start: calc(100% + 10px); /* côté droit en LTR, gauche en RTL */
   top:           50%;
   transform:     translateY(-50%);
   background:    var(--text);

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FiMoreVertical } from "react-icons/fi";
+import { useTranslation } from "react-i18next";
 import "./AdminRowActions.css";
 
-export default function AdminRowActions({ actions, ariaLabel = "Actions" }) {
+export default function AdminRowActions({ actions, ariaLabel }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [menuPosition, setMenuPosition] = useState(null);
   const menuRef = useRef(null);
@@ -47,7 +49,7 @@ export default function AdminRowActions({ actions, ariaLabel = "Actions" }) {
         className="admin-row-actions__trigger"
         ref={triggerRef}
         onClick={() => setOpen((value) => !value)}
-        aria-label={ariaLabel}
+        aria-label={ariaLabel || t("common.actions")}
         aria-haspopup="menu"
         aria-expanded={open}
       >

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, BookOpen, Building2, CheckCircle2, Code2, FileText, Gift, GraduationCap, Lightbulb, Mail, MapPin, Monitor, Phone, Trophy, University, UserRound } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, CalendarClock, CheckCircle2, Clock3, Code2, FileText, Gift, GraduationCap, Lightbulb, Mail, MapPin, Monitor, Phone, Trophy, University, UserRound } from "lucide-react";
 import Modal from "../components/common/Modal.jsx";
 import SiteNavbar from "../components/common/SiteNavbar.jsx";
 import VideoTestimonialCarousel from "../components/common/VideoTestimonialCarousel.jsx";
@@ -41,6 +41,21 @@ function splitTechnologies(value) {
   return [...new Set(value.split(/[\s,;/\\]+/).map((item) => item.trim()).filter(Boolean))];
 }
 
+const createInitialFormData = () => ({
+  fullName: "",
+  phone: "",
+  email: "",
+  university: "",
+  city: "",
+  technologies: [],
+  locationMode: "",
+  preferredLocation: "",
+  customLocation: "",
+  consentConfirmed: false,
+});
+
+const isFutureAppointment = (date) => date.getTime() > Date.now();
+
 const getFallbackTestimonials = (config) => config.testimonialGroups.flatMap((group) => group.fallback());
 
 // Page publique d'un programme : « pfe-pack » (/pack-pfe) ou « summer-camp » (/summer-camp).
@@ -54,23 +69,12 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
   // Titre et description propres au programme (pfePack.* ou summerCamp.*).
   useDocumentMeta({ title: pt("seoTitle"), description: pt("seoDescription") });
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    phone: "",
-    email: "",
-    university: "",
-    city: "",
-    technologies: [],
-    // Aucun mode présélectionné : l'étudiant choisit « À distance » ou « Présentiel ».
-    locationMode: "",
-    preferredLocation: "",
-    customLocation: "",
-    consentConfirmed: false,
-  });
+  const [formData, setFormData] = useState(createInitialFormData);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [formStep, setFormStep] = useState("details");
+  const [appointmentDate, setAppointmentDate] = useState("");
+  const [appointmentTime, setAppointmentTime] = useState("");
   const [formations, setFormations] = useState([]);
   const [formationsError, setFormationsError] = useState(false);
   // Option « Autre » : l'étudiant écrit lui-même une technologie absente de la liste.
@@ -79,6 +83,9 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
   // Témoignages vidéo : `null` tant que la liste gérée par l'admin n'a pas répondu.
   const [testimonialItems, setTestimonialItems] = useState(() => (config.adminTestimonials ? null : getFallbackTestimonials(config)));
   const captcha = useRecaptchaCheckbox();
+  const today = new Date();
+  const appointmentMinDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const appointmentTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
 
   const technologyOptions = [...new Set([
     ...FEATURED_TECHNOLOGIES,
@@ -118,7 +125,8 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
 
   const openForm = () => {
     setFormError("");
-    setSubmitted(false);
+    setFormStep("details");
+    captcha.reset();
     setIsFormOpen(true);
   };
 
@@ -136,37 +144,39 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
     }));
   };
 
+  const continueToAppointment = (event) => {
+    event.preventDefault();
+    if (!formData.fullName.trim() || !formData.phone.trim()) {
+      setFormError(t("pfePack.requiredContactError"));
+      return;
+    }
+    setFormError("");
+    setFormStep("appointment");
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (otherTechSelected && otherTechnologies.length === 0) {
-      setFormError(t("pfePack.otherTechnologyRequired"));
+    const proposedAppointment = new Date(`${appointmentDate}T${appointmentTime}`);
+    if (!appointmentDate || !appointmentTime || !Number.isFinite(proposedAppointment.getTime())) {
+      setFormError(t("pfePack.appointmentRequired"));
+      return;
+    }
+    if (!isFutureAppointment(proposedAppointment)) {
+      setFormError(t("pfePack.appointmentPast"));
+      return;
+    }
+    if (!appointmentTimeZone) {
+      setFormError(t("pfePack.timezoneError"));
       return;
     }
     const technologies = [...new Set([...formData.technologies, ...otherTechnologies]
       .map((technology) => technology.trim())
       .filter(Boolean))];
-    // Une seule technologie suffit (Pack PFE comme Summer Camp).
-    if (technologies.length < 1) {
-      setFormError(t("pfePack.technologyRequired"));
-      return;
-    }
-    if (formData.locationMode !== "remote" && formData.locationMode !== "onsite") {
-      setFormError(t("pfePack.locationModeRequired"));
-      return;
-    }
     const preferredLocation = formData.locationMode === "remote"
       ? ""
       : formData.preferredLocation === "other"
         ? formData.customLocation.trim()
         : formData.preferredLocation;
-    if (formData.locationMode === "onsite" && !preferredLocation) {
-      setFormError(t("pfePack.locationRequired"));
-      return;
-    }
-    if (!formData.consentConfirmed) {
-      setFormError(t("pfePack.consentRequired"));
-      return;
-    }
     if (captcha.missing) {
       setFormError(t("captcha.required"));
       return;
@@ -174,9 +184,23 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
     setSubmitting(true);
     setFormError("");
     try {
-      await pfePackService.register({ ...formData, technologies, preferredLocation, program: programId }, captcha.requestConfig);
-      setSubmitted(true);
-      setFormData({ firstName: "", lastName: "", phone: "", email: "", university: "", city: "", technologies: [], locationMode: "", preferredLocation: "", customLocation: "", consentConfirmed: false });
+      await pfePackService.register({
+        ...formData,
+        fullName: formData.fullName.trim(),
+        phone: formData.phone.trim(),
+        email: formData.email.trim(),
+        university: formData.university.trim(),
+        city: formData.city.trim(),
+        technologies,
+        preferredLocation,
+        appointmentAt: proposedAppointment.toISOString(),
+        appointmentTimeZone,
+        program: programId,
+      }, captcha.requestConfig);
+      setFormStep("success");
+      setFormData(createInitialFormData());
+      setAppointmentDate("");
+      setAppointmentTime("");
       setOtherTechSelected(false);
       setOtherTechnology("");
     } catch (error) {
@@ -333,17 +357,16 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
         titleIcon={<span className="pfe-form-modal__title-icon" aria-hidden="true"><GraduationCap size={30} /></span>}
         headerContent={<span className="pfe-form-modal__badge"><Gift size={16} aria-hidden="true" />{t("pfePack.formBadge")}</span>}
       >
-        {submitted ? <div className="pfe-form-success" role="status"><CheckCircle2 size={36} /><h3>{t("pfePack.successTitle")}</h3><p>{pt("successDescription")}</p></div>
-          : <form className="pfe-form" onSubmit={handleSubmit}>
+        {formStep === "success" ? <div className="pfe-form-success" role="status"><CheckCircle2 size={36} /><h3>{t("pfePack.successTitle")}</h3><p>{pt("successDescription")}</p></div>
+          : formStep === "details" ? <form className="pfe-form" onSubmit={continueToAppointment}>
             <p className="pfe-form__notice"><span><CheckCircle2 size={17} aria-hidden="true" /></span>{pt("formNotice")}</p>
             {formError && <p className="pfe-form__error" role="alert">{formError}</p>}
             <div className="pfe-form__grid">
-              <label><span><UserRound size={15} /> {t("pfePack.lastName")}</span><input name="lastName" value={formData.lastName} onChange={handleChange} maxLength={80} required autoComplete="family-name" placeholder={t("pfePack.placeholders.lastName")} /></label>
-              <label><span><UserRound size={15} /> {t("pfePack.firstName")}</span><input name="firstName" value={formData.firstName} onChange={handleChange} maxLength={80} required autoComplete="given-name" placeholder={t("pfePack.placeholders.firstName")} /></label>
-              <label><span><Phone size={15} /> {t("pfePack.phone")}</span><input name="phone" type="tel" value={formData.phone} onChange={handleChange} maxLength={32} required autoComplete="tel" placeholder={t("pfePack.placeholders.phone")} /></label>
-              <label><span><Mail size={15} /> {t("pfePack.email")}</span><input name="email" type="email" value={formData.email} onChange={handleChange} maxLength={254} required autoComplete="email" placeholder={t("pfePack.placeholders.email")} /></label>
-              <label><span><University size={15} /> {t("pfePack.university")}</span><input name="university" value={formData.university} onChange={handleChange} maxLength={160} required autoComplete="organization" placeholder={t("pfePack.placeholders.university")} /></label>
-              <label><span><MapPin size={15} /> {t("pfePack.city")}</span><input name="city" value={formData.city} onChange={handleChange} maxLength={100} required autoComplete="address-level2" placeholder={t("pfePack.placeholders.city")} /></label>
+              <label><span><UserRound size={15} /> {t("pfePack.fullName")} <strong className="pfe-form__required-mark" aria-hidden="true">*</strong></span><input name="fullName" value={formData.fullName} onChange={handleChange} maxLength={161} required autoComplete="name" placeholder={t("pfePack.placeholders.fullName")} /></label>
+              <label><span><Phone size={15} /> {t("pfePack.phone")} <strong className="pfe-form__required-mark" aria-hidden="true">*</strong></span><input name="phone" type="tel" value={formData.phone} onChange={handleChange} maxLength={32} required autoComplete="tel" placeholder={t("pfePack.placeholders.phone")} /></label>
+              <label><span><Mail size={15} /> {t("pfePack.email")}</span><input name="email" type="email" value={formData.email} onChange={handleChange} maxLength={254} autoComplete="email" placeholder={t("pfePack.placeholders.email")} /></label>
+              <label><span><University size={15} /> {t("pfePack.university")}</span><input name="university" value={formData.university} onChange={handleChange} maxLength={160} autoComplete="organization" placeholder={t("pfePack.placeholders.university")} /></label>
+              <label><span><MapPin size={15} /> {t("pfePack.city")}</span><input name="city" value={formData.city} onChange={handleChange} maxLength={100} autoComplete="address-level2" placeholder={t("pfePack.placeholders.city")} /></label>
               <div className="pfe-form__wide pfe-form__technology-field">
                 <span className="pfe-form__field-label"><Code2 size={16} aria-hidden="true" /> {t("pfePack.technologies")}</span>
                 <p className="pfe-form__tech-description">{pt("technologyInstructions")}</p>
@@ -362,7 +385,6 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
                     value={otherTechnology}
                     onChange={(event) => setOtherTechnology(event.target.value)}
                     maxLength={160}
-                    required
                     autoFocus
                     aria-label={t("pfePack.otherTechnology")}
                     aria-describedby="pfe-other-technology-hint"
@@ -373,7 +395,7 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
                     {otherTechnologies.map((technology) => <span key={technology}>{technology}</span>)}
                   </div>}
                 </div>
-                <span className={`pfe-form__field-hint${selectedTechnologyCount < 1 ? " is-required" : ""}`}>{t("pfePack.technologyMinimum", { count: selectedTechnologyCount })}</span>
+                {selectedTechnologyCount > 0 && <span className="pfe-form__field-hint">{t("pfePack.technologyMinimum", { count: selectedTechnologyCount })}</span>}
                 {formationsError && <span className="pfe-form__offers-status" role="status">{t("pfePack.technologiesLoadError")}</span>}
               </div>
               <div className="pfe-form__wide pfe-location-field">
@@ -394,10 +416,10 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
                     </select>
                   </div>
                 </div>
-                {formData.locationMode === "onsite" && formData.preferredLocation === "other" && <input className="pfe-location-custom" value={formData.customLocation} onChange={(event) => setFormData((current) => ({ ...current, customLocation: event.target.value }))} maxLength={200} required aria-label={t("pfePack.locationHeading")} placeholder={t("pfePack.placeholders.customLocation")} />}
+                {formData.locationMode === "onsite" && formData.preferredLocation === "other" && <input className="pfe-location-custom" value={formData.customLocation} onChange={(event) => setFormData((current) => ({ ...current, customLocation: event.target.value }))} maxLength={200} aria-label={t("pfePack.locationHeading")} placeholder={t("pfePack.placeholders.customLocation")} />}
               </div>
             </div>
-            <label className="pfe-form__consent">
+            <label className="pfe-form__contact">
               <input
                 type="checkbox"
                 name="consentConfirmed"
@@ -405,12 +427,26 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
                 onChange={(event) => setFormData((current) => ({ ...current, consentConfirmed: event.target.checked }))}
                 required
               />
-              <span>{t("pfePack.consentConfirmation")} <strong className="pfe-form__required-mark" aria-hidden="true">*</strong></span>
+              <span>{t("pfePack.contactInstruction")} <strong className="pfe-form__required-mark" aria-hidden="true">*</strong></span>
             </label>
+            <div className="pfe-form__actions">
+              <button type="button" className="pfe-button pfe-button--secondary" onClick={() => setIsFormOpen(false)}>{t("common.cancel")}</button>
+              <button type="submit" className="pfe-button pfe-button--primary">{t("pfePack.continueToAppointment")}</button>
+            </div>
+          </form> : <form className="pfe-form" onSubmit={handleSubmit}>
+            <p className="pfe-form__notice"><span><CheckCircle2 size={17} aria-hidden="true" /></span>{t("pfePack.appointmentDescription")}</p>
+            <h3 className="pfe-form__step-title">{t("pfePack.appointmentTitle")}</h3>
+            {formError && <p className="pfe-form__error" role="alert">{formError}</p>}
+            <div className="pfe-form__grid">
+              <label><span><CalendarClock size={15} aria-hidden="true" /> {t("pfePack.appointmentDate")}</span><input type="date" dir="ltr" value={appointmentDate} min={appointmentMinDate} onChange={(event) => setAppointmentDate(event.target.value)} required /></label>
+              <label><span><Clock3 size={15} aria-hidden="true" /> {t("pfePack.appointmentTime")}</span><input type="time" dir="ltr" value={appointmentTime} onChange={(event) => setAppointmentTime(event.target.value)} required /></label>
+              <p className="pfe-form__timezone">{t("pfePack.appointmentTimezone", { timezone: appointmentTimeZone || t("pfePack.timezoneUnavailable") })}</p>
+            </div>
             {captcha.widget}
             <div className="pfe-form__actions">
               <button type="button" className="pfe-button pfe-button--secondary" onClick={() => setIsFormOpen(false)}>{t("common.cancel")}</button>
-              <button type="submit" className="pfe-button pfe-button--primary" disabled={submitting}>{submitting ? t("pfePack.submitting") : t("pfePack.submit")}</button>
+              <button type="button" className="pfe-button pfe-button--secondary" onClick={() => { setFormError(""); setFormStep("details"); captcha.reset(); }}>{t("pfePack.backToForm")}</button>
+              <button type="submit" className="pfe-button pfe-button--primary" disabled={submitting}>{submitting ? t("pfePack.submitting") : t("pfePack.confirmAppointment")}</button>
             </div>
           </form>}
       </Modal>}

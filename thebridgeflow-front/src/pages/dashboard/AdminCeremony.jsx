@@ -7,6 +7,7 @@ import Modal from "../../components/common/Modal.jsx";
 import AdminRowActions from "../../components/common/AdminRowActions.jsx";
 import { downloadCSV, exportSingleTablePDF } from "../../utils/exportTable.js";
 import { ceremonyService } from "../../services/ceremony.service.js";
+import { pdfExportContext, resolveLocale } from "./candidatures/candidatesUtils.js";
 import "./StudentDashboard.css";
 import "./AdminFormations.css";
 import "./MesDemandes.css";
@@ -24,9 +25,9 @@ const STATUS_LABEL_KEY = {
   "refusé":   "adminCeremony.statusRejected",
 };
 
-function formatDate(d) {
+function formatDate(d, locale = "fr-FR") {
   if (!d) return "—";
-  return new Date(d).toLocaleDateString("fr-FR");
+  return new Date(d).toLocaleDateString(locale);
 }
 
 // <input type="date"> attend YYYY-MM-DD — ni undefined/null ni un ISO complet.
@@ -38,36 +39,37 @@ function extractErrorMessage(err, fallback) {
   return err?.response?.data?.message || fallback;
 }
 
-function exportProjectsCSV(rows, t) {
+function exportProjectsCSV(rows, t, locale = "fr-FR") {
   const headers = [
     t("adminCeremony.csvColProject"), t("adminCeremony.csvColAuthor"),
     t("adminCeremony.csvColVotes"), t("adminCeremony.csvColStatus"), t("adminCeremony.colDate"),
   ];
   const body = rows.map((p) => [
-    p.title, p.studentId?.name || "—", p.voteCount, t(STATUS_LABEL_KEY[p.status] || p.status), formatDate(p.createdAt),
+    p.title, p.studentId?.name || "—", p.voteCount, t(STATUS_LABEL_KEY[p.status] || p.status), formatDate(p.createdAt, locale),
   ]);
   downloadCSV(`ceremonie-projets-${new Date().toISOString().slice(0, 10)}.csv`, headers, body);
 }
 
-function exportProjectsPDF(rows, t) {
+function exportProjectsPDF(rows, t, locale = "fr-FR") {
   const head = [
     t("adminCeremony.csvColProject"), t("adminCeremony.csvColAuthor"),
     t("adminCeremony.csvColVotes"), t("adminCeremony.csvColStatus"), t("adminCeremony.colDate"),
   ];
   const body = rows.map((p) => [
-    p.title, p.studentId?.name || "—", String(p.voteCount), t(STATUS_LABEL_KEY[p.status] || p.status), formatDate(p.createdAt),
+    p.title, p.studentId?.name || "—", String(p.voteCount), t(STATUS_LABEL_KEY[p.status] || p.status), formatDate(p.createdAt, locale),
   ]);
   exportSingleTablePDF({
     filename: `ceremonie-projets-${new Date().toISOString().slice(0, 10)}.pdf`,
     title: t("adminCeremony.pdfTitle"),
-    dateLabel: t("adminFormations.pdfExportedOn", { date: new Date().toLocaleDateString("fr-FR") }),
+    dateLabel: t("adminFormations.pdfExportedOn", { date: new Date().toLocaleDateString(locale) }),
     head,
     body,
   });
 }
 
 export default function AdminCeremony() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = resolveLocale(i18n.resolvedLanguage || i18n.language);
 
   const [projects, setProjects] = useState([]);
   const [loading,  setLoading]  = useState(true);
@@ -322,8 +324,8 @@ export default function AdminCeremony() {
               </select>
 
               <ExportMenu
-                onExportPDF={() => exportProjectsPDF(filtered, t)}
-                onExportCSV={() => exportProjectsCSV(filtered, t)}
+                onExportPDF={() => { const pdf = pdfExportContext(i18n); exportProjectsPDF(filtered, pdf.t, pdf.locale); }}
+                onExportCSV={() => exportProjectsCSV(filtered, t, locale)}
               />
             </div>
           </div>

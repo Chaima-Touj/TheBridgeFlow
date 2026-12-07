@@ -20,24 +20,27 @@ const emptyForm = {
   capacity: "", registrationRequired: true, status: "draft",
 };
 
+/* Suggestions de catégorie : la valeur enregistrée reste celle d'origine
+   (affichée telle quelle sur le site) ; le libellé traduit (labelKey) n'est
+   qu'une aide dans la liste. Les noms de filières techniques restent tels quels. */
 const categorySuggestions = [
-  "Workshop",
-  "Conférence",
-  "Séminaire",
-  "Webinaire",
-  "Hackathon",
-  "Networking",
-  "Cérémonie",
-  "Journée portes ouvertes",
-  "Recrutement",
-  "Orientation",
-  "Autre",
-  "Artificial Intelligence",
-  "Cybersecurity",
-  "IoT & Systèmes Embarqués",
-  "Web Full Stack MERN",
-  "Business Intelligence",
-  "Digital Marketing",
+  { value: "Workshop", labelKey: "events.categorySuggestions.workshop" },
+  { value: "Conférence", labelKey: "events.categorySuggestions.conference" },
+  { value: "Séminaire", labelKey: "events.categorySuggestions.seminar" },
+  { value: "Webinaire", labelKey: "events.categorySuggestions.webinar" },
+  { value: "Hackathon", labelKey: "events.categorySuggestions.hackathon" },
+  { value: "Networking", labelKey: "events.categorySuggestions.networking" },
+  { value: "Cérémonie", labelKey: "events.categorySuggestions.ceremony" },
+  { value: "Journée portes ouvertes", labelKey: "events.categorySuggestions.openDay" },
+  { value: "Recrutement", labelKey: "events.categorySuggestions.recruitment" },
+  { value: "Orientation", labelKey: "events.categorySuggestions.orientation" },
+  { value: "Autre", labelKey: "events.categorySuggestions.other" },
+  { value: "Artificial Intelligence" },
+  { value: "Cybersecurity" },
+  { value: "IoT & Systèmes Embarqués", labelKey: "events.categorySuggestions.iot" },
+  { value: "Web Full Stack MERN" },
+  { value: "Business Intelligence" },
+  { value: "Digital Marketing" },
 ];
 
 function localDateValue(value) {
@@ -145,9 +148,9 @@ export default function AdminEvents() {
     return () => { active = false; };
   }, []);
 
-  const availableCategories = [...categorySuggestions, ...formationCategories]
+  const availableCategories = [...categorySuggestions, ...formationCategories.map((value) => ({ value }))]
     .filter((category, index, categories) =>
-      categories.findIndex((item) => item.trim().toLocaleLowerCase() === category.trim().toLocaleLowerCase()) === index
+      categories.findIndex((item) => item.value.trim().toLocaleLowerCase() === category.value.trim().toLocaleLowerCase()) === index
     );
 
   const load = useCallback(() => {
@@ -379,7 +382,7 @@ export default function AdminEvents() {
             <label>
               {t("events.category")}
               <input required maxLength={80} list="event-category-suggestions" value={form.category} onChange={updateField("category")} />
-              <datalist id="event-category-suggestions">{availableCategories.map((category) => <option key={category} value={category} />)}</datalist>
+              <datalist id="event-category-suggestions">{availableCategories.map(({ value, labelKey }) => <option key={value} value={value} label={labelKey ? t(labelKey) : undefined} />)}</datalist>
               <small>{categoryLoadError ? t("events.categoryLoadError") : t("events.categoryHint")}</small>
             </label>
             <label>{t("events.imageUrl")}<input type="url" value={form.image} onChange={updateField("image")} placeholder="https://" /></label>

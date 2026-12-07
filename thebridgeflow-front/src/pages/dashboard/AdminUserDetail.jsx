@@ -9,6 +9,7 @@ import {
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import Loader from "../../components/common/Loader.jsx";
 import { adminService } from "../../services/admin.service.js";
+import { resolveLocale } from "./candidatures/candidatesUtils.js";
 import "./AdminUserDetail.css";
 
 function formatDate(value, locale) {
@@ -65,7 +66,7 @@ export default function AdminUserDetail() {
     return () => { active = false; };
   }, [userId, retryCount, t]);
 
-  const locale = i18n.resolvedLanguage || i18n.language || "fr";
+  const locale = resolveLocale(i18n.resolvedLanguage || i18n.language);
   const loading = loadedUserId !== userId;
   const retryLoading = () => {
     setError("");

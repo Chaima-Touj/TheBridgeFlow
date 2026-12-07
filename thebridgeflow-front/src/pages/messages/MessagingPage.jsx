@@ -9,6 +9,7 @@ import {
 import DashboardLayout    from "../../components/layout/DashboardLayout.jsx";
 import { useAuth }        from "../../context/AuthContext.jsx";
 import { messagesService } from "../../services/messages.service.js";
+import { formatLocalDate, formatLocalTime } from "../../utils/dateLocale.js";
 import "./MessagingPage.css";
 
 /* ── Constantes ───────────────────────────────────────── */
@@ -32,23 +33,22 @@ const EMOJIS = [
 ];
 
 /* ── Helpers ──────────────────────────────────────────── */
-function timeAgo(dateStr) {
+function timeAgo(dateStr, t, language) {
   if (!dateStr) return "";
   const diff  = Date.now() - new Date(dateStr).getTime();
   const mins  = Math.floor(diff / 60000);
   const hours = Math.floor(diff / 3600000);
   const days  = Math.floor(diff / 86400000);
-  if (mins  < 1)   return "À l'instant";
-  if (mins  < 60)  return `${mins} min`;
-  if (hours < 24)  return `${hours}h`;
-  if (days  === 1) return "Hier";
-  if (days  < 7)   return `${days}j`;
-  return new Date(dateStr).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  if (mins  < 1)   return t("notificationPanel.timeJustNow");
+  if (mins  < 60)  return t("messages.timeMinutes", { count: mins });
+  if (hours < 24)  return t("messages.timeHours", { count: hours });
+  if (days  === 1) return t("messages.groupYesterday");
+  if (days  < 7)   return t("messages.timeDays", { count: days });
+  return formatLocalDate(dateStr, language, { day: "numeric", month: "short" });
 }
 
-function formatTime(dateStr) {
-  if (!dateStr) return "";
-  return new Date(dateStr).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+function formatTime(dateStr, language) {
+  return formatLocalTime(dateStr, language);
 }
 
 function formatGroupDate(dateStr) {
@@ -59,7 +59,8 @@ function formatGroupDate(dateStr) {
   const msgDay    = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   if (+msgDay === +today)     return "today";
   if (+msgDay === +yesterday) return "yesterday";
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  // Clé du jour (le libellé est formaté dans la langue par DateSeparator).
+  return `${msgDay.getFullYear()}-${msgDay.getMonth() + 1}-${msgDay.getDate()}`;
 }
 
 function groupMessagesByDate(messages) {
@@ -69,7 +70,7 @@ function groupMessagesByDate(messages) {
     const key = formatGroupDate(msg.createdAt);
     if (key !== currentKey) {
       currentKey = key;
-      groups.push({ key, messages: [] });
+      groups.push({ key, date: msg.createdAt, messages: [] });
     }
     groups[groups.length - 1].messages.push(msg);
   }
@@ -139,12 +140,13 @@ function StatCard({ value, label, icon: Icon, color }) {
 
 /* ── Conversation item ────────────────────────────────── */
 function ConvItem({ conv, isActive, myId, onClick, t }) {
+  const { i18n } = useTranslation();
   const { otherUser, lastMessage, unreadCount } = conv;
   const isMine = lastMessage
     ? String(lastMessage.senderId?._id ?? lastMessage.senderId) === String(myId)
     : false;
   const preview = lastMessage
-    ? (lastMessage.content || lastMessage.fileName || "Fichier")
+    ? (lastMessage.content || lastMessage.fileName || t("messages.file"))
     : t("messages.noConversations");
 
   return (
@@ -163,7 +165,7 @@ function ConvItem({ conv, isActive, myId, onClick, t }) {
       <div className="msg-conv-body">
         <div className="msg-conv-header">
           <span className="msg-conv-name">{otherUser?.name || "—"}</span>
-          <span className="msg-conv-time">{timeAgo(conv.lastMessageAt)}</span>
+          <span className="msg-conv-time">{timeAgo(conv.lastMessageAt, t, i18n.language)}</span>
         </div>
         <div className="msg-conv-footer">
           <span className="msg-conv-preview">
@@ -215,6 +217,7 @@ function StudentItem({ student, isActive, hasConv, onClick, t }) {
 
 /* ── Message bubble ───────────────────────────────────── */
 function MessageBubble({ msg, myId, t }) {
+  const { i18n } = useTranslation();
   const isMine  = String(msg.senderId._id ?? msg.senderId) === String(myId);
   const hasFile = Boolean(msg.fileUrl);
   const isImage = msg.fileType?.startsWith("image/");
@@ -244,18 +247,19 @@ function MessageBubble({ msg, myId, t }) {
         )}
 
         {msg.content && <p className="msg-bubble-text">{msg.content}</p>}
-        <span className="msg-bubble-time">{formatTime(msg.createdAt)}</span>
+        <span className="msg-bubble-time">{formatTime(msg.createdAt, i18n.language)}</span>
       </div>
     </div>
   );
 }
 
 /* ── Date separator ───────────────────────────────────── */
-function DateSeparator({ groupKey, t }) {
+function DateSeparator({ groupKey, date, t }) {
+  const { i18n } = useTranslation();
   const label =
     groupKey === "today"     ? t("messages.groupToday")     :
     groupKey === "yesterday" ? t("messages.groupYesterday") :
-    groupKey;
+    formatLocalDate(date, i18n.language, { day: "numeric", month: "long", year: "numeric" });
   return (
     <div className="msg-date-sep">
       <span className="msg-date-sep-label">{label}</span>
@@ -537,19 +541,19 @@ export default function MessagingPage() {
     if (!file) return;
 
     if (file.size > MAX_FILE_SIZE) {
-      setFileError("Fichier trop volumineux (max 10 MB)");
+      setFileError(t("messages.fileTooLarge"));
       setTimeout(() => setFileError(""), 4000);
       return;
     }
     if (!ALLOWED_MIME.includes(file.type)) {
-      setFileError("Type non supporté. Acceptés : PDF, DOC, DOCX, PNG, JPG");
+      setFileError(t("messages.fileTypeUnsupported"));
       setTimeout(() => setFileError(""), 4000);
       return;
     }
 
     const previewUrl = file.type.startsWith("image/") ? URL.createObjectURL(file) : null;
     setPendingFile({ file, previewUrl, name: file.name, size: file.size });
-  }, []);
+  }, [t]);
 
   const handleCancelFile = useCallback(() => {
     setPendingFile((prev) => {
@@ -588,7 +592,7 @@ export default function MessagingPage() {
         }
         loadList();
       } catch {
-        setFileError("Échec de l'envoi du fichier");
+        setFileError(t("messages.fileUploadFailed"));
         setTimeout(() => setFileError(""), 4000);
       } finally {
         setUploading(false);
@@ -633,7 +637,7 @@ export default function MessagingPage() {
       setSending(false);
       inputRef.current?.focus();
     }
-  }, [inputText, pendingFile, activeConvId, activePartnerId, sending, uploading, myId, user, displayPartner, loadList]);
+  }, [inputText, pendingFile, activeConvId, activePartnerId, sending, uploading, myId, user, displayPartner, loadList, t]);
 
   const handleKeyDown = useCallback((e) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); }
@@ -659,7 +663,7 @@ export default function MessagingPage() {
           <StatCard value={loadingList ? "—" : stats.conversations}  label={t("messages.statConversations")} icon={FiMessageSquare} color="#6366F1" />
           <StatCard value={loadingList ? "—" : stats.unread}         label={t("messages.statUnread")}        icon={FiUsers}         color="#F59E0B" />
           <StatCard value={loadingList ? "—" : stats.todayActive}    label={t("messages.statToday")}         icon={FiFileText}      color="#10B981" />
-          <StatCard value={loadingStudents ? "—" : stats.withStudents} label={user?.role === "admin" ? t("messages.statStudents") : t("messages.statAdmins", "Administrators")} icon={FiUserPlus} color="#8B5CF6" />
+          <StatCard value={loadingStudents ? "—" : stats.withStudents} label={user?.role === "admin" ? t("messages.statStudents") : t("messages.statAdmins")} icon={FiUserPlus} color="#8B5CF6" />
         </div>
 
         {/* ── Chat shell ── */}
@@ -685,7 +689,7 @@ export default function MessagingPage() {
                 onClick={() => setActiveTab("students")}
               >
                 <FiUsers size={13} />
-                {user?.role === "admin" ? t("messages.tabStudents") : t("messages.tabAdmin", "Contact admin")}
+                {user?.role === "admin" ? t("messages.tabStudents") : t("messages.tabAdmin")}
               </button>
             </div>
 
@@ -853,7 +857,7 @@ export default function MessagingPage() {
               ) : (
                 messageGroups.map((group) => (
                   <div key={group.key}>
-                    <DateSeparator groupKey={group.key} t={t} />
+                    <DateSeparator groupKey={group.key} date={group.date} t={t} />
                     {group.messages.map((msg) => (
                       <MessageBubble key={msg._id} msg={msg} myId={myId} t={t} />
                     ))}

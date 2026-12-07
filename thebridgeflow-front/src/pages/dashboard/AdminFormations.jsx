@@ -13,7 +13,9 @@ import AdminRowActions from "../../components/common/AdminRowActions.jsx";
 import ExportMenu from "../../components/common/ExportMenu.jsx";
 import { formationsService } from "../../services/formations.service.js";
 import { compressImageToBase64 } from "../../utils/imageCompression.js";
+import { formationLevelLabel } from "../../utils/formationLevel.js";
 import { isGoogleDriveUrl, resolveDriveUrl } from "../../constants/videoUrls.js";
+import { pdfExportContext } from "./candidatures/candidatesUtils.js";
 import "./StudentDashboard.css";
 import "./AdminFormations.css";
 import "./AdminNews.css";
@@ -27,6 +29,8 @@ const MODE_LABEL_KEY = {
   "En ligne":   "formationDetail.modeOnline",
   "Hybride":    "formationDetail.modeHybrid",
 };
+
+const modeLabel = (mode, t) => (MODE_LABEL_KEY[mode] ? t(MODE_LABEL_KEY[mode]) : mode);
 
 const MODE_BADGE = {
   "Présentiel": "badge-warning",
@@ -149,7 +153,7 @@ function exportFormationsCSV(rows, t) {
     t("formationDetail.duration"), t("adminFormations.colWeeks"),
   ];
   const lines = rows.map((f) => [
-    f.title, f.level, f.mode, f.price?.onsite, f.price?.online, f.duration, f.weeks?.length ?? 0,
+    f.title, formationLevelLabel(f.level, t), f.mode ? modeLabel(f.mode, t) : f.mode, f.price?.onsite, f.price?.online, f.duration, f.weeks?.length ?? 0,
   ].map(csvEscape).join(","));
   const csv = [headers.join(","), ...lines].join("\n");
   const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
@@ -163,7 +167,7 @@ function exportFormationsCSV(rows, t) {
   URL.revokeObjectURL(url);
 }
 
-function exportFormationsPDF(rows, t) {
+function exportFormationsPDF(rows, t, locale = "fr-FR") {
   const head = [
     t("adminFormations.colFormation"), t("formationDetail.level"), t("formationDetail.mode"),
     t("adminFormations.colPrice"), t("formationDetail.duration"), t("adminFormations.colWeeks"),
@@ -174,7 +178,7 @@ function exportFormationsPDF(rows, t) {
   const orientation = head.length > 4 ? "landscape" : "portrait";
   const doc = new jsPDF({ orientation, unit: "mm", format: "a4" });
 
-  const dateStr = new Date().toLocaleDateString("fr-FR"); // JJ/MM/AAAA
+  const dateStr = new Date().toLocaleDateString(locale); // JJ/MM/AAAA en français
 
   doc.setFontSize(16);
   doc.setTextColor(15, 23, 42); // --text
@@ -185,8 +189,8 @@ function exportFormationsPDF(rows, t) {
 
   const body = rows.map((f) => [
     f.title || "",
-    f.level || "—",
-    f.mode || "—",
+    f.level ? formationLevelLabel(f.level, t) : "—",
+    f.mode ? modeLabel(f.mode, t) : "—",
     `${f.price?.onsite || "—"} / ${f.price?.online || "—"}`,
     f.duration || "—",
     String(f.weeks?.length ?? 0),
@@ -658,7 +662,7 @@ function FormationForm({ initial, isEdit, submitting, formError, onSubmit, onCan
 
 /* ─── Page ────────────────────────────────────────────────────────────────── */
 export default function AdminFormations() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [formations, setFormations] = useState([]);
   const [loading,     setLoading]   = useState(true);
   const [error,       setError]     = useState(false);
@@ -792,7 +796,7 @@ export default function AdminFormations() {
               </div>
 
               <ExportMenu
-                onExportPDF={() => exportFormationsPDF(filteredSorted, t)}
+                onExportPDF={() => { const pdf = pdfExportContext(i18n); exportFormationsPDF(filteredSorted, pdf.t, pdf.locale); }}
                 onExportCSV={() => exportFormationsCSV(filteredSorted, t)}
               />
 
@@ -857,11 +861,11 @@ export default function AdminFormations() {
                         </td>
                         <td>
                           {f.level
-                            ? <span className={`badge ${levelBadgeClass(f.level)}`}>{f.level}</span>
+                            ? <span className={`badge ${levelBadgeClass(f.level)}`}>{formationLevelLabel(f.level, t)}</span>
                             : "—"}
                         </td>
                         <td>
-                          <span className={`badge ${MODE_BADGE[f.mode] || "badge-primary"}`}>{MODE_LABEL_KEY[f.mode] ? t(MODE_LABEL_KEY[f.mode]) : f.mode}</span>
+                          <span className={`badge ${MODE_BADGE[f.mode] || "badge-primary"}`}>{modeLabel(f.mode, t)}</span>
                         </td>
                         <td>{f.price?.onsite || "—"} / {f.price?.online || "—"}</td>
                         <td className="af-cell-duration" title={f.duration || ""}>{f.duration || "—"}</td>

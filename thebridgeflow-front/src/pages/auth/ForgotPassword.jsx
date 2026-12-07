@@ -52,7 +52,7 @@ export default function ForgotPassword() {
         </div>
 
         <Link to="/" className="verify-logo">
-          <img src="/favicon.png" alt="Logo" className="verify-logo__icon" />
+          <img src="/favicon.png" alt="" className="verify-logo__icon" />
           <BrandName accentClassName="verify-logo__accent" />
         </Link>
 

@@ -12,6 +12,14 @@ import { enrollmentRequestsService } from "../../services/enrollmentRequests.ser
 import "./MesDemandes.css";
 
 // ─── Icon map (keyed by slug for exact matching) ──────────────────────────────
+/* Valeurs mode en français (enum DB) ; seul l'affichage est traduit */
+const MODE_LABEL_KEY = {
+  "Présentiel": "formationDetail.modeOnsite",
+  "En ligne":   "formationDetail.modeOnline",
+  "Hybride":    "formationDetail.modeHybrid",
+};
+const modeLabel = (mode, t) => (MODE_LABEL_KEY[mode] ? t(MODE_LABEL_KEY[mode]) : mode);
+
 const ICON_MAP = {
   "fullstack-spring-angular": [
     { Comp: SiSpringboot, color: "#6DB33F" },
@@ -154,7 +162,7 @@ export default function MesDemandes() {
                     <div className="md-card__meta">
                       <span className="md-chip">
                         {req.mode === "Présentiel" ? <FiMapPin size={11} /> : <FiMonitor size={11} />}
-                        {req.mode}
+                        {modeLabel(req.mode, t)}
                       </span>
                       <span className="md-chip">
                         <FiCalendar size={11} />

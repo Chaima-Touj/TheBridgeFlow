@@ -79,12 +79,12 @@
     "university": "المعهد / الجامعة",
     "city": "المدينة",
     "technologies": "التقنيات المستخدمة",
-    "technologyInstructions": "اختر التقنيات المستخدمة في مشروعك. يمكنك اختيار تقنية واحدة أو أكثر.",
+    "technologyInstructions": "يمكنك اختيار التقنيات المناسبة لطلبك إن رغبت، كما يمكنك ترك هذا الحقل فارغًا.",
     "technologyPlaceholder": "اختر التكوينات والتقنيات",
     "addTechnology": "إضافة",
     "removeTechnologyNamed": "حذف {{technology}}",
     "technologyRequired": "يرجى اختيار تقنية واحدة على الأقل.",
-    "technologyMinimum": "تم اختيار {{count}} — الحد الأدنى 1",
+    "technologyMinimum": "التقنيات المختارة: {{count}}",
     "otherTechnology": "أخرى",
     "otherTechnologyHint": "افصل بين عدة تقنيات بمسافة أو فاصلة أو / أو \\.",
     "otherTechnologyRequired": "اكتب التقنية الأخرى المستعملة، أو ألغِ تحديد « أخرى ».",
@@ -108,7 +108,7 @@
     "submitting": "جارٍ الإرسال…",
     "formError": "تعذر إرسال طلبك. حاول مرة أخرى.",
     "successTitle": "تم إرسال الطلب!",
-    "successDescription": "شكراً لاهتمامك. تم إرسال طلب باقة مشروع التخرج إلى الفريق.",
+    "successDescription": "شكرًا على تسجيلك. أُرسل اقتراح الموعد إلى الفريق، وسيتواصل معك لتأكيد الوقت المقترح.",
     "placeholders": {
       "lastName": "لقبك",
       "firstName": "اسمك",
@@ -117,11 +117,27 @@
       "university": "معهدك / جامعتك",
       "city": "مدينتك",
       "otherTechnology": "تقنياتك الأخرى",
-      "customLocation": "مكان التدريب الذي تفضّله"
+      "customLocation": "مكان التدريب الذي تفضّله",
+      "fullName": "اسمك الكامل"
     },
     "locationModeRequired": "يرجى اختيار مكان التدريب: عن بُعد أو حضوري.",
     "seoTitle": "باقة مشروع التخرج: مرافقة مشروع نهاية الدراسة | 9antra.tn",
-    "seoDescription": "باقة مشروع التخرج من 9antra.tn: مرافقة تناسب موضوعك والتقنيات التي تختارها لتنظيم مشروع نهاية دراستك والاستعداد لمناقشته بثقة وهدوء."
+    "seoDescription": "باقة مشروع التخرج من 9antra.tn: مرافقة تناسب موضوعك والتقنيات التي تختارها لتنظيم مشروع نهاية دراستك والاستعداد لمناقشته بثقة وهدوء.",
+    "fullName": "الاسم الكامل",
+    "contactInstruction": "لتأكيد تسجيلك، يرجى الاتصال بنا: 58840064",
+    "requiredContactError": "الاسم الكامل ورقم الهاتف إلزاميان.",
+    "appointmentTitle": "اقترح موعدًا",
+    "appointmentDescription": "اختر التاريخ والوقت المناسبين لك. الموعد المقترح ينتظر تأكيد المسؤول.",
+    "appointmentDate": "التاريخ المقترح",
+    "appointmentTime": "الوقت المقترح",
+    "appointmentTimezone": "وقت الموعد حسب منطقتك الزمنية المحلية ({{timezone}}).",
+    "timezoneUnavailable": "غير متاحة",
+    "appointmentRequired": "يرجى اختيار التاريخ والوقت.",
+    "appointmentPast": "اختر تاريخًا ووقتًا في المستقبل.",
+    "timezoneError": "تعذّر تحديد المنطقة الزمنية لجهازك. أعد المحاولة أو اتصل بنا.",
+    "continueToAppointment": "متابعة",
+    "backToForm": "العودة إلى النموذج",
+    "confirmAppointment": "تأكيد تسجيلي"
   },
   "adminPfePack": {
     "title": "باقة مشروع التخرج والمخيم الصيفي",
@@ -172,7 +188,27 @@
     },
     "emptyProgramTitle": "لا توجد طلبات {{program}} حالياً",
     "emptyProgramText": "ستظهر هنا الطلبات المرسلة من صفحة {{program}}.",
-    "showAllPrograms": "عرض جميع البرامج"
+    "showAllPrograms": "عرض جميع البرامج",
+    "emailsExport": {
+      "all": "باقة مشروع التخرج والمخيم الصيفي - عناوين البريد الإلكتروني",
+      "pfePack": "باقة مشروع التخرج - عناوين البريد الإلكتروني",
+      "summerCamp": "المخيم الصيفي - عناوين البريد الإلكتروني"
+    },
+    "sectionAppointment": "الموعد المقترح",
+    "appointmentDateTime": "التاريخ والوقت",
+    "appointmentPending": "الموعد المقترح بانتظار تأكيد المسؤول.",
+    "scheduleCallback": "جدولة تذكير بالاتصال",
+    "callbackAt": "وقت الاتصال",
+    "callbackNote": "ملاحظة الاتصال",
+    "callbackNotePlaceholder": "لماذا يجب إعادة الاتصال بهذا الطالب؟",
+    "callbackNoteRequired": "أضف ملاحظة لجدولة الاتصال.",
+    "callbackPast": "اختر وقتاً صالحاً خلال الأربع والعشرين ساعة القادمة.",
+    "callbackSave": "جدولة الاتصال",
+    "callbackCancel": "إلغاء",
+    "callbackScheduled": "تمت جدولة الاتصال في {{date}}.",
+    "callbackAtLabel": "موعد الاتصال {{date}}",
+    "callbackNoteLabel": "ملاحظة",
+    "callbackTimeHelp": "إذا كان هذا الوقت قد مرّ اليوم، فستتم جدولة الاتصال غداً."
   },
   "events": {
     "badge": "فعاليات 9antra.tn",
@@ -338,7 +374,21 @@
     "participantStatus": "الحالة",
     "registrationStatuses": { "registered": "مسجل", "cancelled": "ملغى" },
     "noParticipants": "لا توجد تسجيلات لهذه الفعالية.",
-    "seoDescription": "اكتشف فعاليات مجتمع 9antra.tn: ورشات وجلسات عن بعد ولقاءات. تصفّح الفعاليات القادمة والسابقة وسجّل مشاركتك عبر الإنترنت ببضع نقرات فقط."
+    "seoDescription": "اكتشف فعاليات مجتمع 9antra.tn: ورشات وجلسات عن بعد ولقاءات. تصفّح الفعاليات القادمة والسابقة وسجّل مشاركتك عبر الإنترنت ببضع نقرات فقط.",
+    "categorySuggestions": {
+      "workshop": "ورشة عمل",
+      "conference": "مؤتمر",
+      "seminar": "ندوة",
+      "webinar": "ندوة عبر الإنترنت",
+      "hackathon": "هاكاثون",
+      "networking": "لقاء تواصل مهني",
+      "ceremony": "حفل",
+      "openDay": "يوم الأبواب المفتوحة",
+      "recruitment": "توظيف",
+      "orientation": "توجيه",
+      "other": "أخرى",
+      "iot": "إنترنت الأشياء والأنظمة المدمجة"
+    }
   },
   "formationDetail": {
     "monthFallback": "الشهر {{n}}",
@@ -402,7 +452,9 @@
     "ctaTitle": "هل أنت مستعد لبدء مسيرتك؟",
     "ctaSubtitle": "انضم إلى آلاف الطلاب الذين حوّلوا مسارهم مع 9antra.tn.",
     "ctaBtn": "سجّل الآن",
-    "ctaLogin": "سجّل الدخول للتسجيل"
+    "ctaLogin": "سجّل الدخول للتسجيل",
+    "levelBeginnerIntermediate": "من مبتدئ إلى متوسط",
+    "levelIntermediateAdvanced": "من متوسط إلى متقدم"
   },
   "news": {
     "badge": "الأخبار",
@@ -438,7 +490,15 @@
     "week": "أسبوع",
     "loginToEnroll": "تسجيل الدخول",
     "free": "مجاني",
-    "curriculum": "المنهج"
+    "curriculum": "المنهج",
+    "whatsappPrefill": "مرحبًا، أنا مهتم(ة) بتكوين {{title}}.\nأودّ أن أعرف:\n- ما الذي يتضمنه هذا التكوين بالضبط؟\n- كيف يمكنني التسجيل؟\n- ما هي التكلفة والمدة؟",
+    "supervisionSessions_zero": "لا توجد جلسات إشراف",
+    "supervisionSessions_one": "جلسة إشراف واحدة",
+    "supervisionSessions_two": "جلستا إشراف",
+    "supervisionSessions_few": "{{count}} جلسات إشراف",
+    "supervisionSessions_many": "{{count}} جلسة إشراف",
+    "supervisionSessions_other": "{{count}} جلسة إشراف",
+    "standardPrice": "السعر الأصلي: {{price}}"
   },
   "common": {
     "loading": "جاري التحميل...",
@@ -451,7 +511,11 @@
     "back": "رجوع",
     "clearSearch": "مسح البحث",
     "whatsappPrefill": "مرحبًا، أهلًا بكم في 9antra.tn!\n- أنا مهتم(ة) بمنصتكم، هل يمكنكم إخباري بالمزيد؟\n- ما هي 9antra.tn بالتحديد؟\n- ما هي التدريبات التي تقدمونها؟",
-    "skipToContent": "الانتقال إلى المحتوى الرئيسي"
+    "skipToContent": "الانتقال إلى المحتوى الرئيسي",
+    "retry": "إعادة المحاولة",
+    "optional": "اختياري",
+    "chooseLanguage": "اختر اللغة",
+    "actions": "إجراءات"
   },
   "sidebar": {
     "roles": {
@@ -584,7 +648,16 @@
         "panelName": "SAGE",
         "inputPlaceholder": "اطرح سؤالك...",
         "suggestionText": "تحضير اليوم هو سر نجاح الغد."
-      }
+      },
+      "daysAgo_one": "منذ يوم واحد",
+      "daysAgo_two": "منذ يومين",
+      "daysAgo_few": "منذ {{count}} أيام",
+      "daysAgo_many": "منذ {{count}} يومًا",
+      "daysAgo_other": "منذ {{count}} يوم",
+      "aiBadge": "ذكاء",
+      "profileComplete": "مكتمل",
+      "responsesReceived": "الردود المستلمة: {{received}} من {{total}}",
+      "imminentAlertLabel": "مقابلة وشيكة:"
     },
     "admin": {
       "placeholderSubtitle": "هذا القسم سيتوفر قريباً",
@@ -719,7 +792,8 @@
     "domainLabel": "المجال",
     "internsLabel": "المتدربون",
     "salaryLabel": "الأجر",
-    "salarySuffix": "دينار/شهر"
+    "salarySuffix": "دينار/شهر",
+    "notFoundDesc": "العرض الذي تبحث عنه لم يعد موجودًا أو تم حذفه."
   },
   "apply": {
     "title": "التقديم على العرض",
@@ -763,7 +837,8 @@
     "coverLetterAdd": "إرفاق رسالة تحفيز",
     "cvProfileUsed": "سيتم إرسال هذه السيرة الذاتية مع ترشحك.",
     "cvWillBeSaved": "سيتم حفظ هذه السيرة الذاتية أيضًا في ملفك الشخصي لترشحاتك القادمة.",
-    "cvProfileSaved": "تمت إضافة سيرتك الذاتية إلى ملفك الشخصي."
+    "cvProfileSaved": "تمت إضافة سيرتك الذاتية إلى ملفك الشخصي.",
+    "errorSubmit": "حدث خطأ أثناء إرسال الطلب."
   },
   "applications": {
     "title": "طلباتي",
@@ -801,7 +876,9 @@
     "timeline": "التقدم",
     "timelineSubmitted": "تم إرسال الطلب",
     "timelineReview": "قيد المراجعة",
-    "timelineDecision": "القرار النهائي"
+    "timelineDecision": "القرار النهائي",
+    "resultsCount_one": "الطلبات: {{shown}} / {{count}}",
+    "resultsCount_other": "الطلبات: {{shown}} / {{count}}"
   },
   "interviews": {
     "title": "مقابلاتي",
@@ -885,7 +962,16 @@
     "existingConversation": "محادثة قائمة",
     "attachment": "مرفق",
     "emoji": "رمز تعبيري",
-    "inputHint": "Enter للإرسال · Shift+Enter لسطر جديد"
+    "inputHint": "Enter للإرسال · Shift+Enter لسطر جديد",
+    "statAdmins": "المديرون",
+    "tabAdmin": "التواصل مع الإدارة",
+    "file": "ملف",
+    "fileTooLarge": "الملف كبير جدًا (الحد الأقصى 10 ميغابايت)",
+    "fileTypeUnsupported": "نوع غير مدعوم. الأنواع المقبولة: PDF وDOC وDOCX وPNG وJPG",
+    "fileUploadFailed": "فشل إرسال الملف",
+    "timeMinutes": "{{count}} د",
+    "timeHours": "{{count}} س",
+    "timeDays": "{{count}} ي"
   },
   "notifications": {
     "title": "مركز الإشعارات",
@@ -917,7 +1003,136 @@
     "unreadBadge": "جديد",
     "viewLink": "عرض",
     "loadMore": "تحميل المزيد",
-    "loadingMore": "جارٍ التحميل..."
+    "loadingMore": "جارٍ التحميل...",
+    "reset": "إعادة تعيين",
+    "subtitle_two": "إشعاران",
+    "subtitle_few": "{{count}} إشعارات",
+    "subtitle_many": "{{count}} إشعارًا",
+    "resultsCount_zero": "{{shown}} / {{count}} إشعار",
+    "resultsCount_one": "{{shown}} / {{count}} إشعار",
+    "resultsCount_two": "{{shown}} / {{count}} إشعار",
+    "resultsCount_few": "{{shown}} / {{count}} إشعارات",
+    "resultsCount_many": "{{shown}} / {{count}} إشعارًا",
+    "resultsCount_other": "{{shown}} / {{count}} إشعار",
+    "items": {
+      "applicationSent": {
+        "title": "تم إرسال الطلب",
+        "message": "تم إرسال طلبك لعرض «{{offerTitle}}» بنجاح."
+      },
+      "applicationNew": {
+        "title": "طلب جديد",
+        "message": "قدّم {{studentName}} طلبًا لعرض «{{offerTitle}}»."
+      },
+      "applicationStatus": {
+        "title": "تحديث الطلب",
+        "messageAccepted": "خبر سار! تم قبول طلبك لعرض «{{offerTitle}}».",
+        "messageRejected": "لم يتم قبول طلبك لعرض «{{offerTitle}}» هذه المرة.",
+        "messageInReview": "طلبك لعرض «{{offerTitle}}» قيد الدراسة."
+      },
+      "enrollmentCancelled": {
+        "title": "تم إلغاء التسجيل",
+        "message": "ألغت الإدارة تسجيلك في «{{formationTitle}}»."
+      },
+      "enrollmentNew": {
+        "title": "تسجيل جديد في تكوين",
+        "message": "أصبح {{studentName}} مسجّلًا في تكوين «{{formationTitle}}»."
+      },
+      "enrollmentConfirmed": {
+        "title": "تم تأكيد التسجيل",
+        "message": "تم تأكيد تسجيلك في «{{formationTitle}}»."
+      },
+      "enrollmentRequestNew": {
+        "title": "طلب تسجيل جديد",
+        "message": "طلب {{studentName}} التسجيل في تكوين «{{formationTitle}}»."
+      },
+      "enrollmentRequestAccepted": {
+        "title": "تم قبول طلب التسجيل",
+        "message": "تم قبول طلب تسجيلك في «{{formationTitle}}»."
+      },
+      "enrollmentRequestRejected": {
+        "title": "تم رفض طلب التسجيل",
+        "message": "لم يتم قبول طلب تسجيلك في «{{formationTitle}}»."
+      },
+      "contactMessageNew": {
+        "title": "رسالة جديدة من الموقع"
+      },
+      "participationRequestNew": {
+        "title": "طلب مشاركة جديد"
+      },
+      "eventPublished": {
+        "title": "فعالية جديدة متاحة!",
+        "message": "تم نشر فعالية جديدة: «{{eventTitle}}»."
+      },
+      "eventRecordingAvailable": {
+        "title": "التسجيل متاح",
+        "message": "تسجيل فعالية «{{eventTitle}}» متاح الآن."
+      },
+      "eventCancelled": {
+        "title": "تم إلغاء الفعالية",
+        "message": "تم إلغاء فعالية «{{eventTitle}}»."
+      },
+      "eventUpdated": {
+        "title": "تحديث فعالية",
+        "message": "تغيّرت معلومات فعالية «{{eventTitle}}»."
+      },
+      "eventRegistrationConfirmed": {
+        "title": "تم تأكيد مشاركتك",
+        "message": "تم تسجيل مشاركتك في فعالية «{{eventTitle}}» بنجاح."
+      },
+      "eventRegistrationConfirmedLegacy": {
+        "title": "تم تأكيد التسجيل في الفعالية",
+        "message": "تم تأكيد تسجيلك في «{{eventTitle}}»."
+      },
+      "eventRegistrationNew": {
+        "title": "مشاركة جديدة في فعالية",
+        "message": "سجّل {{studentName}} مشاركته في فعالية «{{eventTitle}}»."
+      },
+      "eventRegistrationCancelled": {
+        "title": "تم إلغاء المشاركة",
+        "message": "تم إلغاء مشاركتك في فعالية «{{eventTitle}}»."
+      },
+      "eventRegistrationCancelledAdmin": {
+        "title": "تم إلغاء المشاركة",
+        "message": "ألغى {{studentName}} مشاركته في فعالية «{{eventTitle}}»."
+      },
+      "interviewProposed": {
+        "title": "مقابلة مقترحة",
+        "messageOnline": "نقترح عليك مقابلة عن بُعد يوم {{date}} على الساعة {{time}}. يرجى تأكيد مدى توفرك.",
+        "messageOnsite": "نقترح عليك مقابلة حضورية يوم {{date}} على الساعة {{time}}. يرجى تأكيد مدى توفرك.",
+        "meetLink": "الانضمام إلى Google Meet: {{url}}"
+      },
+      "interviewStatus": {
+        "titleConfirmed": "تم تأكيد المقابلة",
+        "titleCancelled": "تم إلغاء المقابلة",
+        "titleCompleted": "انتهت المقابلة",
+        "messageAdminConfirmed": "أكّدت الإدارة المقابلة الخاصة بعرض «{{offerTitle}}».",
+        "messageAdminCancelled": "ألغت الإدارة المقابلة الخاصة بعرض «{{offerTitle}}».",
+        "messageAdminCompleted": "حدّثت الإدارة المقابلة الخاصة بعرض «{{offerTitle}}».",
+        "messageStudentConfirmed": "أكّد {{studentName}} المقابلة الخاصة بعرض «{{offerTitle}}».",
+        "messageStudentCancelled": "ألغى {{studentName}} المقابلة الخاصة بعرض «{{offerTitle}}».",
+        "messageStudentCompleted": "حدّث {{studentName}} المقابلة الخاصة بعرض «{{offerTitle}}».",
+        "studentFallback": "الطالب"
+      },
+      "ceremonyWinner": {
+        "title": "🏆 لقد فزت في الحفل!",
+        "message": "تهانينا، فاز مشروعك «{{projectTitle}}» في حفل {{edition}}!"
+      },
+      "ceremonyResults": {
+        "title": "نتائج الحفل",
+        "message": "انتهى حفل {{edition}} — المشروع الفائز هو «{{projectTitle}}»."
+      },
+      "messageNew": {
+        "title": "رسالة جديدة من {{senderName}}"
+      },
+      "newsletterSubscriber": {
+        "title": "مشترك جديد في النشرة",
+        "message": "اشترك {{email}} في النشرة."
+      },
+      "pfePackCallbackReminder": {
+        "title": "حان موعد الاتصال بالطالب",
+        "message": "حان وقت الاتصال بـ{{studentName}} بشأن {{program}}، في {{date}} عند {{time}}. ملاحظة: {{note}}"
+      }
+    }
   },
   "profile": {
     "edit": "تعديل الملف الشخصي",
@@ -1111,7 +1326,14 @@
     "contactError": "تعذّر إرسال الرسالة. حاول مرة أخرى.",
     "footerContact": "اتصل بنا",
     "aboutSeoDescription": "تعرّف على 9antra.tn: تكوينات تطبيقية وعروض تدريب ومرافقة لمشاريع التخرج تساعد الطلبة على بناء مسارهم المهني وتطوير مهاراتهم خطوة بخطوة.",
-    "contactSeoDescription": "لديك سؤال حول تكوين أو تدريب أو باقة مشروع التخرج؟ تواصل مع فريق 9antra.tn عبر النموذج أو البريد الإلكتروني أو الهاتف في تونس وسوسة."
+    "contactSeoDescription": "لديك سؤال حول تكوين أو تدريب أو باقة مشروع التخرج؟ تواصل مع فريق 9antra.tn عبر النموذج أو البريد الإلكتروني أو الهاتف في تونس وسوسة.",
+    "categoriesPrev": "الفئات السابقة",
+    "categoriesNext": "الفئات التالية",
+    "techMarqueePlay": "استئناف تمرير التقنيات",
+    "techMarqueePause": "إيقاف تمرير التقنيات مؤقتًا",
+    "heroVideoPlay": "تشغيل فيديو الخلفية",
+    "heroVideoPause": "إيقاف فيديو الخلفية مؤقتًا",
+    "socialLinks": "وسائل التواصل الاجتماعي"
   },
   "settings": {
     "pageTitle": "الإعدادات",
@@ -1229,7 +1451,14 @@
       "technologies": "التقنيات المفضلة",
       "technologiesPlaceholder": "مثال: React، Node.js… (اضغط Enter للإضافة)",
       "save": "حفظ",
-      "saving": "جارٍ الحفظ…"
+      "saving": "جارٍ الحفظ…",
+      "typeOptions": {
+        "stage": "تدريب",
+        "pfe": "مشروع تخرج",
+        "alternance": "تكوين بالتناوب",
+        "cdi": "عقد غير محدد المدة",
+        "cdd": "عقد محدد المدة"
+      }
     },
     "danger": {
       "title": "منطقة الخطر",
@@ -1289,7 +1518,8 @@
     "submitBtn": "إرسال الطلب",
     "submitting": "جارٍ الإرسال…",
     "toastSuccess": "تم إرسال الطلب! سنتواصل معك قريبًا.",
-    "freePreview": "معاينة مجانية"
+    "freePreview": "معاينة مجانية",
+    "pageTitleFallback": "التكوين"
   },
   "mesDemandes": {
     "title": "طلباتي",
@@ -1316,7 +1546,9 @@
     "fullscreen": "ملء الشاشة",
     "supervisionSessions": "جلسات الإشراف",
     "openExternal": "فتح في علامة تبويب جديدة",
-    "openExternalHint": "افتح في علامة تبويب جديدة لمشاهدة أكثر سلاسة"
+    "openExternalHint": "افتح في علامة تبويب جديدة لمشاهدة أكثر سلاسة",
+    "loadingSlow": "يستغرق التحميل وقتًا أطول من المتوقع.",
+    "thirdPartyCookies": "قد يحدث هذا إذا كان متصفحك يحظر ملفات تعريف الارتباط التابعة لجهات خارجية (مثل التصفح الخاص)."
   },
   "register": {
     "title": "إنشاء حساب",
@@ -1525,6 +1757,25 @@
       "deleteFailed": "تعذّر حذف هذا العرض.",
       "statusUpdateFailed": "تعذّر تحديث الحالة.",
       "loadFailed": "تعذّر تحميل العروض."
+    },
+    "translations": {
+      "legend": "الترجمات (اختياري)",
+      "fr": {
+        "title": "العنوان (بالفرنسية)",
+        "description": "الوصف (بالفرنسية)",
+        "domain": "المجال (بالفرنسية)",
+        "location": "الموقع (بالفرنسية)",
+        "duration": "المدة (بالفرنسية)",
+        "skills": "المهارات (بالفرنسية، مفصولة بفواصل)"
+      },
+      "en": {
+        "title": "العنوان (بالإنجليزية)",
+        "description": "الوصف (بالإنجليزية)",
+        "domain": "المجال (بالإنجليزية)",
+        "location": "الموقع (بالإنجليزية)",
+        "duration": "المدة (بالإنجليزية)",
+        "skills": "المهارات (بالإنجليزية، مفصولة بفواصل)"
+      }
     }
   },
   "adminNews": {
@@ -1581,7 +1832,21 @@
     "create": "إنشاء",
     "editArticleTitle": "تعديل — {{title}}",
     "deleteArticleTitle": "حذف الخبر",
-    "confirmDeleteQuestion": "هل تريد فعلاً حذف"
+    "confirmDeleteQuestion": "هل تريد فعلاً حذف",
+    "seoSection": "بيانات تحسين محركات البحث",
+    "metaTitleLabel": "عنوان الميتا (Meta title)",
+    "metaTitleHelp": "اختياري — يُنصح بحوالي 60 حرفًا.",
+    "metaDescriptionLabel": "وصف الميتا (Meta description)",
+    "metaDescriptionHelp": "اختياري — يُنصح بحوالي 155 حرفًا.",
+    "publicUrlLabel": "الرابط العام",
+    "publicUrlAfterCreate": "سيكون الرابط المبني على المعرّف متاحًا بعد إنشاء المقال.",
+    "mainSection": "المعلومات الرئيسية",
+    "ctaUrlPlaceholder": "/formations أو https://...",
+    "categorySuggestions": {
+      "events": "فعاليات",
+      "summerCamp": "المخيم الصيفي",
+      "education": "التعليم"
+    }
   },
   "adminNewsletter": {
     "title": "مشتركو النشرة",
@@ -1795,7 +2060,8 @@
       "createFailed": "تعذّر إنشاء هذا المستخدم.",
       "nameEmailRequired": "الاسم والبريد الإلكتروني مطلوبان.",
       "passwordTooShort": "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل."
-    }
+    },
+    "emptyExport": "لا يوجد مستخدمون للتصدير."
   },
   "adminCandidatures": {
     "profile": { "title": "تفاصيل الطالب والترشح", "studentDetails": "ملف الطالب", "applicationDetails": "الترشح", "name": "الاسم الكامل", "email": "البريد الإلكتروني", "phone": "الهاتف", "university": "الجامعة", "specialty": "التخصص", "gender": "الجنس", "bio": "نبذة", "education": "التعليم", "experience": "الخبرة", "skills": "المهارات", "languages": "اللغات", "socialLinks": "روابط مهنية", "offer": "العرض", "company": "الشركة", "status": "الحالة", "submitted": "تاريخ الترشح", "applicationNote": "ملاحظة الترشح", "cv": "السيرة الذاتية", "coverLetter": "رسالة التحفيز", "openDocument": "فتح المستند", "notProvided": "غير مذكور" },
@@ -1830,7 +2096,9 @@
       "interviewFailed": "تعذّر اقتراح المقابلة.",
       "decisionFailed": "تعذّرت معالجة هذا الترشح.",
       "dateRequired": "التاريخ والوقت مطلوبان."
-    }
+    },
+    "interviewDefaultMessageOnline": "نقترح عليك إجراء مقابلة عن بعد يوم {{date}} على الساعة {{time}}. يرجى تأكيد مدى توفرك.",
+    "interviewDefaultMessageOnsite": "نقترح عليك إجراء مقابلة حضوريًا يوم {{date}} على الساعة {{time}}. يرجى تأكيد مدى توفرك."
   },
   "adminDemandes": {
     "pageSubtitle": "إدارة طلبات التسجيل في التكوينات",
@@ -2179,7 +2447,8 @@
       "levelRequired": "المستوى مطلوب",
       "languageNameRequired": "اللغة مطلوبة",
       "urlInvalid": "رابط غير صالح"
-    }
+    },
+    "emailPlaceholder": "email@example.com"
   },
   "verifyEmail": {
     "title": "تحقق من بريدك الإلكتروني",
@@ -2196,7 +2465,8 @@
     "resending": "جارٍ الإرسال...",
     "resendCountdown": "إعادة الإرسال خلال {{count}} ث",
     "resendBtn": "إعادة إرسال رمز",
-    "backToLogin": "العودة لتسجيل الدخول"
+    "backToLogin": "العودة لتسجيل الدخول",
+    "digitLabel": "الرقم {{index}} من {{total}} في الرمز"
   },
   "forgotPassword": {
     "title": "نسيت كلمة المرور",
@@ -2238,7 +2508,12 @@
     "timeHoursAgo": "منذ {{count}} س",
     "deleteTitle": "حذف الإشعار",
     "deleteWarning": "سيتم حذف هذا الإشعار نهائيًا.",
-    "deleteError": "تعذر حذف هذا الإشعار."
+    "deleteError": "تعذر حذف هذا الإشعار.",
+    "timeMinutesAgo_one": "منذ دقيقة واحدة",
+    "timeMinutesAgo_two": "منذ دقيقتين",
+    "timeMinutesAgo_few": "منذ {{count}} دقائق",
+    "timeMinutesAgo_many": "منذ {{count}} دقيقة",
+    "timeMinutesAgo_other": "منذ {{count}} دقيقة"
   },
   "tarifs": {
     "badge": "الأسعار",
@@ -2457,7 +2732,9 @@
         "أشّر على كل أسبوع مكتمل لتحديث تقدّمك",
         "اطّلع على تقدّمك الإجمالي من لوحة التحكم"
       ]
-    }
+    },
+    "seoTitle": "أدلة ودروس تعليمية — {{brand}}",
+    "seoDescription": "أدلة عملية لبداية موفقة على {{brand}}: إنشاء حسابك، التقدم لعرض، متابعة تكوين."
   },
   "aide": {
     "badge": "المساعدة",
@@ -2481,7 +2758,9 @@
     },
     "contactTitle": "بحاجة إلى مساعدة إضافية؟",
     "contactSub": "يردّ عليك فريقنا بسرعة.",
-    "whatsapp": "واتساب"
+    "whatsapp": "واتساب",
+    "seoTitle": "المساعدة والأسئلة الشائعة — {{brand}}",
+    "seoDescription": "تحتاج إلى مساعدة؟ اعثر على إجابات الأسئلة الشائعة حول {{brand}} أو تواصل مع فريقنا."
   },
   "legal": {
     "badge": "قانوني",
@@ -2615,7 +2894,12 @@
     "archiveProjectCount_one": "{{count}} مشروع",
     "archiveProjectCount_other": "{{count}} مشاريع",
     "archiveTotalVotes_one": "{{count}} صوت إجمالًا",
-    "archiveTotalVotes_other": "{{count}} أصوات إجمالًا"
+    "archiveTotalVotes_other": "{{count}} أصوات إجمالًا",
+    "archivesSeoTitle": "أرشيف الحفل | {{brand}}",
+    "archivesSeoDescription": "تصفّح الدورات السابقة لحفل {{brand}} ومشاريعها الفائزة.",
+    "archiveDetailSeoTitle": "حفل {{edition}} — الأرشيف | {{brand}}",
+    "archiveDetailSeoDescription": "اكتشف مشاريع حفل {{edition}} في {{brand}}.",
+    "projectSeoTitle": "{{title}} — الحفل | {{brand}}"
   },
   "myCeremonyProjects": {
     "pageTitle": "مشاريعي — الحفل",
@@ -3147,7 +3431,8 @@
     "pickerLabel": "حالة المتابعة",
     "updatedBy": "عدّله {{name}} في {{date}}",
     "updated": "تم تحديث الحالة: {{status}}.",
-    "updateError": "تعذر تغيير الحالة. أعد المحاولة."
+    "updateError": "تعذر تغيير الحالة. أعد المحاولة.",
+    "callback": "إعادة الاتصال"
   },
   "summerCamp": {
     "eyebrow": "Summer Camp · 9antra.tn",
@@ -3170,8 +3455,8 @@
     "ctaDescription": "شارك أهدافك والتقنيات التي تهمّك حتى يتعرّف الفريق على احتياجاتك.",
     "formTitle": "طلب معلومات — Summer Camp",
     "formNotice": "هذا النموذج خاص ببرنامج Summer Camp ولا ينشئ حساباً على 9antra.tn.",
-    "technologyInstructions": "اختر التقنيات التي ترغب في العمل عليها خلال Summer Camp. يمكنك اختيار تقنية واحدة أو أكثر.",
-    "successDescription": "شكراً لاهتمامك. تم إرسال طلب Summer Camp إلى الفريق.",
+    "technologyInstructions": "يمكنك اختيار التقنيات المناسبة لطلبك إن رغبت، كما يمكنك ترك هذا الحقل فارغًا.",
+    "successDescription": "شكرًا على تسجيلك. أُرسل اقتراح الموعد إلى الفريق، وسيتواصل معك لتأكيد الوقت المقترح.",
     "seoTitle": "المخيم الصيفي: تدريبك الصيفي بمرافقة حقيقية | 9antra.tn",
     "seoDescription": "المخيم الصيفي من 9antra.tn: استفد من الصيف لتتكوّن وتطبّق معارفك وتطوّر مهاراتك التقنية بمرافقة تناسب أهدافك ومستواك والتقنيات التي تهمك."
   },
@@ -3240,11 +3525,735 @@
       "zoomOut": "تصغير",
       "zoomIn": "تكبير",
       "page": "الصفحة {{page}}"
+    },
+    "admin": {
+      "title": "العروض والتقارير",
+      "subtitle": "أدِر المستندات المعروضة على الموقع وتابع عمليات التنزيل.",
+      "lead": "لا تُنشر المستندات إلا بعد موافقتك.",
+      "addDocument": "إضافة مستند",
+      "tabs": {
+        "label": "أنواع المستندات",
+        "presentations": "العروض",
+        "reports": "التقارير",
+        "downloads": "التنزيلات"
+      },
+      "errors": {
+        "generic": "حدث خطأ."
+      },
+      "notices": {
+        "savedPublished": "تم حفظ المستند ونشره.",
+        "savedDraft": "تم حفظ المستند كمسودة (غير ظاهر على الموقع).",
+        "draftAutoSaved": "تم حفظ المسودة تلقائياً: انقر على بطاقتها للمتابعة.",
+        "unpublished": "لم يعد المستند منشوراً.",
+        "published": "تم نشر المستند.",
+        "deleted": "تم حذف المستند."
+      },
+      "search": {
+        "label": "البحث في المستندات",
+        "placeholder": "ابحث بالعنوان أو الشركة أو التقنية…"
+      },
+      "list": {
+        "loading": "جارٍ تحميل المستندات…",
+        "emptyTitle": "لم تتم إضافة أي مستند",
+        "emptyText": "أضف العروض والتقارير التي تريد نشرها على الموقع.",
+        "noResultsText": "عدّل بحثك."
+      },
+      "card": {
+        "published": "منشور",
+        "draft": "مسودة",
+        "untitledDraft": "مسودة بلا عنوان",
+        "metaMissing": "لم تُحدَّد الجامعة والسنة",
+        "edit": "تعديل",
+        "continue": "متابعة",
+        "actionsFor": "إجراءات {{title}}",
+        "actionsForUntitled": "إجراءات المسودة بلا عنوان",
+        "publish": "نشر",
+        "unpublish": "إلغاء النشر",
+        "moveFirst": "نقل إلى البداية",
+        "moveUp": "تقديم",
+        "moveDown": "تأخير",
+        "delete": "حذف"
+      },
+      "downloadsCount_zero": "لا توجد تنزيلات",
+      "downloadsCount_one": "تنزيل واحد",
+      "downloadsCount_two": "تنزيلان",
+      "downloadsCount_few": "{{count}} تنزيلات",
+      "downloadsCount_many": "{{count}} تنزيلاً",
+      "downloadsCount_other": "{{count}} تنزيل",
+      "downloads": {
+        "filterLabel": "التصفية حسب المستند",
+        "exportCsv": "تصدير CSV",
+        "loading": "جارٍ تحميل التنزيلات…",
+        "emptyTitle": "لا توجد تنزيلات",
+        "emptyText": "ستظهر هنا عمليات التنزيل المسجّلة.",
+        "colUser": "المستخدم",
+        "colEmail": "البريد الإلكتروني",
+        "colDocument": "المستند",
+        "colType": "النوع",
+        "colDate": "التاريخ والوقت (تونس)",
+        "deletedDocument": "مستند محذوف",
+        "previous": "السابق",
+        "next": "التالي",
+        "pageOf": "الصفحة {{page}} / {{pages}}",
+        "csvName": "الاسم",
+        "csvDate": "التاريخ والوقت (Africa/Tunis)"
+      },
+      "modal": {
+        "edit": "تعديل المستند",
+        "continueDraft": "متابعة المسودة"
+      },
+      "leave": {
+        "title": "المغادرة دون حفظ؟",
+        "description": "هذا المستند منشور: لن تُحفظ تعديلاتك إذا غادرت الآن.",
+        "consequence": "يبقى المستند المنشور كما كان.",
+        "confirm": "المغادرة دون حفظ",
+        "cancel": "مواصلة التعديل"
+      },
+      "remove": {
+        "title": "حذف المستند؟",
+        "description": "لن يعود المستند متاحاً على الموقع:",
+        "consequence": "هذا الإجراء نهائي.",
+        "deleting": "جارٍ الحذف…"
+      },
+      "autosave": {
+        "saving": "جارٍ حفظ المسودة…",
+        "error": "لم تُحفظ المسودة: {{message}}",
+        "savedAt": "حُفظت المسودة على الساعة {{time}}",
+        "saved": "مسودة: تُحفظ تعديلاتك تلقائياً.",
+        "idle": "تُحفظ مدخلاتك تلقائياً كمسودة: يمكنك المتابعة لاحقاً."
+      },
+      "editor": {
+        "documentStep": "1. المستند",
+        "documentLead": "اختر التقرير أو العرض بصيغة PDF من الحاسوب: تُملأ تلقائياً حقول العنوان والجامعة والسنة والشركة والمجال والتقنيات والملخص. تحقّق منها قبل النشر.",
+        "sourceLabel": "مصدر المستند",
+        "sourceDrive": "رابط Google Drive",
+        "sourceUpload": "من الحاسوب",
+        "driveLabel": "رابط Google Drive أو Docs أو Slides",
+        "driveHelp": "بالنسبة لعرض PowerPoint، صدّره بصيغة PDF أو استخدم رابط Google Slides. لا يعمل الملء التلقائي للحقول إلا مع ملف PDF مختار من الحاسوب.",
+        "cancelUpload": "إلغاء الرفع",
+        "replace": "استبدال",
+        "choose": "اختر ملف PDF أو فيديو",
+        "formats": "PDF ≤ 80 ميغابايت · MP4 أو WebM أو MOV ≤ 300 ميغابايت",
+        "fileTooLarge": "الحد الأقصى لملف PDF هو 80 ميغابايت وللفيديو 300 ميغابايت.",
+        "fileTypeInvalid": "اختر ملف PDF أو فيديو MP4 أو WebM أو MOV.",
+        "autoFilledBadge": "مُلئ من التقرير",
+        "infoStep": "2. المعلومات",
+        "thumbnailStep": "الصورة المصغّرة للبطاقة",
+        "thumbnailLabel": "رابط صورة Drive أو صورة من الحاسوب",
+        "thumbnailAuto": "صورة مصغّرة مأخوذة تلقائياً من المستند",
+        "publish": "نشر هذا المستند",
+        "publishHelp": "لا تظهر على الموقع إلا المستندات المنشورة. دون تحديد هذا المربع، يبقى المستند مسودة.",
+        "saving": "جارٍ الحفظ…",
+        "errors": {
+          "uploadInProgress": "انتظر انتهاء رفع الملف.",
+          "titleRequired": "أضف عنواناً قبل نشر هذا المستند.",
+          "mediaRequired": "أضف المستند (رابط Google Drive أو ملف من الحاسوب) قبل النشر.",
+          "empty": "النموذج فارغ."
+        }
+      },
+      "reading": {
+        "reading": "جارٍ قراءة المستند… ستُملأ الحقول الفارغة تلقائياً.",
+        "done_zero": "لم يُملأ أي حقل من المستند.",
+        "done_one": "مُلئ حقل واحد من المستند: تحقّق منه قبل النشر.",
+        "done_two": "مُلئ حقلان من المستند: تحقّق منهما قبل النشر.",
+        "done_few": "مُلئت {{count}} حقول من المستند: تحقّق منها قبل النشر.",
+        "done_many": "مُلئ {{count}} حقلاً من المستند: تحقّق منها قبل النشر.",
+        "done_other": "مُلئ {{count}} حقل من المستند: تحقّق منها قبل النشر.",
+        "nothingToFill": "تمت قراءة المستند: لا يوجد حقل فارغ لإكماله.",
+        "noText": "لا يحتوي ملف PDF هذا على نص مقروء (مستند ممسوح ضوئياً؟): املأ الحقول يدوياً.",
+        "failed": "تعذّرت القراءة التلقائية: {{message}} املأ الحقول يدوياً."
+      },
+      "fields": {
+        "title": "العنوان",
+        "titleRequired": "(إلزامي للنشر)",
+        "university": "الجامعة / المدرسة",
+        "company": "الشركة المستضيفة",
+        "summary": "الملخص",
+        "technologies": "التقنيات",
+        "technologiesPlaceholder": "مثال: Angular 12، Spring Boot، JWT، MySQL",
+        "technologiesHint": "الصق قائمة مفصولة بفواصل أو اكتب تقنية ثم اضغط Enter: يصبح كل عنصر وسماً."
+      }
     }
   },
   "googleAuth": {
     "continue": "المتابعة باستخدام Google",
     "unavailable": "تسجيل الدخول عبر Google متاح قريبًا",
     "error": "تعذّر تسجيل الدخول عبر Google. حاول مرة أخرى."
+  },
+  "tagListInput": {
+    "added_zero": "لم تُضف أي تقنية",
+    "added_one": "أُضيفت تقنية واحدة",
+    "added_two": "أُضيفت تقنيتان",
+    "added_few": "أُضيفت {{count}} تقنيات",
+    "added_many": "أُضيفت {{count}} تقنية",
+    "added_other": "أُضيفت {{count}} تقنية",
+    "duplicates_zero": "لا توجد تقنية مكرّرة",
+    "duplicates_one": "تقنية واحدة موجودة مسبقاً",
+    "duplicates_two": "تقنيتان موجودتان مسبقاً",
+    "duplicates_few": "{{count}} تقنيات موجودة مسبقاً",
+    "duplicates_many": "{{count}} تقنية موجودة مسبقاً",
+    "duplicates_other": "{{count}} تقنية موجودة مسبقاً",
+    "tooLong_zero": "لا توجد تقنية طويلة جداً",
+    "tooLong_one": "تقنية واحدة طويلة جداً ({{max}} حرفاً كحد أقصى)",
+    "tooLong_two": "تقنيتان طويلتان جداً ({{max}} حرفاً كحد أقصى)",
+    "tooLong_few": "{{count}} تقنيات طويلة جداً ({{max}} حرفاً كحد أقصى)",
+    "tooLong_many": "{{count}} تقنية طويلة جداً ({{max}} حرفاً كحد أقصى)",
+    "tooLong_other": "{{count}} تقنية طويلة جداً ({{max}} حرفاً كحد أقصى)",
+    "overLimit_zero": "تم بلوغ الحد الأقصى ({{max}})",
+    "overLimit_one": "تم بلوغ الحد الأقصى ({{max}}): لم تُضف تقنية واحدة",
+    "overLimit_two": "تم بلوغ الحد الأقصى ({{max}}): لم تُضف تقنيتان",
+    "overLimit_few": "تم بلوغ الحد الأقصى ({{max}}): لم تُضف {{count}} تقنيات",
+    "overLimit_many": "تم بلوغ الحد الأقصى ({{max}}): لم تُضف {{count}} تقنية",
+    "overLimit_other": "تم بلوغ الحد الأقصى ({{max}}): لم تُضف {{count}} تقنية",
+    "removed": "أُزيلت «{{tag}}»",
+    "removeTag": "إزالة {{tag}}",
+    "max": "الحد الأقصى {{max}}",
+    "addAnother": "أضف تقنية أخرى…",
+    "add": "إضافة",
+    "separator": "، "
+  },
+  "eventFeedbackPreview": {
+    "documentTitle": "معاينة آراء الفعالية — {{brand}}",
+    "homeAria": "{{brand}}، الصفحة الرئيسية",
+    "viewSwitchLabel": "المعاينة حسب الملف الشخصي",
+    "studentView": "عرض الطالب",
+    "adminView": "عرض المدير",
+    "interactiveBadge": "معاينة تفاعلية",
+    "remindersBanner": "رسائل التذكير بالبريد الإلكتروني مبرمجة قبل الفعالية بـ24 ساعة و6 ساعات.",
+    "emailPreviewButton": "معاينة البريد الإلكتروني",
+    "prompt": {
+      "title": "هل شاركت في هذه الفعالية؟",
+      "text": "لن يستغرق رأيك سوى دقيقة واحدة.",
+      "button": "قيّم الفعالية"
+    },
+    "afterEmail": {
+      "title": "سيتم أيضًا إرسال بريد إلكتروني لطلب رأيك بعد الفعالية.",
+      "text": "يفتح الزر الموجود في البريد الإلكتروني الاستمارة نفسها دون إنشاء نسخة مكررة.",
+      "button": "عرض البريد الإلكتروني"
+    },
+    "footer": "نموذج للتحقق — بيانات تجريبية فقط",
+    "ratingGroup": "التقييم",
+    "star_zero": "{{count}} نجمة",
+    "star_one": "نجمة واحدة",
+    "star_two": "نجمتان",
+    "star_few": "{{count}} نجوم",
+    "star_many": "{{count}} نجمة",
+    "star_other": "{{count}} نجمة",
+    "hero": {
+      "ended": "فعالية منتهية",
+      "thanks": "شكرًا على مشاركتك. تجربتك تساعد فريقنا على جعل الفعاليات القادمة أفضل.",
+      "giveFeedback": "أبدِ رأيك"
+    },
+    "about": "حول الفعالية",
+    "aboutEyebrow": "عودة على الفعالية",
+    "detailsLabel": "تفاصيل الفعالية",
+    "timeLabel": "التوقيت",
+    "infoLinkTitle": "الاطلاع على معلومات الفعالية",
+    "infoLinkText": "الاطلاع على المكان والتفاصيل العملية",
+    "verifiedEyebrow": "آراء موثّقة",
+    "verifiedAria": "رأي نشره أحد المشاركين",
+    "locationEyebrow": "كيف تصل إلينا",
+    "locationTitle": "مكان الفعالية",
+    "openMaps": "فتح في الخرائط",
+    "mapTitle": "خريطة {{place}}",
+    "form": {
+      "title": "رأيك يهمنا",
+      "intro": "شارك تجربتك في الفعالية مع فريقنا.",
+      "photo": "صورتك",
+      "photoAlt": "معاينة صورتك",
+      "formats": "JPG أو PNG أو WEBP",
+      "change": "تغيير",
+      "browse": "تصفّح",
+      "commentPlaceholder": "ما رأيك في هذه الفعالية؟",
+      "photoError": "تعذرت قراءة هذه الصورة.",
+      "previewNote": "وضع المعاينة: لن يتم إرسال أو حفظ أي شيء."
+    },
+    "thanks": {
+      "title": "شكرًا على رأيك!",
+      "heading": "تم تسجيل رأيك بنجاح",
+      "text": "شكرًا لمساهمتك في تحسين فعاليات {{brand}} القادمة.",
+      "continue": "متابعة"
+    },
+    "email": {
+      "afterTitle": "البريد الإلكتروني بعد الفعالية",
+      "reminderTitle": "تذكير قبل الفعالية",
+      "subject": "الموضوع",
+      "disclaimer": "معاينة فقط — لن يتم إرسال أي بريد إلكتروني."
+    },
+    "admin": {
+      "eyebrow": "فضاء الإدارة",
+      "title": "آراء الفعاليات",
+      "intro": "اطّلع على الآراء المرسلة بعد فعاليات {{brand}}.",
+      "download": "تنزيل ({{count}})",
+      "received_other": "الآراء المستلمة: {{count}}",
+      "selectFeedback": "تحديد رأي {{name}}",
+      "published": "منشور في الصفحة",
+      "notPublished": "لم يُنشر بعد",
+      "empty": "لم يصل أي رأي لهذه الفعالية بعد.",
+      "demoNote": "بيانات تجريبية — هذه الآراء غير محفوظة.",
+      "received_zero": "الآراء المستلمة: {{count}}",
+      "received_one": "الآراء المستلمة: {{count}}",
+      "received_two": "الآراء المستلمة: {{count}}",
+      "received_few": "الآراء المستلمة: {{count}}",
+      "received_many": "الآراء المستلمة: {{count}}"
+    },
+    "justNow": "الآن",
+    "csv": {
+      "name": "الاسم",
+      "date": "التاريخ",
+      "rating": "التقييم",
+      "feedback": "الرأي"
+    }
+  },
+  "imageUpload": {
+    "readError": "تعذّرت قراءة الملف المحدد.",
+    "invalidImage": "ملف صورة غير صالح أو تالف."
+  },
+  "mediaUpload": {
+    "unconfirmed": "انتهى الرفع دون تأكيد من الخادم."
+  },
+  "apiMessages": {
+    "events": {
+      "fieldDepasseLongueurMaximaleAutorisee": "يتجاوز {{field}} الطول الأقصى المسموح به.",
+      "fieldDoitChaine": "يجب أن يكون {{field}} نصًا.",
+      "annulezAbordEvenementVenirAvant": "ألغِ الفعالية القادمة أولًا قبل أرشفتها.",
+      "aucunChampEvenementValideModifier": "لا يوجد حقل صالح للتعديل في الفعالية.",
+      "evenementNecessiteInscription": "هذه الفعالية لا تتطلب التسجيل.",
+      "inscriptionVientModifieeActualisezPage": "تم تعديل هذا التسجيل للتو. حدّث الصفحة.",
+      "evenementIntrouvable": "الفعالية غير موجودة.",
+      "evenementSupprime": "تم حذف الفعالية.",
+      "identifiantAvisInvalide": "معرّف الرأي غير صالح.",
+      "identifiantEvenementInvalide": "معرّف الفعالية غير صالح.",
+      "inscriptionActiveIntrouvable": "لا يوجد تسجيل نشط.",
+      "ispublishedDoitBooleen": "يجب أن يكون isPublished قيمة منطقية.",
+      "enregistrementSeraDisponibleApresFin": "سيكون التسجيل متاحًا بعد انتهاء الفعالية.",
+      "urlFieldInvalide": "الرابط {{field}} غير صالح.",
+      "urlFieldUtiliseProtocoleAutorise": "الرابط {{field}} لا يستخدم بروتوكولًا مسموحًا به.",
+      "capaciteDoitEntierPositifNull": "يجب أن تكون السعة عددًا صحيحًا موجبًا أو فارغة.",
+      "capacitePeutInferieureNombreInscriptions": "لا يمكن أن تكون السعة أقل من عدد التسجيلات النشطة.",
+      "categorieRequise80CaracteresMaximum": "الفئة مطلوبة (80 حرفًا كحد أقصى).",
+      "dateFieldInvalide": "التاريخ {{field}} غير صالح.",
+      "dateDebutRequise": "تاريخ البداية مطلوب.",
+      "dateFinDoitPosterieureDate": "يجب أن يكون تاريخ النهاية بعد تاريخ البداية.",
+      "descriptionRequise10000Caracteres": "الوصف مطلوب (10000 حرف كحد أقصى).",
+      "noteDoitCompriseEntre1": "يجب أن يكون التقييم بين 1 و5.",
+      "photoDoitImageValideTaille": "يجب أن تكون الصورة صالحة وبحجم معقول.",
+      "suppressionAtomiqueNecessiteMongodbConfigure": "يتطلب الحذف الذري إعداد MongoDB كمجموعة نسخ متماثلة (replica set). لم يتم حذف أي بيانات.",
+      "commentaireRequis2000Caracteres": "التعليق مطلوب (2000 حرف كحد أقصى).",
+      "fuseauHoraireInvalide": "المنطقة الزمنية غير صالحة.",
+      "fuseauHoraireRequis": "المنطقة الزمنية مطلوبة.",
+      "lienSeanceConfigureSecurise": "رابط الجلسة المُعدّ غير آمن.",
+      "lienSeanceEncoreRenseigne": "لم تتم إضافة رابط الجلسة بعد.",
+      "modeEvenementInvalide": "نمط الفعالية غير صالح.",
+      "nomRequis80CaracteresMaximum": "اللقب مطلوب (80 حرفًا كحد أقصى).",
+      "prenomRequis80CaracteresMaximum": "الاسم مطلوب (80 حرفًا كحد أقصى).",
+      "statutEvenementInvalide": "حالة الفعالية غير صالحة.",
+      "titreRequis160CaracteresMaximum": "العنوان مطلوب (160 حرفًا كحد أقصى).",
+      "inscriptionsEvenementTerminees": "انتهى التسجيل في هذه الفعالية.",
+      "inscriptionsClosesEvenementComplet": "التسجيل مغلق أو اكتمل عدد المشاركين في الفعالية.",
+      "registrationrequiredDoitBooleen": "يجب أن يكون registrationRequired قيمة منطقية.",
+      "seulsParticipantsInscritsPeuventEnvoyer": "يمكن للمشاركين المسجّلين فقط إرسال رأي.",
+      "avisPeutPublieEvenementIndisponible": "لا يمكن نشر رأي لفعالية غير متاحة.",
+      "evenementPubliePeutRedevenirBrouillon": "لا يمكن إعادة فعالية منشورة إلى مسودة. ألغها لإبلاغ المشاركين.",
+      "lienVisioconferenceRequisEvenementLigne": "رابط مكالمة الفيديو مطلوب للفعالية عبر الإنترنت أو الهجينة.",
+      "lieuRequisEvenementPresentielHybride": "المكان مطلوب للفعالية الحضورية أو الهجينة.",
+      "avezDejaEnvoyeAvisEvenement": "لقد أرسلت رأيك في هذه الفعالية مسبقًا.",
+      "etesDejaInscritEvenement": "أنت مسجّل في هذه الفعالية مسبقًا.",
+      "pourrezEnvoyerAvisApresFin": "يمكنك إرسال رأيك بعد انتهاء الفعالية."
+    },
+    "candidates": {
+      "labelHorsPlageAutorisee": "{{label}} خارج النطاق المسموح به.",
+      "labelInvalide": "{{label}} غير صالح.",
+      "candidatureIntrouvableEtudiant": "الطلب غير موجود لهذا الطالب.",
+      "candidatureInvalide": "طلب غير صالح.",
+      "documentDisponibleServeur": "هذا المستند غير متوفر على الخادم.",
+      "candidatureAppartientEtudiant": "هذا الطلب لا يخص هذا الطالب.",
+      "requeteDejaUtiliseeAutreDossier": "تم استخدام هذا الطلب مسبقًا لملف آخر. حدّث الصفحة.",
+      "tacheModifieeAutreAdministrateurActualisez": "تم تعديل هذه المهمة من قبل مسؤول آخر. حدّث الصفحة.",
+      "confirmezExplicitementActionBienRealisee": "أكّد صراحةً أن الإجراء قد تم تنفيذه قبل وضع علامة مكتمل عليه.",
+      "descriptionInvalide": "الوصف غير صالح.",
+      "documentDemandeInvalide": "المستند المطلوب غير صالح.",
+      "donneesTacheInvalides": "بيانات المهمة غير صالحة.",
+      "dossierEtudiantIntrouvable": "ملف الطالب غير موجود.",
+      "identifiantRequeteInvalide": "معرّف الطلب غير صالح.",
+      "descriptionDoitDepasserMaxCaracteres": "يجب ألا يتجاوز الوصف {{max}} حرفًا.",
+      "titreTacheRequis": "عنوان المهمة مطلوب.",
+      "titreDoitDepasserMaxCaracteres": "يجب ألا يتجاوز العنوان {{max}} حرفًا.",
+      "seulAdministrateurCreeTachePeut": "لا يمكن حذف هذه المهمة إلا من قبل المسؤول الذي أنشأها.",
+      "statutTacheInvalide": "حالة المهمة غير صالحة.",
+      "tacheIntrouvableDossier": "المهمة غير موجودة في هذا الملف.",
+      "tacheSupprimee": "تم حذف المهمة.",
+      "typeTacheInvalide": "نوع المهمة غير صالح.",
+      "versionTacheInvalide": "إصدار المهمة غير صالح."
+    },
+    "contact": {
+      "labelDoitDepasserMaxCaracteres": "يجب ألا يتجاوز {{label}} {{max}} حرفًا.",
+      "donneesFormulaireInvalides": "بيانات النموذج غير صالحة.",
+      "message": "الرسالة",
+      "messageIntrouvable": "الرسالة غير موجودة.",
+      "tropMessagesEnvoyesReessayez15": "تم إرسال عدد كبير من الرسائل. أعد المحاولة بعد 15 دقيقة.",
+      "veuillezEcrireMessage": "يرجى كتابة رسالتك.",
+      "veuillezIndiquerSujetMessage": "يرجى إدخال موضوع رسالتك.",
+      "veuillezIndiquerAdresseEmail": "يرجى إدخال بريدك الإلكتروني.",
+      "veuillezIndiquerNom": "يرجى إدخال اسمك.",
+      "messageDejaEnvoye": "تم إرسال رسالتك مسبقًا.",
+      "messageEnvoye": "تم إرسال رسالتك."
+    },
+    "fragments": {
+      "candidature": "{{n}} طلب ترشح",
+      "conversation": "{{n}} محادثة",
+      "demandeInscription": "{{n}} طلب تسجيل",
+      "entretien": "{{n}} مقابلة",
+      "etudiantInscrit": "{{n}} طالب مسجّل",
+      "tacheSuivi": "{{n}} مهمة متابعة",
+      "sizeMo": "{{size}} ميغابايت",
+      "admin": "مسؤول",
+      "categorie": "الفئة",
+      "conclusion": "الخاتمة",
+      "contenuPrincipal": "المحتوى الرئيسي",
+      "dateAction": "تاريخ الإجراء",
+      "echeance": "تاريخ الاستحقاق",
+      "etudiant": "طالب",
+      "image": "الصورة",
+      "introduction": "المقدمة",
+      "adresseEmail": "البريد الإلكتروني",
+      "questionFaqIndex": "السؤال {{index}} من الأسئلة الشائعة",
+      "reponseFaqIndex": "الإجابة {{index}} من الأسئلة الشائعة",
+      "nom": "الاسم",
+      "sujet": "الموضوع",
+      "lienAppelAction": "رابط زر الدعوة إلى الإجراء",
+      "metaDescription": "الوصف التعريفي (meta description)",
+      "metaTitle": "العنوان التعريفي (meta title)",
+      "texteAppelAction": "نص زر الدعوة إلى الإجراء",
+      "titrePrincipal": "العنوان الرئيسي"
+    },
+    "messages": {
+      "accesInterdit": "الوصول ممنوع.",
+      "aucunFichierFourni": "لم يتم تقديم أي ملف",
+      "conversationIntrouvable": "المحادثة غير موجودة",
+      "conversationIntrouvableDestinataireInvalide": "المحادثة غير موجودة أو المستلم غير صالح.",
+      "destinataireIntrouvable": "المستلم غير موجود",
+      "messagerieReserveeEchangesEntreEtudiant": "المراسلة مخصّصة للتواصل بين طالب ومسؤول.",
+      "receiveridContentRequis": "receiverId و content مطلوبان",
+      "receiveridConversationidRequis": "receiverId أو conversationId مطلوب",
+      "pouvezConsulterConversationAdministrateur": "يمكنك الاطلاع على محادثتك مع المسؤول فقط."
+    },
+    "auth": {
+      "accesRefuseRoleRequisRoles": "تم رفض الوصول. الدور المطلوب: {{roles}}",
+      "adresseEmailInvalide": "عنوان البريد الإلكتروني غير صالح.",
+      "aucunFichierRecu": "لم يتم استلام أي ملف",
+      "aucunParametreMettreJour": "لا توجد إعدادات لتحديثها",
+      "authentificationRequise": "يجب تسجيل الدخول.",
+      "compteDesactive": "تم تعطيل هذا الحساب.",
+      "compteDesactiveContactezAdministrateur": "تم تعطيل هذا الحساب. تواصل مع أحد المسؤولين.",
+      "compteUtiliseConnexionGoogleFacebook": "يستخدم هذا الحساب تسجيل الدخول عبر Google/Facebook. سجّل الدخول بهذه الطريقة.",
+      "codeExpireDemandezNouveauCode": "انتهت صلاحية الرمز. اطلب رمزًا جديدًا.",
+      "codeIncorrectExpireDemandezNouveau": "الرمز غير صحيح أو منتهي الصلاحية. اطلب رمزًا جديدًا.",
+      "codeIncorrect": "الرمز غير صحيح.",
+      "compteCreeVerifiezEmailObtenir": "تم إنشاء الحساب. تحقق من بريدك الإلكتروني للحصول على الرمز.",
+      "compteSupprimeDefinitivement": "تم حذف الحساب نهائيًا",
+      "connexionFacebookIndisponibleMoment": "تسجيل الدخول عبر Facebook غير متاح حاليًا",
+      "connexionGoogleIndisponibleMoment": "تسجيل الدخول عبر Google غير متاح حاليًا",
+      "deconnecteSucces": "تم تسجيل الخروج بنجاح",
+      "echecEnvoiEmailReessayezQuelques": "تعذّر إرسال البريد الإلكتروني. أعد المحاولة بعد لحظات.",
+      "emailDejaUtilise": "البريد الإلكتروني مستخدم مسبقًا",
+      "emailDejaVerifie": "تم التحقق من البريد الإلكتروني مسبقًا",
+      "emailCodeRequis": "البريد الإلكتروني والرمز مطلوبان",
+      "emailMotPasseRequis": "البريد الإلكتروني وكلمة المرور مطلوبان",
+      "emailGoogleNonVerifie": "بريد Google الإلكتروني غير مُتحقق منه",
+      "emailNonVerifieNouveauCode": "البريد الإلكتروني غير مُتحقق منه. تم إرسال رمز جديد للتو.",
+      "identifiantInvalideParam": "معرّف غير صالح: {{param}}",
+      "identifiantsInvalides": "بيانات الدخول غير صحيحة",
+      "impossibleRecupererProfilFacebook": "تعذّر استرجاع ملفك الشخصي على Facebook",
+      "jetonFacebookInvalideExpire": "رمز Facebook غير صالح أو منتهي الصلاحية",
+      "jetonFacebookManquant": "رمز Facebook مفقود",
+      "jetonGoogleInvalideExpire": "رمز Google غير صالح أو منتهي الصلاحية",
+      "jetonGoogleManquant": "رمز Google مفقود",
+      "acceptationConditionsPolitiqueConfidentialiteRequise": "يجب قبول الشروط وسياسة الخصوصية.",
+      "motPasseDoitContenirMoins": "يجب أن تحتوي كلمة المرور على 6 أحرف على الأقل",
+      "motPasseDoitContenirMoins2": "يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، وحرف كبير، ورقم، ورمز خاص.",
+      "nouveauMotPasseDoitContenir": "يجب أن تحتوي كلمة المرور الجديدة على 6 أحرف على الأقل",
+      "prenomNomEmailMotPasse": "الاسم واللقب والبريد الإلكتروني وكلمة المرور مطلوبة.",
+      "donneesInscriptionInvalides": "بيانات التسجيل غير صالحة.",
+      "lienReinitialisationInvalideExpire": "رابط إعادة التعيين غير صالح أو منتهي الصلاحية",
+      "motPasseActuelNouveauMot": "كلمة المرور الحالية والجديدة مطلوبتان",
+      "motPasseActuelIncorrect": "كلمة المرور الحالية غير صحيحة",
+      "motPasseIncorrect": "كلمة المرور غير صحيحة",
+      "motPasseModifieSucces": "تم تغيير كلمة المرور بنجاح",
+      "motPasseReinitialiseSucces": "تمت إعادة تعيين كلمة المرور بنجاح.",
+      "motPasseRequisConfirmerSuppression": "كلمة المرور مطلوبة لتأكيد الحذف",
+      "nonAuthentifie": "غير مسجّل الدخول",
+      "nonAutoriseTokenManquant": "غير مصرّح، الرمز مفقود",
+      "nouveauCodeEnvoyeEmail": "تم إرسال رمز جديد إلى بريدك الإلكتروني.",
+      "saisissezCodeEnvoyeEmailActiver": "أدخل الرمز المرسل عبر البريد الإلكتروني لتفعيل حسابك.",
+      "saisissezNumeroMobileTunisienValide": "أدخل رقم هاتف جوال تونسي صالحًا.",
+      "siEmailExisteLienReinitialisation": "إذا كان هذا البريد الإلكتروني موجودًا، فقد تم إرسال رابط إعادة التعيين للتو.",
+      "tokenInvalide": "رمز غير صالح",
+      "tropCodesIncorrectsCodePlus": "عدد كبير من الرموز غير الصحيحة. لم يعد هذا الرمز صالحًا: اطلب رمزًا جديدًا.",
+      "nouveauCodeEnvoyeSaisissezDernier": "تم إرسال رمز جديد إليك: أدخل آخر رمز وصلك.",
+      "numeroTelephoneTunisienValideRequis": "رقم هاتف تونسي صالح مطلوب لهذا الإجراء.",
+      "utilisateurIntrouvable": "المستخدم غير موجود",
+      "adresseEmailDoitVerifieeAvant": "يجب التحقق من بريدك الإلكتروني قبل استخدام المنصة.",
+      "compteFacebookDoitAvoirEmail": "يجب أن يكون لحسابك على Facebook بريد إلكتروني مُتحقق منه للمتابعة. استخدم طريقة تسجيل دخول أخرى."
+    },
+    "news": {
+      "actualiteIntrouvable": "الخبر غير موجود.",
+      "actualiteSupprimee": "تم حذف الخبر.",
+      "entreeFaqIndexInvalide": "العنصر {{index}} من الأسئلة الشائعة غير صالح.",
+      "datePublicationInvalide": "تاريخ النشر غير صالح.",
+      "faqDoitContenirMaximum25": "يجب ألا تتجاوز الأسئلة الشائعة 25 عنصرًا.",
+      "champLabelPeutContenirHtml": "لا يمكن أن يحتوي الحقل « {{label}} » على HTML خام.",
+      "libelleLienAppelActionDoivent": "يجب إدخال نص ورابط زر الدعوة إلى الإجراء معًا.",
+      "lienAppelActionDoitUrl": "يجب أن يكون رابط زر الدعوة إلى الإجراء عنوان HTTPS أو مسارًا داخليًا.",
+      "statutArticleInvalide": "حالة المقال غير صالحة."
+    },
+    "studentWorks": {
+      "ajoutezMaximum20Technologies": "أضف 20 تقنية كحد أقصى.",
+      "ajoutezDocumentLienGoogleDrive": "أضف المستند (رابط Google Drive أو ملف من الحاسوب) قبل النشر.",
+      "ajoutezLienGoogleDriveDocs": "أضف رابط Google Drive أو Docs أو Slides صالحًا.",
+      "ajoutezTitreAvantPublierDocument": "أضف عنوانًا قبل نشر هذا المستند.",
+      "aucunTexteLisiblePdfDocument": "لا يوجد نص قابل للقراءة في ملف PDF هذا (مستند ممسوح ضوئيًا؟): املأ الحقول يدويًا.",
+      "chaqueTechnologieDoitTexte": "يجب أن تكون كل تقنية نصًا.",
+      "choisissezLienGoogleDriveFichier": "اختر رابط Google Drive أو ملفًا مرفوعًا من حاسوبك.",
+      "choisissezRapportStagePfe": "اختر تقرير تدريب أو مشروع تخرج.",
+      "documentIntrouvable": "المستند غير موجود.",
+      "anneeDoitCompriseEntre2000": "يجب أن تكون السنة بين 2000 و2100.",
+      "ordreDocumentsInvalide": "ترتيب المستندات غير صالح.",
+      "listeTechnologiesInvalide": "قائمة التقنيات غير صالحة.",
+      "miniatureDoitImagePngJpeg": "يجب أن تكون الصورة المصغّرة بصيغة PNG أو JPEG أو WebP وبحجم أقل من 4 ميغابايت.",
+      "miniatureInvalide": "الصورة المصغّرة غير صالحة.",
+      "signatureTelechargementsConfiguree": "توقيع التنزيلات غير مُعدّ.",
+      "documentObligatoirePublier": "المستند إلزامي للنشر.",
+      "fichierDoitPartageDepuisGoogle": "يجب مشاركة الملف من Google Drive أو Docs أو Slides.",
+      "fichierTravailInvalide": "ملف العمل غير صالح.",
+      "fichierEnvoyeIntrouvableRecommencezEnvoi": "الملف المرفوع غير موجود: أعد رفعه من حاسوبك.",
+      "fichierEnvoyeIntrouvable": "الملف المرفوع غير موجود.",
+      "lienTelechargementExpireValide": "انتهت صلاحية رابط التنزيل أو أنه غير صالح.",
+      "lienGoogleDriveContientIdentifiant": "رابط Google Drive لا يحتوي على معرّف ملف صالح.",
+      "resumeDoitTexteBrutSans": "يجب أن يكون الملخص نصًا عاديًا دون وسوم HTML.",
+      "titreObligatoirePublier": "العنوان إلزامي للنشر.",
+      "typeDocumentInvalide": "نوع المستند غير صالح.",
+      "typeRapportInvalide": "نوع التقرير غير صالح.",
+      "informationsTravailInvalides": "معلومات العمل غير صالحة.",
+      "tropLecturesAutomatiquesReessayezHeure": "عدد كبير من القراءات التلقائية: أعد المحاولة بعد ساعة أو املأ الحقول يدويًا.",
+      "technologieDepasse60Caracteres": "إحدى التقنيات تتجاوز 60 حرفًا."
+    },
+    "settings": {
+      "ajoutezLienGoogleDriveVideo": "أضف رابط Google Drive أو فيديو من حاسوبك.",
+      "champCeremonyenabledDoitBooleen": "يجب أن يكون الحقل ceremonyEnabled قيمة منطقية.",
+      "lienGoogleDriveVideoRequis": "رابط Google Drive للفيديو مطلوب.",
+      "temoignageIntrouvable": "الشهادة غير موجودة.",
+      "temoignageSupprime": "تم حذف الشهادة.",
+      "videoEnvoyeeIntrouvableRecommencezEnvoi": "الفيديو المرفوع غير موجود: أعد رفعه من حاسوبك."
+    },
+    "interviews": {
+      "applicationidScheduledatRequis": "applicationId و scheduledAt مطلوبان",
+      "entretienNonTrouve": "المقابلة غير موجودة",
+      "entretienModifieAutreActionActualisez": "تم تعديل المقابلة بإجراء آخر. حدّث الصفحة.",
+      "entretienDejaProposeDecisionDeja": "تم اقتراح مقابلة مسبقًا (أو اتُّخذ قرار مسبقًا) بشأن هذا الطلب.",
+      "etesAutoriseModifierEntretien": "غير مسموح لك بتعديل هذه المقابلة",
+      "etesAutoriseProposerEntretienCandidature": "غير مسموح لك باقتراح مقابلة لهذا الطلب"
+    },
+    "ai": {
+      "assistantIaTemporairementIndisponible": "المساعد الذكي غير متاح مؤقتًا.",
+      "aucunTexteCvFourni": "لم يتم تقديم نص السيرة الذاتية",
+      "etudiantNonTrouve": "الطالب غير موجود",
+      "modeleIaPlusDisponibleCote": "نموذج الذكاء الاصطناعي لم يعد متاحًا لدى المزوّد.",
+      "limiteMaxMessagesAtteinteConversation": "تم بلوغ الحد الأقصى البالغ {{max}} رسالة في هذه المحادثة. ابدأ محادثة جديدة للمتابعة.",
+      "messagesArrayRequis": "مصفوفة messages مطلوبة"
+    },
+    "applications": {
+      "aucunEntretienEnregistreCandidatureActualisez": "لا توجد مقابلة مسجّلة لهذا الطلب. حدّث الصفحة قبل اتخاذ القرار.",
+      "candidatureModifieeAutreActionActualisez": "تم تعديل الطلب بإجراء آخر. حدّث الصفحة.",
+      "cvObligatoirePostulerJoignezCv": "السيرة الذاتية إلزامية للتقديم. أرفق سيرة ذاتية أو أضف واحدة إلى ملفك الشخصي.",
+      "offeridRequis": "offerId مطلوب",
+      "seulsEtudiantsPeuventPostulerOffre": "يمكن للطلاب فقط التقدّم إلى العروض",
+      "asDejaPostuleOffre": "لقد تقدّمت إلى هذا العرض مسبقًا",
+      "entretienDoitAbordProposeAvant": "يجب اقتراح مقابلة أولًا قبل قبول هذا الطلب أو رفضه.",
+      "etesAutoriseConsulterCandidature": "غير مسموح لك بالاطلاع على هذا الطلب",
+      "etesAutoriseModifierCandidature": "غير مسموح لك بتعديل هذا الطلب"
+    },
+    "formations": {
+      "aucuneImageFournie": "لم يتم تقديم أي صورة.",
+      "avisSupprime": "تم حذف الرأي.",
+      "champRequisManquantName": "حقل مطلوب مفقود: name.",
+      "champsRequisManquantsTitleDuration": "حقول مطلوبة مفقودة: title و duration و price.onsite و price.online.",
+      "formationSupprimee": "تم حذف التكوين.",
+      "impossibleGenererSlugPartirTitre": "تعذّر إنشاء معرّف رابط (slug) من العنوان المقدَّم.",
+      "impossibleSupprimerPartsLieFormation": "تعذّر الحذف: {{parts}} مرتبطة بهذا التكوين.",
+      "slugInvalide": "معرّف الرابط (slug) غير صالح.",
+      "supervisionDoitTableau": "يجب أن يكون supervision مصفوفة.",
+      "supervisionMisJour": "تم تحديث التأطير.",
+      "trailerMisJour": "تم تحديث الفيديو التعريفي.",
+      "autreFormationUtiliseDejaSlug": "تكوين آخر يستخدم معرّف الرابط (slug) هذا مسبقًا.",
+      "autreFormationUtiliseDejaTitre": "تكوين آخر يستخدم هذا العنوان مسبقًا.",
+      "formationTitreExisteDeja": "يوجد تكوين بهذا العنوان مسبقًا.",
+      "videosDoitTableau": "يجب أن يكون videos مصفوفة.",
+      "videosMisJour": "تم تحديث الفيديوهات.",
+      "weeksDoitTableau": "يجب أن يكون weeks مصفوفة.",
+      "weeksMisJour": "تم تحديث الأسابيع."
+    },
+    "common": {
+      "avisIntrouvable": "الرأي غير موجود.",
+      "candidatureNonTrouvee": "الطلب غير موجود",
+      "demandeIntrouvable": "الطلب غير موجود.",
+      "emailRequis": "البريد الإلكتروني مطلوب",
+      "formationIntrouvable": "التكوين غير موجود.",
+      "formationidInvalideManquant": "formationId غير صالح أو مفقود.",
+      "identifiantInvalide": "معرّف غير صالح.",
+      "inscriptionAnnulee": "تم إلغاء التسجيل.",
+      "listeTemoignagesChangeEntreTemps": "تغيّرت قائمة الشهادات في الأثناء: أعد تحميل الصفحة ثم أعد المحاولة.",
+      "champLabelDepasseLongueurMaximale": "يتجاوز الحقل « {{label}} » الطول الأقصى المسموح به.",
+      "champLabelDoitTexte": "يجب أن يكون الحقل « {{label}} » نصًا.",
+      "champLabelObligatoire": "الحقل « {{label}} » إلزامي.",
+      "offreNonTrouvee": "العرض غير موجود",
+      "statutInvalide": "حالة غير صالحة",
+      "statutInvalide2": "حالة غير صالحة.",
+      "veuillezSaisirAdresseEmailValide": "يرجى إدخال عنوان بريد إلكتروني صالح."
+    },
+    "testimonials": {
+      "captureIntrouvable": "لقطة الشاشة غير موجودة.",
+      "captureSupprimee": "تم حذف لقطة الشاشة.",
+      "categorieTemoignageInvalide": "فئة الشهادة غير صالحة.",
+      "champRequisManquantImageurl": "حقل مطلوب مفقود: imageUrl.",
+      "listeDocumentsChangeEntreTemps": "تغيّرت قائمة المستندات في الأثناء: أعد تحميل الصفحة ثم أعد المحاولة.",
+      "ordreTemoignagesInvalide": "ترتيب الشهادات غير صالح.",
+      "ordreInvalide": "ترتيب غير صالح."
+    },
+    "enrollmentRequests": {
+      "demandeDejaTraitee": "تمت معالجة هذا الطلب مسبقًا.",
+      "modeInvalideValeursAccepteesPresentiel": "نمط غير صالح. القيم المقبولة: حضوري، عبر الإنترنت.",
+      "avezDejaSoumisDemandeFormation": "لقد قدّمت طلبًا لهذا التكوين مسبقًا."
+    },
+    "errors": {
+      "valeurExisteDeja": "هذه القيمة موجودة مسبقًا.",
+      "erreurServeurReessayezPlusTard": "خطأ في الخادم. أعد المحاولة لاحقًا.",
+      "fichierDepasseTailleMaximaleAutorisee": "يتجاوز الملف الحجم الأقصى المسموح به ({{size}}).",
+      "fichierDepasseTailleMaximaleAutorisee2": "يتجاوز الملف الحجم الأقصى المسموح به.",
+      "donneesEnvoyeesInvalides": "البيانات المرسلة غير صالحة.",
+      "origineNonAutorisee": "المصدر غير مسموح به."
+    },
+    "pfePack": {
+      "chaqueTechnologieDoitContenirMaximum": "يجب ألا تتجاوز كل تقنية 160 حرفًا.",
+      "choisissezModeStageValide": "اختر نمط تدريب صالحًا.",
+      "confirmezExactitudeInformationsAccordContacte": "أكّد صحة المعلومات وموافقتك على التواصل معك.",
+      "confirmezAccordAvantEnvoi": "أكّد موافقتك قبل الإرسال.",
+      "identifiantDemandeInvalide": "معرّف الطلب غير صالح.",
+      "indiquezMoinsTechnologie": "أدخل تقنية واحدة على الأقل.",
+      "indiquezEntre120Technologies": "أدخل ما بين 1 و20 تقنية.",
+      "indiquezLieuStageValide": "أدخل مكان تدريب صالحًا.",
+      "champFieldRequisDoitDepasser": "الحقل {{field}} مطلوب ويجب ألا يتجاوز {{maxLength}} حرفًا.",
+      "sujetDoitDepasser3000Caracteres": "يجب ألا يتجاوز الموضوع 3000 حرف.",
+      "programmeInvalide": "برنامج غير صالح.",
+      "demandePackPfeBienEnvoyee": "تم إرسال طلبك الخاص بباقة مشروع التخرج بنجاح.",
+      "demandeSummerCampBienEnvoyee": "تم إرسال طلبك الخاص بـ Summer Camp بنجاح."
+    },
+    "admin": {
+      "compteActive": "تم تفعيل الحساب.",
+      "compteDesactive": "تم تعطيل الحساب.",
+      "emailDejaUtilise": "البريد الإلكتروني مستخدم مسبقًا.",
+      "impossibleSupprimerPartsLieCompte": "تعذّر الحذف: {{parts}} مرتبطة بهذا الحساب.",
+      "adresseEmailDoitVerifieeAvant": "يجب التحقق من البريد الإلكتروني قبل تفعيل الحساب.",
+      "champIsactiveDoitBooleen": "يجب أن يكون الحقل isActive قيمة منطقية.",
+      "motPasseDoitContenirMoins": "يجب أن تحتوي كلمة المرور على 6 أحرف على الأقل.",
+      "nomEmailRequis": "الاسم والبريد الإلكتروني مطلوبان.",
+      "roleInvalideAttenduRoles": "دور غير صالح. القيم المتوقعة: {{roles}}.",
+      "roleMisJour": "تم تحديث الدور.",
+      "utilisateurIntrouvable": "المستخدم غير موجود.",
+      "utilisateurSupprime": "تم حذف المستخدم.",
+      "pouvezDesactiverPropreCompte": "لا يمكنك تعطيل حسابك الخاص.",
+      "pouvezRetirerPropreRoleAdmin": "لا يمكنك إزالة دور المسؤول عن حسابك الخاص.",
+      "pouvezSupprimerPropreCompteDepuis": "لا يمكنك حذف حسابك الخاص من هذه الصفحة."
+    },
+    "ceremony": {
+      "editionIntrouvable": "الدورة غير موجودة.",
+      "editionInvalide": "الدورة غير صالحة.",
+      "identifiantProjetInvalide": "معرّف المشروع غير صالح.",
+      "periodeVoteCeremonieTerminee": "انتهت فترة التصويت في الحفل.",
+      "voteCeremonieCloture": "تم إغلاق التصويت في الحفل.",
+      "voteCeremonieEncoreCommence": "لم يبدأ التصويت في الحفل بعد.",
+      "voteDoitContenirEntre1": "يجب أن يتضمن التصويت ما بين 1 و3 مشاريع.",
+      "projetsSelectionnesDoiventDistincts": "يجب أن تكون المشاريع المختارة مختلفة.",
+      "projetIntrouvable": "المشروع غير موجود.",
+      "seulsEtudiantsPeuventSoumettreProjet": "يمكن للطلاب فقط تقديم مشروع.",
+      "seulsEtudiantsPeuventVoter": "يمكن للطلاب فقط التصويت.",
+      "titreRequis": "العنوان مطلوب.",
+      "plusieursProjetsIntrouvables": "مشروع واحد أو أكثر غير موجود.",
+      "voteDoitContenirEntre12": "يجب أن يتضمن التصويت ما بين 1 و3 مشاريع.",
+      "voteEnregistre": "تم تسجيل التصويت.",
+      "votesReinitialises": "تمت إعادة تعيين الأصوات.",
+      "avezDejaVote": "لقد صوّتّ مسبقًا."
+    },
+    "uploads": {
+      "envoiIntrouvableExpireRecommencezEnvoi": "عملية الرفع غير موجودة أو منتهية: أعد رفع الفيديو.",
+      "formatNonPrisChargeMp4": "صيغة غير مدعومة: MP4 أو WebM أو MOV.",
+      "formatNonPrisChargePdf": "صيغة غير مدعومة: PDF أو MP4 أو WebM أو MOV.",
+      "identifiantEnvoiInvalide": "معرّف الرفع غير صالح.",
+      "videoDepasse300Mo": "يتجاوز الفيديو 300 ميغابايت.",
+      "fichierPdfValide": "الملف ليس PDF صالحًا.",
+      "fichierVideoValideMp4Webm": "الملف ليس فيديو صالحًا (MP4 أو WebM أو MOV).",
+      "fichierRecuDepasseTailleAnnoncee": "يتجاوز الملف المستلم الحجم المُعلن.",
+      "pdfDepasse80Mo": "يتجاوز ملف PDF حجم 80 ميغابايت.",
+      "morceauFichierTropGrand": "جزء الملف كبير جدًا.",
+      "morceauFichierVide": "جزء الملف فارغ.",
+      "positionEnvoiInattendue": "موضع رفع غير متوقع.",
+      "positionEnvoiInvalide": "موضع رفع غير صالح.",
+      "seulsFichiersPdfDocDocx": "تُقبل ملفات PDF وDOC وDOCX فقط",
+      "seulsFichiersPngJpgJpeg": "تُقبل ملفات PNG وJPG وJPEG وWEBP فقط",
+      "tailleFichierInvalide": "حجم الملف غير صالح.",
+      "typesAcceptesPdfDocDocx": "الأنواع المقبولة: PDF وDOC وDOCX وPNG وJPG وJPEG",
+      "autreMorceauVideoCoursEnvoi": "جزء آخر من هذا الفيديو قيد الرفع."
+    },
+    "media": {
+      "identifiantFichierGoogleDriveInvalide": "معرّف ملف Google Drive غير صالح.",
+      "imageIntrouvableChoisissezImageNouveau": "الصورة غير موجودة: اختر الصورة من جديد (ملف من حاسوبك أو رابط Google Drive).",
+      "imageIntrouvable": "الصورة غير موجودة.",
+      "videoIntrouvable": "الفيديو غير موجود.",
+      "videoMomentanementIndisponible": "الفيديو غير متاح مؤقتًا.",
+      "vignetteIntrouvableFichier": "الصورة المصغّرة غير موجودة لهذا الملف."
+    },
+    "enrollments": {
+      "identifiantInvalide": "معرّف غير صالح",
+      "inscriptionIntrouvable": "التسجيل غير موجود.",
+      "semaineIntrouvableInscription": "الأسبوع غير موجود في هذا التسجيل.",
+      "statutInvalideValeursAccepteesDone": "حالة غير صالحة. القيم المقبولة: done و not_started و in_progress.",
+      "etesDejaInscritFormation": "أنت مسجّل في هذا التكوين مسبقًا."
+    },
+    "offers": {
+      "isactiveBooleenRequis": "isActive (قيمة منطقية) مطلوب",
+      "offreSupprimee": "تم حذف العرض",
+      "titreRequis": "العنوان مطلوب",
+      "titreDescriptionNomEntrepriseRequis": "العنوان والوصف واسم الشركة مطلوبة"
+    },
+    "captcha": {
+      "verificationAntiRobotEchoueCochez": "فشل التحقق من أنك لست روبوتًا. ضع العلامة على الخانة مجددًا وأعد المحاولة.",
+      "verificationAntiRobotMomentanementIndisponible": "التحقق من أنك لست روبوتًا غير متاح مؤقتًا. أعد المحاولة.",
+      "verificationAntiRobotCorrectementConfiguree": "التحقق من أنك لست روبوتًا غير مُعدّ بشكل صحيح على الخادم.",
+      "veuillezCocherCaseJeSuis": "يرجى وضع علامة على خانة « لست روبوتًا » قبل المتابعة."
+    },
+    "track": {
+      "champPathDoitCommencerMax": "يجب أن يبدأ الحقل 'path' بـ « / » ({{max}} حرفًا كحد أقصى).",
+      "champPathRequis": "الحقل 'path' مطلوب.",
+      "champVideoidentifierRequis": "الحقل 'videoIdentifier' مطلوب.",
+      "champVideolabelRequis": "الحقل 'videoLabel' مطلوب.",
+      "champsVideoidentifierVideolabelLimitesMax": "الحقلان 'videoIdentifier' و'videoLabel' محدودان بـ {{max}} حرفًا.",
+      "visiteEnregistree": "تم تسجيل الزيارة.",
+      "vueVideoEnregistree": "تم تسجيل مشاهدة الفيديو."
+    },
+    "newsletter": {
+      "curseurPaginationInvalide": "مؤشر الترقيم غير صالح.",
+      "tropTentativesReessayez15Minutes": "محاولات كثيرة جدًا. أعد المحاولة بعد 15 دقيقة."
+    },
+    "users": {
+      "nomRequis": "الاسم مطلوب"
+    },
+    "notifications": {
+      "notificationNonTrouvee": "الإشعار غير موجود",
+      "notificationSupprimee": "تم حذف الإشعار",
+      "toutesNotificationsMarqueesCommeLues": "تم تعليم جميع الإشعارات كمقروءة"
+    },
+    "rateLimit": {
+      "tropTentativesReessayez15Minutes": "محاولات كثيرة جدًا، أعد المحاولة بعد 15 دقيقة."
+    }
   }
 }

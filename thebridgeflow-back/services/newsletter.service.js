@@ -5,6 +5,7 @@ import NewsletterSubscriber from "../models/newsletterSubscriber.model.js";
 import Notification from "../models/notification.model.js";
 import User from "../models/users.model.js";
 import emailService from "./email.service.js";
+import { notificationI18n } from "./notification.service.js";
 import { decryptUnsubscribeToken, encryptUnsubscribeToken } from "../utils/newsletterToken.js";
 
 const MAX_ATTEMPTS = 8;
@@ -66,6 +67,7 @@ async function queueSubscriptionMessages(subscriber, token, version) {
     message: `${subscriber.email} s'est abonné à la newsletter.`,
     type: "info",
     link: "/dashboard/admin/newsletter",
+    i18n: notificationI18n("newsletterSubscriber", { email: subscriber.email }),
   }));
   try {
     if (notificationDocs.length) await Notification.insertMany(notificationDocs);

@@ -16,6 +16,8 @@ import { buildSkillFormationMatcher } from "../utils/techMatch.js";
 import { offersService, localizeOffer } from "../services/offers.service.js";
 import { usePhoneRequirement } from "../hooks/usePhoneRequirement.jsx";
 import { BRAND_NAME } from "../constants/brand.js";
+import { offerTypeLabel } from "../constants/offerTypes.js";
+import { formatLocalDate } from "../utils/dateLocale.js";
 // Boutons « op-btn » partagés avec la liste des offres (avant la feuille de la
 // page, comme dans l'ancien bundle unique).
 import "./OffersPage.css";
@@ -39,15 +41,14 @@ function logoStyle(name = "") {
   return LOGO_PALETTES[Math.abs(h) % LOGO_PALETTES.length];
 }
 
-function formatDate(dateStr, lang) {
+function formatDate(dateStr, lang, t) {
   if (!dateStr) return "";
   const date = new Date(dateStr);
   const days = Math.floor((Date.now() - date) / 86400000);
-  if (days === 0) return { fr: "Aujourd'hui", en: "Today", ar: "اليوم" }[lang] ?? "Today";
-  if (days === 1) return { fr: "Hier",         en: "Yesterday", ar: "أمس" }[lang] ?? "Yesterday";
-  if (days < 7)  return { fr: `Il y a ${days} j.`, en: `${days}d ago`, ar: `منذ ${days} أيام` }[lang] ?? `${days}d`;
-  const localeMap = { fr: "fr-FR", en: "en-US", ar: "ar-TN" };
-  return date.toLocaleDateString(localeMap[lang] ?? "fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  if (days === 0) return t("offers.today");
+  if (days === 1) return t("offers.yesterday");
+  if (days < 7)  return t("offers.daysAgo", { count: days });
+  return formatLocalDate(date, lang, { day: "numeric", month: "long", year: "numeric" });
 }
 
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
@@ -187,7 +188,7 @@ const PublicOfferDetail = () => {
                     {(offer.companyName ?? "?")[0].toUpperCase()}
                   </div>
                   <div className="pod-header-info">
-                    {offer.type && <span className="pod-type-badge">{offer.type}</span>}
+                    {offer.type && <span className="pod-type-badge">{offerTypeLabel(offer.type, t)}</span>}
                     <h1 className="pod-title">{offer.title}</h1>
                     <div className="pod-chips">
                       {offer.location && (
@@ -200,7 +201,7 @@ const PublicOfferDetail = () => {
                         <span className="pod-chip"><FiBriefcase size={12} />{offer.domain}</span>
                       )}
                       {offer.createdAt && (
-                        <span className="pod-chip"><FiCalendar size={12} />{formatDate(offer.createdAt, lang)}</span>
+                        <span className="pod-chip"><FiCalendar size={12} />{formatDate(offer.createdAt, lang, t)}</span>
                       )}
                     </div>
                   </div>
@@ -251,11 +252,11 @@ const PublicOfferDetail = () => {
                 <h2 className="pod-section-title">{t("offers.stageInfo")}</h2>
                 <div className="pod-info-grid">
                   {[
-                    { icon: <FiBriefcase size={15} />, label: t("offers.typeLabel"), value: offer.type },
+                    { icon: <FiBriefcase size={15} />, label: t("offers.typeLabel"), value: offerTypeLabel(offer.type, t) },
                     { icon: <FiMapPin size={15} />,    label: t("offers.cityPlaceholder").replace("...", ""), value: offer.location },
                     { icon: <FiClock size={15} />,     label: t("offers.durationLabel"), value: offer.duration },
                     { icon: <FiBriefcase size={15} />, label: t("offers.domainLabel"), value: offer.domain },
-                    { icon: <FiCalendar size={15} />,  label: t("offers.publishedAt"), value: formatDate(offer.createdAt, lang) },
+                    { icon: <FiCalendar size={15} />,  label: t("offers.publishedAt"), value: formatDate(offer.createdAt, lang, t) },
                     offer.nbrInterns
                       ? { icon: <FiBriefcase size={15} />, label: t("offers.internsLabel"), value: offer.nbrInterns }
                       : null,
@@ -300,7 +301,7 @@ const PublicOfferDetail = () => {
                 <div className="pod-meta-row">
                   <FiBriefcase size={14} className="pod-meta-icon" />
                   <span className="pod-meta-label">{t("offers.typeLabel")}</span>
-                  <span className="pod-meta-value">{offer.type || "—"}</span>
+                  <span className="pod-meta-value">{offerTypeLabel(offer.type, t) || "—"}</span>
                 </div>
                 {offer.location && (
                   <div className="pod-meta-row">
@@ -321,10 +322,7 @@ const PublicOfferDetail = () => {
                     <FiCalendar size={14} className="pod-meta-icon" />
                     <span className="pod-meta-label">{t("offers.deadlineLabel")}</span>
                     <span className="pod-meta-value">
-                      {new Date(offer.deadline).toLocaleDateString(
-                        lang === "ar" ? "ar-TN" : lang === "en" ? "en-US" : "fr-FR",
-                        { day: "numeric", month: "short", year: "numeric" }
-                      )}
+                      {formatLocalDate(offer.deadline, lang, { day: "numeric", month: "short", year: "numeric" })}
                     </span>
                   </div>
                 )}

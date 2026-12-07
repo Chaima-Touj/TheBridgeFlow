@@ -167,30 +167,6 @@
   pointer-events: none;
 }
 
-.vtc-card__top {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  z-index: 2;
-}
-.vtc-card__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: rgba(255,255,255,0.92);
-  color: #111;
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 0.3rem 0.6rem;
-  border-radius: 999px;
-  line-height: 1.2;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
-}
 .vtc-card__play-hint {
   position: absolute;
   top: 50%;
@@ -363,23 +339,6 @@
 .vtc-timeout-link:focus-visible {
   background: rgba(255, 255, 255, 0.85);
 }
-.vtc-modal__info {
-  position: absolute;
-  left: 14px;
-  top: 14px;
-  color: #fff;
-  pointer-events: none;
-}
-.vtc-modal__badge {
-  display: inline-flex;
-  background: rgba(255,255,255,0.92);
-  color: #111;
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 0.3rem 0.6rem;
-  border-radius: 999px;
-}
-
 .vtc-modal__close {
   position: absolute;
   top: -44px;

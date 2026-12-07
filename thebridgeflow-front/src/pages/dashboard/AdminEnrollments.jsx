@@ -11,6 +11,7 @@ import AdminRowActions from "../../components/common/AdminRowActions.jsx";
 import ExportMenu from "../../components/common/ExportMenu.jsx";
 import { downloadCSV, exportSingleTablePDF } from "../../utils/exportTable.js";
 import { enrollmentsService } from "../../services/enrollments.service.js";
+import { pdfExportContext, resolveLocale } from "./candidatures/candidatesUtils.js";
 import "./StudentDashboard.css";
 import "./AdminFormations.css";
 import "./AdminUsers.css";
@@ -36,9 +37,9 @@ function avatarColor(name = "") {
   return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
 }
 
-function formatDate(d) {
+function formatDate(d, locale = "fr-FR") {
   if (!d) return "—";
-  return new Date(d).toLocaleDateString("fr-FR");
+  return new Date(d).toLocaleDateString(locale);
 }
 
 function progressText(weekProgress = []) {
@@ -47,31 +48,31 @@ function progressText(weekProgress = []) {
   return `${done}/${total}`;
 }
 
-function exportEnrollmentsCSV(rows, t) {
+function exportEnrollmentsCSV(rows, t, locale = "fr-FR") {
   const headers = [
     t("adminInscriptions.csvColStudent"), t("adminInscriptions.csvColEmail"), t("adminInscriptions.colFormation"),
     t("adminInscriptions.colStatus"), t("adminInscriptions.colProgress"), t("adminInscriptions.colDate"),
   ];
   const body = rows.map((e) => [
     e.student?.name, e.student?.email, e.formation?.title,
-    t(STATUS_LABEL_KEY[e.overallStatus] || e.overallStatus), progressText(e.weekProgress), formatDate(e.createdAt),
+    t(STATUS_LABEL_KEY[e.overallStatus] || e.overallStatus), progressText(e.weekProgress), formatDate(e.createdAt, locale),
   ]);
   downloadCSV(`inscriptions-${new Date().toISOString().slice(0, 10)}.csv`, headers, body);
 }
 
-function exportEnrollmentsPDF(rows, t) {
+function exportEnrollmentsPDF(rows, t, locale = "fr-FR") {
   const head = [
     t("adminInscriptions.csvColStudent"), t("adminInscriptions.colFormation"),
     t("adminInscriptions.colStatus"), t("adminInscriptions.colProgress"), t("adminInscriptions.colDate"),
   ];
   const body = rows.map((e) => [
     e.student?.name || "—", e.formation?.title || "—",
-    t(STATUS_LABEL_KEY[e.overallStatus] || e.overallStatus), progressText(e.weekProgress), formatDate(e.createdAt),
+    t(STATUS_LABEL_KEY[e.overallStatus] || e.overallStatus), progressText(e.weekProgress), formatDate(e.createdAt, locale),
   ]);
   exportSingleTablePDF({
     filename: `inscriptions-${new Date().toISOString().slice(0, 10)}.pdf`,
     title: t("adminInscriptions.pdfTitle"),
-    dateLabel: t("adminFormations.pdfExportedOn", { date: new Date().toLocaleDateString("fr-FR") }),
+    dateLabel: t("adminFormations.pdfExportedOn", { date: new Date().toLocaleDateString(locale) }),
     head,
     body,
   });
@@ -97,7 +98,8 @@ function extractErrorMessage(err, fallback) {
 }
 
 export default function AdminEnrollments() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = resolveLocale(i18n.resolvedLanguage || i18n.language);
 
   const [enrollments, setEnrollments] = useState([]);
   const [loading, setLoading]         = useState(true);
@@ -196,8 +198,8 @@ export default function AdminEnrollments() {
               </div>
 
               <ExportMenu
-                onExportPDF={() => exportEnrollmentsPDF(filtered, t)}
-                onExportCSV={() => exportEnrollmentsCSV(filtered, t)}
+                onExportPDF={() => { const pdf = pdfExportContext(i18n); exportEnrollmentsPDF(filtered, pdf.t, pdf.locale); }}
+                onExportCSV={() => exportEnrollmentsCSV(filtered, t, locale)}
               />
             </div>
           </div>
@@ -249,7 +251,7 @@ export default function AdminEnrollments() {
                           </span>
                         </td>
                         <td>{progressText(enr.weekProgress)}</td>
-                        <td>{formatDate(enr.createdAt)}</td>
+                        <td>{formatDate(enr.createdAt, locale)}</td>
                         <td><AdminRowActions
                           ariaLabel={t("adminFormations.actionsAriaLabel")}
                           actions={[

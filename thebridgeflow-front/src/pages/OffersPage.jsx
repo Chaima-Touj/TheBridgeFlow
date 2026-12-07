@@ -12,6 +12,8 @@ import SiteNavbar from "../components/common/SiteNavbar.jsx";
 import { offersService, localizeOffer } from "../services/offers.service.js";
 import { useDocumentMeta } from "../hooks/useDocumentMeta.js";
 import { usePhoneRequirement } from "../hooks/usePhoneRequirement.jsx";
+import { offerTypeLabel } from "../constants/offerTypes.js";
+import { formatLocalDate } from "../utils/dateLocale.js";
 import "./OffersPage.css";
 
 const OFFER_TYPES = ["stage", "PFE", "alternance", "formation", "vidéo"];
@@ -36,15 +38,14 @@ function logoStyle(name = "") {
   return LOGO_PALETTES[Math.abs(h) % LOGO_PALETTES.length];
 }
 
-function formatDate(dateStr, lang) {
+function formatDate(dateStr, lang, t) {
   if (!dateStr) return "";
   const date = new Date(dateStr);
   const days = Math.floor((Date.now() - date) / 86400000);
-  if (days === 0) return { fr: "Aujourd'hui", en: "Today", ar: "اليوم" }[lang] ?? "Today";
-  if (days === 1) return { fr: "Hier",         en: "Yesterday", ar: "أمس" }[lang] ?? "Yesterday";
-  if (days < 7)  return { fr: `Il y a ${days} j.`, en: `${days}d ago`, ar: `منذ ${days} أيام` }[lang] ?? `${days}d`;
-  const localeMap = { fr: "fr-FR", en: "en-US", ar: "ar-TN" };
-  return date.toLocaleDateString(localeMap[lang] ?? "fr-FR", { day: "numeric", month: "short" });
+  if (days === 0) return t("offers.today");
+  if (days === 1) return t("offers.yesterday");
+  if (days < 7)  return t("offers.daysAgo", { count: days });
+  return formatLocalDate(date, lang, { day: "numeric", month: "short" });
 }
 
 // ─── Skeleton card ────────────────────────────────────────────────────────────
@@ -262,7 +263,7 @@ const OffersPage = () => {
           >
             <option value="">{t("offers.allTypes")}</option>
             {OFFER_TYPES.map(tp => (
-              <option key={tp} value={tp}>{tp.charAt(0).toUpperCase() + tp.slice(1)}</option>
+              <option key={tp} value={tp}>{offerTypeLabel(tp, t)}</option>
             ))}
           </select>
 
@@ -344,11 +345,11 @@ const OffersPage = () => {
                       {(offer.companyName ?? "?")[0].toUpperCase()}
                     </Link>
                     <div className="op-card__company-block">
-                      {offer.type && <span className="op-card__type">{offer.type}</span>}
+                      {offer.type && <span className="op-card__type">{offerTypeLabel(offer.type, t)}</span>}
                     </div>
                     <span className="op-card__date">
                       <FiCalendar size={11} />
-                      {formatDate(offer.createdAt, lang)}
+                      {formatDate(offer.createdAt, lang, t)}
                     </span>
                   </div>
 

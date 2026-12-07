@@ -8,6 +8,20 @@ export function resolveLocale(language) {
   return LOCALE_MAP[base] || LOCALE_MAP.fr;
 }
 
+/* Les polices intégrées de jsPDF (Helvetica, encodage WinAnsi) ne savent pas
+   écrire l'arabe : en arabe, les exports PDF sont produits en français. Les
+   exports CSV et l'écran restent dans la langue choisie. */
+export function resolvePdfLanguage(language) {
+  const base = String(language || "fr").slice(0, 2).toLowerCase();
+  return base === "en" ? "en" : "fr";
+}
+
+// Traduction et locale à utiliser pour un export PDF (voir resolvePdfLanguage).
+export function pdfExportContext(i18n) {
+  const language = resolvePdfLanguage(i18n?.resolvedLanguage || i18n?.language);
+  return { t: i18n.getFixedT(language), locale: resolveLocale(language) };
+}
+
 function toDate(value) {
   if (value === null || value === undefined || value === "") return null;
   const date = value instanceof Date ? value : new Date(value);
@@ -23,13 +37,13 @@ export function formatDateTime(value, locale = "fr-FR") {
   const date = toDate(value);
   if (!date) return "";
   return date.toLocaleString(locale, {
-    day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+    day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   });
 }
 
 export function formatTime(value, locale = "fr-FR") {
   const date = toDate(value);
-  return date ? date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }) : "";
+  return date ? date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "";
 }
 
 const RELATIVE_STEPS = [

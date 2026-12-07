@@ -779,8 +779,20 @@ export default function LandingPage() {
           communauté), en pont narratif entre les deux. ──────────────────── */}
       {ceremonyEnabled && <CeremonySection />}
 
-      {/* ── TESTIMONIALS (vidéo) — 3 carrousels distincts : Formation, Summer Camp, puis PFE.
+      {/* ── TESTIMONIALS (vidéo) — 3 carrousels distincts : PFE, feedbacks Summer Camp, puis ambiance.
           Les trois catégories viennent de SiteSettings.testimonialVideos. ── */}
+      {pfeTestimonials === null ? (
+        <TestimonialsLoadingSkeleton />
+      ) : (
+        <VideoTestimonialCarousel
+          sectionId="testimonials-pfe"
+          items={pfeTestimonials}
+          title={t("landing.testiPfeTitle")}
+          subtitle={t("landing.testiPfeSub")}
+          ctaLabel={t("testimonials.ctaDefault")}
+          ctaHref="/formations"
+        />
+      )}
       {formationTestimonials === null ? (
         <TestimonialsLoadingSkeleton />
       ) : (
@@ -801,18 +813,6 @@ export default function LandingPage() {
           items={summerCampTestimonials}
           title={t("landing.testiSummerCampTitle")}
           subtitle={t("landing.testiSummerCampSub")}
-          ctaLabel={t("testimonials.ctaDefault")}
-          ctaHref="/formations"
-        />
-      )}
-      {pfeTestimonials === null ? (
-        <TestimonialsLoadingSkeleton />
-      ) : (
-        <VideoTestimonialCarousel
-          sectionId="testimonials-pfe"
-          items={pfeTestimonials}
-          title={t("landing.testiPfeTitle")}
-          subtitle={t("landing.testiPfeSub")}
           ctaLabel={t("testimonials.ctaDefault")}
           ctaHref="/formations"
         />

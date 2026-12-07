@@ -3,7 +3,7 @@ import Event from "../models/event.model.js";
 import EventFeedback from "../models/eventFeedback.model.js";
 import EventRegistration from "../models/eventRegistration.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
-import { getActiveStudents, notifyAdmins, notifyUser, notifyUsers } from "../services/notification.service.js";
+import { getActiveStudents, notificationI18n, notifyAdmins, notifyUser, notifyUsers } from "../services/notification.service.js";
 import { processNewsletterJobs } from "../services/newsletter.service.js";
 import { isSafeSessionUrl, isSessionLinkAvailable } from "../utils/eventSessionAccess.js";
 import { getEventPeriodFilter } from "../utils/eventPeriodFilter.js";
@@ -175,6 +175,7 @@ async function announcePublishedEvent(event) {
         message: `Un nouvel événement vient d'être publié : "${event.title}".`,
         type: "info",
         link: `/events/${event._id}`,
+        i18n: notificationI18n("eventPublished", { eventTitle: event.title }),
       },
       emailMethod: "sendEventPublished",
       emailData: { recipientName: student.name, event: eventData },
@@ -266,6 +267,7 @@ async function announceAvailableRecording(event) {
         message: `L'enregistrement de l'événement "${event.title}" est maintenant disponible.`,
         type: "info",
         link: studentRecordingUrl,
+        i18n: notificationI18n("eventRecordingAvailable", { eventTitle: event.title }),
       },
       emailMethod: "sendEventRecordingAvailable",
       emailData: {
@@ -508,6 +510,7 @@ export const updateEvent = asyncHandler(async (req, res) => {
         message: `L'événement "${event.title}" a été annulé.`,
         type: "warning",
         link: eventLink,
+        i18n: notificationI18n("eventCancelled", { eventTitle: event.title }),
       },
       emailMethod: "sendEventRegistrationCancelled",
       // L'événement entier est annulé (pas une annulation par l'étudiant).
@@ -533,6 +536,7 @@ export const updateEvent = asyncHandler(async (req, res) => {
         message: `Les informations de l'événement "${event.title}" ont changé.`,
         type: "info",
         link: eventLink,
+        i18n: notificationI18n("eventUpdated", { eventTitle: event.title }),
       },
       emailMethod: "sendEventUpdated",
       emailData: { recipientName: student.name, event: getEventEmailData(event) },
@@ -612,6 +616,7 @@ export const registerForEvent = asyncHandler(async (req, res) => {
       message: `Votre participation à l'événement "${reservedEvent.title}" a bien été enregistrée.`,
       type: "success",
       link: `/events/${reservedEvent._id}`,
+      i18n: notificationI18n("eventRegistrationConfirmed", { eventTitle: reservedEvent.title }),
     },
     emailMethod: "sendEventRegistrationConfirmed",
     emailData: { recipientName: req.user.name, event: eventData },
@@ -622,6 +627,7 @@ export const registerForEvent = asyncHandler(async (req, res) => {
       message: `${req.user.name} vient de participer à l'événement "${reservedEvent.title}".`,
       type: "info",
       link: "/dashboard/admin/events",
+      i18n: notificationI18n("eventRegistrationNew", { studentName: req.user.name, eventTitle: reservedEvent.title }),
     },
   }));
   res.status(201).json({ registration, event: reservedEvent });
@@ -669,6 +675,7 @@ export const cancelEventRegistration = asyncHandler(async (req, res) => {
       message: `Votre participation à l'événement "${event.title}" a été annulée.`,
       type: "info",
       link: `/events/${event._id}`,
+      i18n: notificationI18n("eventRegistrationCancelled", { eventTitle: event.title }),
     },
     emailMethod: "sendEventRegistrationCancelled",
     emailData: { recipientName: req.user.name, event: eventData },
@@ -679,6 +686,7 @@ export const cancelEventRegistration = asyncHandler(async (req, res) => {
       message: `${req.user.name} a annulé sa participation à l'événement "${event.title}".`,
       type: "info",
       link: "/dashboard/admin/events",
+      i18n: notificationI18n("eventRegistrationCancelledAdmin", { studentName: req.user.name, eventTitle: event.title }),
     },
   }));
   res.json({ message: "Inscription annulée.", registration });

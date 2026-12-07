@@ -15,6 +15,7 @@ import { profileService }        from "../../services/profile.service.js";
 import { applicationsService }   from "../../services/applications.service.js";
 import { usePhoneRequirement } from "../../hooks/usePhoneRequirement.jsx";
 import { useRecaptchaCheckbox } from "../../hooks/useRecaptchaCheckbox.jsx";
+import { offerTypeLabel } from "../../constants/offerTypes.js";
 import "./ApplyOffer.css";
 
 /* ── helpers ─────────────────────────────────────────────────────────────── */
@@ -206,8 +207,10 @@ export default function ApplyOffer() {
       const status  = err?.response?.status;
       const code    = err?.response?.data?.code;
       const message = err?.response?.data?.message || "";
+      // Comparaison sur le texte français d'origine (messageFr quand le message a été traduit).
+      const messageFr = err?.response?.data?.messageFr || message;
 
-      if (status === 409 || message.toLowerCase().includes("déjà postulé")) {
+      if (status === 409 || messageFr.toLowerCase().includes("déjà postulé")) {
         setAlreadyApplied(true);
       } else if (code === "STUDENT_PHONE_REQUIRED") {
         // Le serveur exige un numéro valide (profil incomplet ou numéro non
@@ -217,7 +220,7 @@ export default function ApplyOffer() {
       } else if (status === 404) {
         setError(t("apply.errorOfferUnavailable"));
       } else {
-        setError(message || "Erreur lors de l'envoi de la candidature.");
+        setError(message || t("apply.errorSubmit"));
       }
     } finally {
       setSubmitting(false);
@@ -356,7 +359,7 @@ export default function ApplyOffer() {
                   )}
                   {offer.type && (
                     <span className="ao-offer-chip">
-                      <FiBriefcase size={11} /> {offer.type}
+                      <FiBriefcase size={11} /> {offerTypeLabel(offer.type, t)}
                     </span>
                   )}
                   {offer.duration && (
@@ -530,7 +533,7 @@ export default function ApplyOffer() {
               <h3 className="ao-section-title">
                 <FiFileText size={16} /> {t("apply.coverLetterLabel")}
               </h3>
-              <p className="ao-cl-hint">{t("apply.coverLetterHint")} · {t("common.optional", "Facultatif")}</p>
+              <p className="ao-cl-hint">{t("apply.coverLetterHint")} · {t("common.optional")}</p>
               {coverLetterFile ? (
                 <div className="ao-cv-selected">
                   <FiFileText size={18} className="ao-cv-selected-icon" />

@@ -64,7 +64,7 @@ export default function ResetPassword() {
         </div>
 
         <Link to="/" className="verify-logo">
-          <img src="/favicon.png" alt="Logo" className="verify-logo__icon" />
+          <img src="/favicon.png" alt="" className="verify-logo__icon" />
           <BrandName accentClassName="verify-logo__accent" />
         </Link>
 
@@ -92,7 +92,12 @@ export default function ResetPassword() {
                 required
                 autoFocus
               />
-              <button type="button" className="auth-input-toggle" onClick={() => setShowPass(!showPass)}>
+              <button
+                type="button"
+                className="auth-input-toggle"
+                onClick={() => setShowPass(!showPass)}
+                aria-label={showPass ? t("register.hidePassword") : t("register.showPassword")}
+              >
                 {showPass ? <FiEyeOff size={16}/> : <FiEye size={16}/>}
               </button>
             </div>

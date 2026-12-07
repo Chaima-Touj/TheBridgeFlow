@@ -13,12 +13,14 @@ import { useAuth }               from "../../context/AuthContext.jsx";
 import { offersService, localizeOffer } from "../../services/offers.service.js";
 import { favoritesService }      from "../../services/favorites.service.js";
 import { applicationsService }   from "../../services/applications.service.js";
+import { offerTypeLabel }        from "../../constants/offerTypes.js";
 import "./Offers.css";
 
 /* ── normalizer ──────────────────────────────────────────────────────────── */
 const normalizeOffer = (o) => ({
   ...o,
-  companyName: o.companyName || o.company || "Entreprise",
+  // Repli traduit à l'affichage (offers.companyCol) si aucun nom n'est fourni.
+  companyName: o.companyName || o.company || "",
   description: o.description || o.desc || "",
   skills: Array.isArray(o.skills) && o.skills.length
     ? o.skills
@@ -375,7 +377,8 @@ export default function OffersList() {
     const isFav     = favoriteIds.has(o._id);
     const isApplied = appliedIds.has(String(o._id));
     const isNew     = isRecentOffer(o.createdAt);
-    const logoStyle = getLogoStyle(o.companyName);
+    const companyName = o.companyName || t("offers.companyCol");
+    const logoStyle = getLogoStyle(companyName);
     const datePosted = timeAgo(o.createdAt, t);
 
     return (
@@ -398,7 +401,7 @@ export default function OffersList() {
           style={logoStyle}
           aria-label={`${t("offers.viewOffer")}: ${o.title}`}
         >
-          {o.companyName?.[0]?.toUpperCase()}
+          {companyName[0]?.toUpperCase()}
         </Link>
 
         <div className="offer-list-body">
@@ -406,7 +409,7 @@ export default function OffersList() {
             <h3 className="offer-list-title">
               <Link to={`/dashboard/student/offers/${o._id}`}>{o.title}</Link>
             </h3>
-            <span className="offer-list-company">{o.companyName}</span>
+            <span className="offer-list-company">{companyName}</span>
             <div className="offer-list-meta">
               {o.location && <span><FiMapPin size={11} /> {o.location}</span>}
               {o.duration && <span><FiClock size={11} /> {o.duration}</span>}
@@ -426,7 +429,7 @@ export default function OffersList() {
 
           <div className="offer-list-right">
             {datePosted && <span className="offer-list-date">{datePosted}</span>}
-            <span className="badge badge-purple offer-list-type">{o.type}</span>
+            <span className="badge badge-purple offer-list-type">{offerTypeLabel(o.type, t)}</span>
             <div className="offer-list-actions">
               <Link
                 to={`/dashboard/student/offers/${o._id}`}
@@ -469,7 +472,7 @@ export default function OffersList() {
           <div className="stat-card-body">
             <div className="stat-card-value-row">
               <span className="stat-card-value">{newOffersCount}</span>
-              {newOffersCount > 0 && <span className="stat-new-badge">NEW</span>}
+              {newOffersCount > 0 && <span className="stat-new-badge">{t("offers.newBadge")}</span>}
             </div>
             <div className="stat-card-label">{t("offers.newThisWeek")}</div>
             <div className="stat-card-sub">{t("offers.newThisWeekSub")}</div>

@@ -9,16 +9,12 @@ import {
 } from "react-icons/fi";
 import { computeCompletion } from "../../utils/profileUtils";
 import DestructiveActionModal from "../common/DestructiveActionModal.jsx";
+import { formatLocalDate } from "../../utils/dateLocale.js";
 
 // ── helpers ──────────────────────────────────────────────────────────
 
-function formatDate(d) {
-  if (!d) return "";
-  try {
-    return new Date(d).toLocaleDateString("fr-FR", { month: "short", year: "numeric" });
-  } catch {
-    return "";
-  }
+function formatDate(d, language) {
+  return formatLocalDate(d, language, { month: "short", year: "numeric" });
 }
 
 function getInitials(name = "") {
@@ -35,6 +31,16 @@ const LEVEL_STYLE = {
 };
 
 const LANG_DOTS = { Débutant: 1, Intermédiaire: 2, Courant: 3, Natif: 4 };
+// Niveaux stockés en français (valeurs du formulaire) → libellé traduit.
+const LEVEL_KEYS = {
+  "Débutant": "profileEditor.levelDebutant",
+  "Intermédiaire": "profileEditor.levelIntermediaire",
+  "Avancé": "profileEditor.levelAvance",
+  "Expert": "profileEditor.levelExpert",
+  "Courant": "profileEditor.levelCourant",
+  "Natif": "profileEditor.levelNatif",
+};
+const levelLabel = (level, t) => (LEVEL_KEYS[level] ? t(LEVEL_KEYS[level]) : level);
 const EXP_COLORS = ["#2563EB", "#7C3AED", "#059669", "#D97706", "#EF4444", "#EC4899"];
 
 // ── SVG sub-components ────────────────────────────────────────────────
@@ -100,7 +106,7 @@ function SocialLink({ href, icon, label }) {
 // ── Main component ────────────────────────────────────────────────────
 
 const ProfileView = ({ profile, onEdit, onCVUpload, onCVDelete }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const pct = computeCompletion(profile);
 
   const checks = [
@@ -257,7 +263,7 @@ const ProfileView = ({ profile, onEdit, onCVUpload, onCVDelete }) => {
                     <span key={i} className="sf-pv-skill-badge"
                       style={{ background: s.bg, color: s.color, border: `1px solid ${s.border}` }}>
                       {sk.name}
-                      {sk.level && <span className="sf-pv-skill-level">· {sk.level}</span>}
+                      {sk.level && <span className="sf-pv-skill-level">· {levelLabel(sk.level, t)}</span>}
                     </span>
                   );
                 })}
@@ -279,7 +285,7 @@ const ProfileView = ({ profile, onEdit, onCVUpload, onCVDelete }) => {
                   <div key={i} className="sf-pv-lang-item">
                     <div>
                       <p className="sf-pv-lang-name">{lang.name}</p>
-                      <p className="sf-pv-lang-level">{lang.level}</p>
+                      <p className="sf-pv-lang-level">{levelLabel(lang.level, t)}</p>
                     </div>
                     <div className="sf-pv-dots">
                       {[1, 2, 3, 4].map((d) => (
@@ -319,11 +325,11 @@ const ProfileView = ({ profile, onEdit, onCVUpload, onCVDelete }) => {
                     {(profile.education.startDate || profile.education.endDate) && (
                       <p className="sf-pv-tl-date">
                         <FiCalendar size={11} />
-                        {formatDate(profile.education.startDate)}
+                        {formatDate(profile.education.startDate, i18n.language)}
                         {" → "}
                         {profile.education.current
                           ? t("profile.present")
-                          : formatDate(profile.education.endDate)}
+                          : formatDate(profile.education.endDate, i18n.language)}
                       </p>
                     )}
                     {profile.education.grade && (
@@ -370,9 +376,9 @@ const ProfileView = ({ profile, onEdit, onCVUpload, onCVDelete }) => {
                         {(exp.startDate || exp.endDate) && (
                           <p className="sf-pv-tl-date">
                             <FiCalendar size={11} />
-                            {formatDate(exp.startDate)}
+                            {formatDate(exp.startDate, i18n.language)}
                             {" → "}
-                            {exp.current ? t("profile.present") : formatDate(exp.endDate)}
+                            {exp.current ? t("profile.present") : formatDate(exp.endDate, i18n.language)}
                           </p>
                         )}
                         {exp.description && (

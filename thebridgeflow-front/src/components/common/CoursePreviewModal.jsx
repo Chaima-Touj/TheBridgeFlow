@@ -221,8 +221,8 @@ function VideoFrame({ ytId, isDrive, videoUrl, isTrailer, week, t, onIframeEnter
         hasTimedOut && !isTrailer ? (
           <div className={`cpm-loading cpm-loading--timeout${phase === "ready" ? " cpm-loading--fade-out" : ""}`} role="status">
             <p style={{ color: "#fff", textAlign: "center", padding: "0 1.5rem", fontSize: "0.85rem", lineHeight: 1.5, maxWidth: 320, margin: 0 }}>
-              Le chargement prend plus de temps que prévu.
-              {isDrive ? " Cela peut arriver si votre navigateur bloque les cookies tiers (ex : navigation privée)." : ""}
+              {t("coursePreview.loadingSlow")}
+              {isDrive ? ` ${t("coursePreview.thirdPartyCookies")}` : ""}
             </p>
             {isDrive && driveViewUrl && (
               <a

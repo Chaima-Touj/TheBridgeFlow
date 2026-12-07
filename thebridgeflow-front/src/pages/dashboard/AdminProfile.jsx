@@ -7,6 +7,7 @@ import {
   FiUser, FiLock, FiCheck, FiX, FiSave,
   FiEye, FiEyeOff, FiSmartphone,
 } from "react-icons/fi";
+import { resolveLocale } from "./candidatures/candidatesUtils.js";
 import "../settings/Settings.css";
 
 function Toast({ toast, onDismiss }) {
@@ -42,7 +43,7 @@ function PwdField({ label, value, onChange, show, onToggleShow }) {
 }
 
 export default function AdminProfile() {
-  const { t }              = useTranslation();
+  const { t, i18n }        = useTranslation();
   const { refreshUser } = useAuth();
 
   const [profile, setProfile] = useState(null);
@@ -225,7 +226,7 @@ export default function AdminProfile() {
               <div className="stg-session-icon"><FiSmartphone size={18}/></div>
               <div className="stg-session-info">
                 <span className="stg-session-name">{t("adminProfile.security.currentSession")}</span>
-                <span className="stg-session-sub">{t("adminProfile.security.sessionSub")} — {new Date().toLocaleDateString()}</span>
+                <span className="stg-session-sub">{t("adminProfile.security.sessionSub")} — {new Date().toLocaleDateString(resolveLocale(i18n.resolvedLanguage || i18n.language))}</span>
               </div>
               <span className="stg-session-badge">{t("adminProfile.security.sessionActive")}</span>
             </div>

@@ -57,6 +57,14 @@ const SAMPLES = {
     { recipientName: "Amel", event, reminderHours: 24 },
     { recipientName: "Amel", event: { ...event, mode: "online", location: "", meetingUrl: "https://meet.google.com/abc-defg-hij" }, reminderHours: 6 },
   ],
+  pfePackCallbackReminder: [{
+    adminName: "Admin",
+    studentName: "Amel Ben Ali",
+    program: "pfe-pack",
+    callbackAt: "2026-12-15T09:00:00.000Z",
+    note: "Rappeler après les cours",
+    link: "/dashboard/admin/pack-pfe?program=pfe-pack",
+  }],
   eventFeedbackRequest: [{ recipientName: "Amel", event, feedbackUrl: "https://9antra.tn/events/1?feedback=1" }],
   eventRecordingAvailable: [{ recipientName: "Amel", eventTitle: "Workshop DevOps", recordingUrl: "/events/1/session" }],
   newMessage: [
@@ -139,6 +147,14 @@ test("user data is escaped everywhere", () => {
     ["interviewProposed", { studentName: evil, companyName: evil, offerTitle: evil, scheduledAt: event.startsAt, mode: "présentiel", location: evil }],
     ["newMessage", { recipientName: evil, senderName: evil, recipientRole: "admin", senderEmail: evil, preview: evil, link: "/x" }],
     ["eventReminder", { recipientName: evil, event: { ...event, eventTitle: evil, description: evil, location: evil }, reminderHours: 24 }],
+    ["pfePackCallbackReminder", {
+      adminName: evil,
+      studentName: evil,
+      program: "pfe-pack",
+      callbackAt: "2026-12-15T09:00:00.000Z",
+      note: evil,
+      link: "/dashboard/admin/pack-pfe?program=pfe-pack",
+    }],
     ["welcome", { name: evil, role: "étudiant" }],
     ["newsletterPublication", { language: "fr", title: evil, excerpt: evil, url: "https://9antra.tn/blog/1", unsubscribeUrl: "https://9antra.tn/u" }],
   ];

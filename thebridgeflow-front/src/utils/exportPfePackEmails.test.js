@@ -44,3 +44,11 @@ test("the PDF carries the program title and only that program's emails", () => {
   assert.ok(output.includes("sara@example.com"));
   assert.equal(output.includes("yassine@example.com"), false);
 });
+
+test("the PDF title follows the translation function when one is given", () => {
+  const t = (key) => ({ "adminPfePack.emailsExport.summerCamp": "Summer Camp - email addresses" })[key] || key;
+  assert.deepEqual(getPfePackEmailsExport("summer-camp", t), { title: "Summer Camp - email addresses", filename: "inscriptions-summer-camp-emails.pdf" });
+  const { doc, title } = buildPfePackEmailsPdf(registrations, { program: "summer-camp", t });
+  assert.equal(title, "Summer Camp - email addresses");
+  assert.ok(doc.output().includes("/Title (Summer Camp - email addresses)"));
+});

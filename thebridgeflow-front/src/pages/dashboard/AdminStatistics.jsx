@@ -10,6 +10,7 @@ import jsPDF from "jspdf";
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import { adminService } from "../../services/admin.service.js";
 import { writePdfHeader, writePdfTable, pdfSafe } from "../../utils/exportTable.js";
+import { pdfExportContext } from "./candidatures/candidatesUtils.js";
 import "./StudentDashboard.css";
 import "./AdminFormations.css";
 import "./AdminStatistics.css";
@@ -18,7 +19,9 @@ import "./AdminStatistics.css";
 const COLORS = ["#3B82F6", "#A78BFA", "#FBBF24", "#34D399", "#F87171", "#38BDF8"];
 const STATUS_COLORS = { en_attente: "#FBBF24", "acceptée": "#34D399", "refusée": "#F87171" };
 
-const STATUS_LABEL = { en_attente: "En attente", "acceptée": "Acceptée", "refusée": "Refusée" };
+/* Valeurs de statut en français (enum DB) ; seul l'affichage est traduit */
+const STATUS_LABEL_KEY = { en_attente: "mesDemandes.statusPending", "acceptée": "mesDemandes.statusAccepted", "refusée": "mesDemandes.statusRejected" };
+const statusLabel = (status, t) => (STATUS_LABEL_KEY[status] ? t(STATUS_LABEL_KEY[status]) : status);
 
 // ── Custom tooltip wrapper for recharts ───────────────────────────────────
 function CustomTooltip({ active, payload, label }) {
@@ -44,9 +47,9 @@ function CustomTooltip({ active, payload, label }) {
   );
 }
 
-function exportStatisticsPDF({ stats, pipelineByMonth, enrollmentsByFormation, statusData, totalStatus, t }) {
+function exportStatisticsPDF({ stats, pipelineByMonth, enrollmentsByFormation, statusData, totalStatus, t, locale = "fr-FR" }) {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  const dateStr = new Date().toLocaleDateString("fr-FR");
+  const dateStr = new Date().toLocaleDateString(locale);
 
   writePdfHeader(doc, t("adminStats.pdfTitle"), t("adminFormations.pdfExportedOn", { date: dateStr }));
 
@@ -79,7 +82,7 @@ function exportStatisticsPDF({ stats, pipelineByMonth, enrollmentsByFormation, s
       startY: y + 14,
       head: [t("adminStats.pdfColStatus"), t("adminStats.pdfColCount"), t("adminStats.pdfColPercent")],
       body: statusData.map((d) => [
-        STATUS_LABEL[d.status] || d.status,
+        statusLabel(d.status, t),
         String(d.count),
         `${totalStatus > 0 ? Math.round((d.count / totalStatus) * 100) : 0}%`,
       ]),
@@ -101,7 +104,7 @@ function exportStatisticsPDF({ stats, pipelineByMonth, enrollmentsByFormation, s
 }
 
 export default function AdminStatistics() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [stats,       setStats]       = useState(null);
   const [loading,     setLoading]     = useState(true);
   const [error,       setError]       = useState(false);
@@ -167,7 +170,8 @@ export default function AdminStatistics() {
   const pipelineByMonth      = stats?.pipelineByMonth || [];
   const enrollmentsByFormation = stats?.enrollmentsByFormation || [];
   const requestsByStatus     = stats?.requestsByStatus || { en_attente: 0, "acceptée": 0, "refusée": 0 };
-  const statusData = Object.entries(requestsByStatus).map(([status, count]) => ({ status, count }));
+  // label : nom traduit affiché dans l'infobulle du graphique
+  const statusData = Object.entries(requestsByStatus).map(([status, count]) => ({ status, count, label: statusLabel(status, t) }));
   const totalStatus = statusData.reduce((sum, d) => sum + d.count, 0);
 
   const trendBadge = (value, direction = "neutral") => {
@@ -203,7 +207,10 @@ export default function AdminStatistics() {
     { label: t("adminStats.statTopFormation"),    value: loading ? "—" : (enrollmentsByFormation[0]?.title || "—"), color: "#3B82F6", icon: <FiBookOpen size={18} />, trend: trendBadge(loading || topFormationCount == null ? "—" : t("adminStats.trendEnrollmentsCount", { count: topFormationCount }), "neutral") },
   ];
 
-  const handleExportPDF = () => exportStatisticsPDF({ stats, pipelineByMonth, enrollmentsByFormation, statusData, totalStatus, t });
+  const handleExportPDF = () => {
+    const pdf = pdfExportContext(i18n);
+    exportStatisticsPDF({ stats, pipelineByMonth, enrollmentsByFormation, statusData, totalStatus, t: pdf.t, locale: pdf.locale });
+  };
 
   return (
     <DashboardLayout title={t("sidebar.admin.stats")} subtitle={t("adminStats.pageSubtitle")}>
@@ -438,7 +445,7 @@ export default function AdminStatistics() {
                     <Pie
                       data={statusData}
                       dataKey="count"
-                      nameKey="status"
+                      nameKey="label"
                       innerRadius={45}
                       outerRadius={70}
                       paddingAngle={3}
@@ -454,7 +461,7 @@ export default function AdminStatistics() {
                   {statusData.map((d, i) => (
                     <div key={i} className="sd-pie-item">
                       <span className="sd-pie-dot" style={{ background: STATUS_COLORS[d.status] || COLORS[i % COLORS.length] }} />
-                      <span className="sd-pie-name">{t(`mesDemandes.status${d.status === "en_attente" ? "Pending" : d.status === "acceptée" ? "Accepted" : "Rejected"}`)}</span>
+                      <span className="sd-pie-name">{d.label}</span>
                       <strong>{d.count}</strong>
                       <span className="sd-pie-pct" style={{ color: STATUS_COLORS[d.status] || COLORS[i % COLORS.length] }}>
                         ({totalStatus > 0 ? Math.round((d.count / totalStatus) * 100) : 0}%)
