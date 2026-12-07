@@ -19,6 +19,7 @@ import { BRAND_NAME } from "../constants/brand.js";
 import { getCategoryForSlug, FORMATION_CATEGORIES } from "../constants/formationCategories.js";
 import { formationsService } from "../services/formations.service.js";
 import { PHONE_NUMBER } from "../utils/phoneDisplay.jsx";
+import { getPricingCountdown } from "../utils/pricingCountdown.js";
 import { buildWhatsAppLink } from "../utils/whatsapp.js";
 import { buildCurriculumMonths } from "../utils/pricingCurriculum.js";
 import "./FormationsPage.css";
@@ -125,6 +126,14 @@ export default function PricingPage() {
   const [selectedSlug, setSelectedSlug] = useState("");
   const [loadState, setLoadState] = useState("loading");
   const [retryCount, setRetryCount] = useState(0);
+  const [promoCountdown, setPromoCountdown] = useState(getPricingCountdown);
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setPromoCountdown(getPricingCountdown());
+    }, 1000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   useDocumentMeta({
     title: `Tarifs — ${BRAND_NAME}`,
@@ -224,6 +233,32 @@ export default function PricingPage() {
             <bdi dir="ltr">600 {currency}{t("tarifs.perMonth")}</bdi>
           </p>
 
+          <div className="pr-countdown">
+            <h3 id="pr-countdown-title" className="pr-countdown__title">
+              <FiClock aria-hidden="true" />
+              {t("tarifs.countdown.title")}
+            </h3>
+            <div
+              className="pr-countdown__units"
+              role="timer"
+              aria-live="off"
+              aria-labelledby="pr-countdown-title"
+              dir="ltr"
+            >
+              {[
+                ["days", promoCountdown.days],
+                ["hours", promoCountdown.hours],
+                ["minutes", promoCountdown.minutes],
+                ["seconds", promoCountdown.seconds],
+              ].map(([unit, value]) => (
+                <div className="pr-countdown__unit" key={unit}>
+                  <span className="pr-countdown__value">{String(value).padStart(2, "0")}</span>
+                  <span className="pr-countdown__label" dir="auto">{t(`tarifs.countdown.${unit}`)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="pr-grid">
             {PLANS.map((plan) => {
               const isPack = billing === "pack";
@@ -296,12 +331,16 @@ export default function PricingPage() {
                     ))}
                   </ul>
 
-                  <Link
-                    to="/register"
+                  <a
+                    href={buildWhatsAppLink(t("tarifs.whatsappReservationPrefill", {
+                      plan: t(`tarifs.${plan.key}.name`),
+                    }))}
                     className={`pr-card__cta${plan.key === "onsite" ? " is-primary" : ""}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    {t(`tarifs.${plan.key}.cta`)} <FiArrowUpRight aria-hidden="true" />
-                  </Link>
+                    {t("tarifs.reserveOnWhatsapp")} <FiMessageCircle aria-hidden="true" />
+                  </a>
                 </article>
               );
             })}

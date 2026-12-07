@@ -2319,7 +2319,7 @@
     "seoTitle": "Pricing — {{brand}}",
     "seoDescription": "Discover our training plans: on-site, online or access to recordings. Choose the one that suits you.",
     "perTwoMonths": "/2 months",
-    "promoNotePrefix": "Limited-time promotional pricing — standard rate:",
+    "promoNotePrefix": "Promotional prices — standard rate:",
     "savingsPrefix": "Save",
     "savingsMonthlySuffix": "per month",
     "savingsPackSuffix": "total",
@@ -2393,7 +2393,16 @@
       "whatsapp": "WhatsApp",
       "whatsappPrefill": "Hello, I would like to learn more about the training plans.",
       "phoneAria": "Call 9antra.tn at {{phone}}"
-    }
+    },
+    "countdown": {
+      "title": "Discounted prices end in",
+      "days": "DAYS",
+      "hours": "HOURS",
+      "minutes": "MIN",
+      "seconds": "SEC"
+    },
+    "reserveOnWhatsapp": "Reserve on WhatsApp",
+    "whatsappReservationPrefill": "Hello, I would like to reserve the {{plan}} plan."
   },
   "guides": {
     "badge": "Guides",

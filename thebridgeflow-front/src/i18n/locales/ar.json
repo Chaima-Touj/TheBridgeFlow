@@ -2323,7 +2323,7 @@
     "seoTitle": "الأسعار — {{brand}}",
     "seoDescription": "اكتشف باقات التكوين لدينا: حضوريًا أو عبر الإنترنت أو الوصول إلى التسجيلات. اختر ما يناسبك.",
     "perTwoMonths": "/شهرين",
-    "promoNotePrefix": "عرض ترويجي لفترة محدودة — السعر العادي:",
+    "promoNotePrefix": "الأسعار الترويجية — السعر القياسي:",
     "savingsPrefix": "وفّر",
     "savingsMonthlySuffix": "شهريًا",
     "savingsPackSuffix": "إجمالًا",
@@ -2401,7 +2401,16 @@
       "whatsapp": "WhatsApp",
       "whatsappPrefill": "مرحبًا، أود معرفة المزيد عن باقات التدريب.",
       "phoneAria": "اتصل بـ 9antra.tn على الرقم {{phone}}"
-    }
+    },
+    "countdown": {
+      "title": "تنتهي الأسعار المخفّضة خلال",
+      "days": "أيام",
+      "hours": "ساعات",
+      "minutes": "دقائق",
+      "seconds": "ثوانٍ"
+    },
+    "reserveOnWhatsapp": "احجز عبر واتساب",
+    "whatsappReservationPrefill": "مرحبًا، أود حجز باقة {{plan}}."
   },
   "guides": {
     "badge": "الأدلة",

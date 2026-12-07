@@ -2319,7 +2319,7 @@
     "seoTitle": "Tarifs — {{brand}}",
     "seoDescription": "Découvrez nos formules de formation : présentiel, en ligne ou accès aux enregistrements. Choisissez celle qui vous correspond.",
     "perTwoMonths": "/2 mois",
-    "promoNotePrefix": "Promotion à durée limitée — tarif standard de",
+    "promoNotePrefix": "Prix promotionnels — tarif standard de",
     "savingsPrefix": "Économisez",
     "savingsMonthlySuffix": "par mois",
     "savingsPackSuffix": "au total",
@@ -2393,7 +2393,16 @@
       "whatsapp": "WhatsApp",
       "whatsappPrefill": "Bonjour, je souhaite en savoir plus sur les formules de formation.",
       "phoneAria": "Appeler 9antra.tn au {{phone}}"
-    }
+    },
+    "countdown": {
+      "title": "Les prix réduits se terminent dans",
+      "days": "JOURS",
+      "hours": "HEURES",
+      "minutes": "MIN",
+      "seconds": "SEC"
+    },
+    "reserveOnWhatsapp": "Réserver sur WhatsApp",
+    "whatsappReservationPrefill": "Bonjour, je souhaite réserver la formule {{plan}}."
   },
   "guides": {
     "badge": "Guides",
