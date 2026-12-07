@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
-  absoluteUrl, brandedTitle, canonicalUrl, isNoindex, toPlainText, truncateText,
-  NOINDEX_FOLLOW, SEO_DESCRIPTION_MAX,
+  absoluteUrl, brandedTitle, buildPageHead, canonicalUrl, createHeadManager, isNoindex, readHead, readHeadTag,
+  seoPathKey, toPlainText, truncateText,
+  HEAD_TAGS, NOINDEX_FOLLOW, SEO_DESCRIPTION_MAX, SERVER_JSONLD_SELECTOR, SITE_DEFAULT_HEAD,
 } from "./seoMeta.js";
 
 const ORIGIN = "https://9antra.tn";
@@ -104,4 +106,253 @@ test("noindex detection", () => {
   assert.equal(isNoindex("index, follow"), false);
   assert.equal(isNoindex("noimageindex"), false);
   assert.equal(isNoindex(undefined), false);
+});
+
+/* ── En-tête servi par le serveur (SSI) et navigation dans l'application ────
+   Document minimal (head, balises, attributs, sélecteurs « tag[attr="v"] ») :
+   suffisant pour createHeadManager, sans dépendance de test supplémentaire. */
+class FakeElement {
+  constructor(tagName, attributes = {}, text = "") {
+    this.tagName = tagName;
+    this.attributes = new Map(Object.entries(attributes));
+    this.textContent = text;
+    this.parent = null;
+  }
+
+  getAttribute(name) { return this.attributes.has(name) ? this.attributes.get(name) : null; }
+
+  setAttribute(name, value) { this.attributes.set(name, String(value)); }
+
+  hasAttribute(name) { return this.attributes.has(name); }
+
+  remove() { this.parent?.removeChild(this); }
+}
+
+function matchesSelector(element, selector) {
+  const [, tagName, conditions = ""] = /^([a-z]+)((?:\[[^\]]+\])*)$/.exec(selector) ?? [];
+  if (!tagName) throw new Error(`sélecteur non géré : ${selector}`);
+  if (element.tagName !== tagName) return false;
+  for (const [, name, value] of conditions.matchAll(/\[([\w:-]+)(?:="([^"]*)")?\]/g)) {
+    if (!element.hasAttribute(name) || (value !== undefined && element.getAttribute(name) !== value)) return false;
+  }
+  return true;
+}
+
+const parseAttributes = (source) => Object.fromEntries(
+  [...source.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map(([, name, value = ""]) => [name, value]),
+);
+
+function fakeDocument(headHtml) {
+  const children = [];
+  const head = {
+    children,
+    appendChild(element) { element.parent = head; children.push(element); return element; },
+    removeChild(element) {
+      const index = children.indexOf(element);
+      if (index >= 0) children.splice(index, 1);
+      element.parent = null;
+    },
+    querySelectorAll: (selector) => children.filter((element) => matchesSelector(element, selector)),
+    querySelector: (selector) => children.find((element) => matchesSelector(element, selector)) ?? null,
+  };
+  const doc = {
+    head,
+    createElement: (tagName) => new FakeElement(tagName),
+    get title() { return head.querySelector("title")?.textContent ?? ""; },
+    set title(value) {
+      const element = head.querySelector("title") ?? head.appendChild(new FakeElement("title"));
+      element.textContent = value;
+    },
+  };
+  const pattern = /<(title|script)\b([^>]*)>([\s\S]*?)<\/\1>|<(meta|link)\b([^>]*?)\s*\/?>/g;
+  for (const [, pairedTag, pairedAttributes, text, voidTag, voidAttributes] of headHtml.matchAll(pattern)) {
+    head.appendChild(new FakeElement(pairedTag ?? voidTag, parseAttributes(pairedAttributes ?? voidAttributes), text ?? ""));
+  }
+  return doc;
+}
+
+// Nombre de balises gérées présentes, par nom (doublon = valeur > 1).
+const managedCounts = (doc) => Object.fromEntries(Object.entries(HEAD_TAGS).map(([name, [tag, attr, key]]) => [
+  name, doc.head.querySelectorAll(`${tag}[${attr}="${key}"]`).length,
+]));
+const assertNoDuplicates = (doc) => {
+  for (const [name, total] of Object.entries(managedCounts(doc))) assert.ok(total <= 1, `${name} en double`);
+  assert.equal(doc.head.querySelectorAll("title").length, 1);
+};
+
+const indexHtml = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+const stubHtml = indexHtml.slice(
+  indexHtml.indexOf('<!--# block name="seo_default" -->'),
+  indexHtml.indexOf("<!--# endblock -->"),
+);
+
+// Fragment tel que le backend l'envoie pour /formations/devops (forme du
+// contrat : utils/linkPreview.js renderHeadHtml).
+const DEVOPS_HEAD = `<title>DevOps — 9antra.tn</title>
+<meta name="description" content="Formation DevOps : Docker, Kubernetes et CI/CD." />
+<link rel="canonical" href="https://9antra.tn/formations/devops" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="9antra.tn" />
+<meta property="og:locale" content="fr_FR" />
+<meta property="og:title" content="DevOps — 9antra.tn" />
+<meta property="og:description" content="Formation DevOps : Docker, Kubernetes et CI/CD." />
+<meta property="og:url" content="https://9antra.tn/formations/devops" />
+<meta property="og:image" content="https://9antra.tn/images/formations/devops.webp" />
+<meta property="og:image:alt" content="DevOps" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="DevOps — 9antra.tn" />
+<meta name="twitter:description" content="Formation DevOps : Docker, Kubernetes et CI/CD." />
+<meta name="twitter:image" content="https://9antra.tn/images/formations/devops.webp" />
+<script type="application/ld+json" data-seo-jsonld data-path="/formations/devops">{"@context":"https://schema.org","@graph":[]}</script>
+`;
+const PAGE_HEAD_ONLY = '<meta charset="UTF-8" />\n<link rel="icon" type="image/png" href="/favicon.png" />\n';
+const DEVOPS_PAGE = { title: "DevOps — 9antra.tn", description: "Formation DevOps : Docker, Kubernetes et CI/CD." };
+
+test("SITE_DEFAULT_HEAD is exactly the seo_default block of index.html", () => {
+  const doc = fakeDocument(stubHtml);
+  assert.deepEqual(readHead(doc), { title: SITE_DEFAULT_HEAD.title, tags: { ...SITE_DEFAULT_HEAD.tags } });
+});
+
+test("path key matches the backend's cleaned data-path", () => {
+  assert.equal(seoPathKey("/formations/devops"), "/formations/devops");
+  assert.equal(seoPathKey("/Formations/DevOps/"), "/formations/devops");
+  assert.equal(seoPathKey("/formations//devops?ref=x#top"), "/formations/devops");
+  assert.equal(seoPathKey("/formations/d%C3%A9v"), "/formations/dév");
+  assert.equal(seoPathKey("/formations/%E0%A4%A"), "/formations/%e0%a4%a");
+  assert.equal(seoPathKey(""), "/");
+  assert.equal(seoPathKey(undefined), "/");
+  assert.equal(seoPathKey("/"), "/");
+  assert.equal(seoPathKey("offers"), "/offers");
+});
+
+test("the server head is reused as is on its own URL (no duplicate, no change)", () => {
+  const doc = fakeDocument(PAGE_HEAD_ONLY + DEVOPS_HEAD);
+  const served = readHead(doc);
+  const head = createHeadManager(doc);
+  head.apply(DEVOPS_PAGE, { origin: "https://9antra.tn", pathname: "/formations/devops/" });
+  assertNoDuplicates(doc);
+  assert.deepEqual(readHead(doc), served);
+  // Image de la formation et JSON-LD de la page gardés.
+  assert.equal(readHeadTag(doc, HEAD_TAGS.ogImage), "https://9antra.tn/images/formations/devops.webp");
+  assert.equal(doc.head.querySelectorAll(SERVER_JSONLD_SELECTOR).length, 1);
+});
+
+test("the server canonical is kept even when the browser URL differs in case or encoding", () => {
+  const doc = fakeDocument(DEVOPS_HEAD);
+  createHeadManager(doc).apply(DEVOPS_PAGE, { origin: "https://9antra.tn", pathname: "/Formations/devops" });
+  assert.equal(readHeadTag(doc, HEAD_TAGS.canonical), "https://9antra.tn/formations/devops");
+  assert.equal(readHeadTag(doc, HEAD_TAGS.ogUrl), "https://9antra.tn/formations/devops");
+});
+
+test("after client-side navigation, the stale server JSON-LD is removed and site defaults are the base", () => {
+  const doc = fakeDocument(PAGE_HEAD_ONLY + DEVOPS_HEAD);
+  const head = createHeadManager(doc);
+  head.apply(DEVOPS_PAGE, { origin: "https://9antra.tn", pathname: "/formations/devops" });
+  head.restore({ pathname: "/offers" });
+  head.apply({ title: "Nos offres de stage | 9antra.tn", description: "Découvrez les offres." }, { origin: "https://9antra.tn", pathname: "/offers" });
+  assertNoDuplicates(doc);
+  assert.equal(doc.head.querySelectorAll(SERVER_JSONLD_SELECTOR).length, 0);
+  assert.equal(doc.title, "Nos offres de stage | 9antra.tn");
+  assert.deepEqual(readHead(doc).tags, {
+    ...SITE_DEFAULT_HEAD.tags,
+    description: "Découvrez les offres.",
+    ogTitle: "Nos offres de stage | 9antra.tn",
+    ogDescription: "Découvrez les offres.",
+    twitterTitle: "Nos offres de stage | 9antra.tn",
+    twitterDescription: "Découvrez les offres.",
+    canonical: "https://9antra.tn/offers",
+    ogUrl: "https://9antra.tn/offers",
+  });
+  // Retour sur la première adresse : JSON-LD retiré, en-tête recalculé (même canonique).
+  head.apply(DEVOPS_PAGE, { origin: "https://9antra.tn", pathname: "/formations/devops" });
+  assertNoDuplicates(doc);
+  assert.equal(readHeadTag(doc, HEAD_TAGS.canonical), "https://9antra.tn/formations/devops");
+  assert.equal(readHeadTag(doc, HEAD_TAGS.ogImage), SITE_DEFAULT_HEAD.tags.ogImage);
+});
+
+test("a server noindex stays on its page and never leaks to the next one", () => {
+  const served = `<title>Formation introuvable — 9antra.tn</title>
+<meta name="description" content="${SITE_DEFAULT_HEAD.tags.description}" />
+<meta name="robots" content="noindex, follow" />
+<meta property="og:title" content="Formation introuvable — 9antra.tn" />
+<script type="application/ld+json" data-seo-jsonld data-path="/formations/inconnue">{}</script>`;
+  const doc = fakeDocument(served);
+  const head = createHeadManager(doc);
+  head.apply({ title: "Formation introuvable — 9antra.tn" }, { origin: "https://9antra.tn", pathname: "/formations/inconnue" });
+  assert.equal(readHeadTag(doc, HEAD_TAGS.robots), NOINDEX_FOLLOW);
+  assert.equal(readHeadTag(doc, HEAD_TAGS.canonical), null);
+  assert.equal(readHeadTag(doc, HEAD_TAGS.ogUrl), null);
+  head.restore({ pathname: "/formations" });
+  head.apply({ title: "Nos formations | 9antra.tn" }, { origin: "https://9antra.tn", pathname: "/formations" });
+  assertNoDuplicates(doc);
+  assert.equal(readHeadTag(doc, HEAD_TAGS.robots), null);
+  assert.equal(readHeadTag(doc, HEAD_TAGS.canonical), "https://9antra.tn/formations");
+});
+
+test("a page noindex removes the canonical, also on a server head", () => {
+  const doc = fakeDocument(DEVOPS_HEAD);
+  createHeadManager(doc).apply({ ...DEVOPS_PAGE, robots: NOINDEX_FOLLOW }, { origin: "https://9antra.tn", pathname: "/formations/devops" });
+  assert.equal(readHeadTag(doc, HEAD_TAGS.robots), NOINDEX_FOLLOW);
+  assert.equal(readHeadTag(doc, HEAD_TAGS.canonical), null);
+  assert.equal(readHeadTag(doc, HEAD_TAGS.ogUrl), null);
+  assertNoDuplicates(doc);
+});
+
+test("with the default block (backend down, development) tags are reused and restored", () => {
+  const doc = fakeDocument(PAGE_HEAD_ONLY + stubHtml);
+  const head = createHeadManager(doc);
+  head.apply({ title: "Connexion — 9antra.tn", robots: NOINDEX_FOLLOW }, { origin: "http://localhost:5173", pathname: "/login" });
+  assertNoDuplicates(doc);
+  assert.equal(doc.title, "Connexion — 9antra.tn");
+  assert.equal(readHeadTag(doc, HEAD_TAGS.robots), NOINDEX_FOLLOW);
+  assert.equal(readHeadTag(doc, HEAD_TAGS.canonical), null);
+  head.restore({ pathname: "/" });
+  assert.deepEqual(readHead(doc), { title: SITE_DEFAULT_HEAD.title, tags: { ...SITE_DEFAULT_HEAD.tags } });
+  head.apply({ title: SITE_DEFAULT_HEAD.title }, { origin: "http://localhost:5173", pathname: "/" });
+  assert.equal(readHeadTag(doc, HEAD_TAGS.robots), null);
+  assert.equal(readHeadTag(doc, HEAD_TAGS.canonical), "http://localhost:5173/");
+  // JSON-LD commun du bloc par défaut : jamais retiré.
+  assert.equal(doc.head.querySelectorAll("script[data-seo-jsonld-default]").length, 1);
+  assertNoDuplicates(doc);
+});
+
+test("restoring on the server URL brings the server head back", () => {
+  const doc = fakeDocument(DEVOPS_HEAD);
+  const served = readHead(doc);
+  const head = createHeadManager(doc);
+  head.apply({ title: "DevOps — 9antra.tn (2)", description: "Autre texte." }, { origin: "https://9antra.tn", pathname: "/formations/devops" });
+  assert.equal(doc.title, "DevOps — 9antra.tn (2)");
+  head.restore({ pathname: "/formations/devops" });
+  assert.deepEqual(readHead(doc), served);
+});
+
+test("duplicated tags already in <head> are reduced to one", () => {
+  const doc = fakeDocument(`${DEVOPS_HEAD}<meta name="description" content="doublon" /><link rel="canonical" href="https://9antra.tn/x" />`);
+  createHeadManager(doc).apply(DEVOPS_PAGE, { origin: "https://9antra.tn", pathname: "/formations/devops" });
+  assertNoDuplicates(doc);
+  assert.equal(readHeadTag(doc, HEAD_TAGS.description), DEVOPS_PAGE.description);
+});
+
+test("page head: explicit canonical path, page image, data not loaded yet", () => {
+  const base = { title: "Base", tags: { ...SITE_DEFAULT_HEAD.tags, canonical: "https://9antra.tn/conditions", ogUrl: "https://9antra.tn/conditions" } };
+  const withPath = buildPageHead(base, { title: "CGU — 9antra.tn", canonicalPath: "/cgu" }, { origin: "https://9antra.tn", pathname: "/conditions", fromServer: true });
+  assert.equal(withPath.tags.canonical, "https://9antra.tn/cgu");
+  assert.equal(withPath.tags.ogUrl, "https://9antra.tn/cgu");
+
+  const withImage = buildPageHead(SITE_DEFAULT_HEAD, { title: "Article", image: "/api/images/news/1" }, { origin: "https://9antra.tn", pathname: "/blog/1" });
+  assert.equal(withImage.tags.ogImage, "https://9antra.tn/api/images/news/1");
+  assert.equal(withImage.tags.twitterImage, "https://9antra.tn/api/images/news/1");
+  assert.equal(withImage.tags.ogImageAlt, "Article");
+  assert.equal(withImage.tags.ogImageWidth, null);
+  assert.equal(withImage.tags.ogImageHeight, null);
+
+  const loading = buildPageHead(base, {}, { origin: "https://9antra.tn", pathname: "/conditions", fromServer: true });
+  assert.equal(loading.title, "Base");
+  assert.equal(loading.tags.description, SITE_DEFAULT_HEAD.tags.description);
+  assert.equal(loading.tags.canonical, "https://9antra.tn/conditions");
+  assert.equal(loading.tags.twitterCard, "summary_large_image");
+
+  const long = buildPageHead(SITE_DEFAULT_HEAD, { description: "mot ".repeat(100) }, { origin: "https://9antra.tn", pathname: "/" });
+  assert.ok(long.tags.description.length <= SEO_DESCRIPTION_MAX);
+  assert.equal(long.tags.ogDescription, long.tags.description);
 });

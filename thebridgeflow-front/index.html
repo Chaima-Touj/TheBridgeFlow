@@ -11,11 +11,19 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="9antra.tn" />
+    <link rel="apple-touch-icon" href="/pwa-192x192.png" />
+    <!-- En-tête propre à chaque page. En production, nginx (SSI, voir
+         deployment/nginx.conf) remplace l'include ci-dessous par l'en-tête de la
+         page demandée, calculé par le backend : titre, description, URL
+         canonique, robots, Open Graph et JSON-LD. Backend indisponible : nginx
+         écrit à la place le bloc « seo_default » (valeurs par défaut du site,
+         identiques à SITE_DEFAULT_HEAD de src/utils/seoMeta.js). En
+         développement (pas de SSI), le bloc s'affiche tel quel et l'include est
+         un simple commentaire. Pas d'og:url ni de canonique par défaut : ce
+         fichier est servi pour toutes les routes. -->
+    <!--# block name="seo_default" -->
+    <title>9antra.tn | Formations, Stages et Encadrement PFE</title>
     <meta name="description" content="9antra.tn : formations pratiques, offres de stage et de PFE, et accompagnement personnalisé pour réussir votre projet de fin d’études." />
-    <!-- Aperçu de partage par défaut : les robots des réseaux sociais n'exécutent
-         pas le JavaScript et ne lisent que ces balises. Pas d'og:url ici : ce
-         fichier est servi pour toutes les routes, une valeur fixe ferait pointer
-         chaque lien partagé (formation, offre...) vers l'accueil. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="9antra.tn" />
     <meta property="og:title" content="9antra.tn | Formations, Stages et Encadrement PFE" />
@@ -29,11 +37,45 @@
     <meta name="twitter:title" content="9antra.tn | Formations, Stages et Encadrement PFE" />
     <meta name="twitter:description" content="9antra.tn : formations pratiques, offres de stage et de PFE, et accompagnement personnalisé pour réussir votre projet de fin d’études." />
     <meta name="twitter:image" content="https://9antra.tn/og-default.png" />
-    <link rel="apple-touch-icon" href="/pwa-192x192.png" />
-    <title>9antra.tn | Formations, Stages et Encadrement PFE</title>
+    <script type="application/ld+json" data-seo-jsonld-default>{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","@id":"https://9antra.tn/#organization","name":"9antra.tn","alternateName":["9antra","9antra.tn — The Bridge"],"url":"https://9antra.tn/","logo":{"@type":"ImageObject","@id":"https://9antra.tn/#logo","url":"https://9antra.tn/pwa-512x512.png","contentUrl":"https://9antra.tn/pwa-512x512.png","width":512,"height":512,"caption":"9antra.tn"},"image":"https://9antra.tn/og-default.png","description":"9antra.tn accompagne les étudiants et jeunes professionnels grâce à des formations, des offres de stage et de PFE, ainsi qu’un suivi personnalisé des projets de fin d’études.","email":"contact@9antra.tn","telephone":"+216 58 840 064","sameAs":["https://www.facebook.com/9antra.tn","https://www.linkedin.com/company/9antra-tn-the-bridge/","https://www.instagram.com/9antra.tn_the_bridge/","https://www.youtube.com/@9antra.tn_the_bridge"],"address":{"@type":"PostalAddress","streetAddress":"Level 1","addressLocality":"Lac 1, Tunis","addressCountry":"TN"},"location":[{"@type":"Place","name":"FIQR Coworking Space","address":{"@type":"PostalAddress","streetAddress":"24 Rue Mendes France","postalCode":"2036","addressLocality":"Ariana","addressCountry":"TN"},"hasMap":"https://maps.app.goo.gl/R4JBunHzfqFemjNX9"},{"@type":"Place","name":"Level 1","address":{"@type":"PostalAddress","addressLocality":"Lac 1, Tunis","addressCountry":"TN"},"hasMap":"https://maps.app.goo.gl/fapcW6wn8dZgZaFX9"},{"@type":"Place","name":"Rockets","address":{"@type":"PostalAddress","addressLocality":"Sahloul, Sousse","addressCountry":"TN"},"hasMap":"https://maps.app.goo.gl/YJY6vKBw1RJJ9XEo7"}]}]}</script>
+    <!--# endblock -->
+    <!--# include virtual="/__seo_head" stub="seo_default" -->
   </head>
   <body>
     <div id="root"></div>
+    <!-- Sans JavaScript : présentation du site, liens vers les rubriques et
+         coordonnées (mêmes textes que fr.json et le pied de page SiteFooter). -->
+    <noscript>
+      <div style="max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6;">
+        <p><strong>9antra.tn</strong> — Formation · Stage · Encadrement PFE</p>
+        <p>9antra.tn accompagne les étudiants et jeunes professionnels grâce à des formations, des offres de stage et de PFE, ainsi qu’un suivi personnalisé des projets de fin d’études.</p>
+        <nav aria-label="Navigation">
+          <ul>
+            <li><a href="/">Accueil</a></li>
+            <li><a href="/pack-pfe">Pack PFE</a></li>
+            <li><a href="/summer-camp">Summer Camp</a></li>
+            <li><a href="/offers">Stages</a></li>
+            <li><a href="/formations">Formations</a></li>
+            <li><a href="/events">Événements</a></li>
+            <li><a href="/tarifs">Tarifs</a></li>
+            <li><a href="/testimonials">Témoignages</a></li>
+            <li><a href="/blog">Actualités</a></li>
+            <li><a href="/presentations-pfe">Présentations PFE</a></li>
+            <li><a href="/rapports-stage-pfe">Rapports de stage &amp; PFE</a></li>
+            <li><a href="/guides">Guides</a></li>
+            <li><a href="/aide">Aide</a></li>
+            <li><a href="/about">À propos</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </nav>
+        <address>
+          <a href="tel:+21658840064">+216 58 840 064</a> · <a href="mailto:contact@9antra.tn">contact@9antra.tn</a><br />
+          <a href="https://maps.app.goo.gl/R4JBunHzfqFemjNX9">FIQR Coworking Space — 24 Rue Mendes France, Ariana 2036</a><br />
+          <a href="https://maps.app.goo.gl/fapcW6wn8dZgZaFX9">Lac 1, Tunis — Level 1</a><br />
+          <a href="https://maps.app.goo.gl/YJY6vKBw1RJJ9XEo7">Sahloul, Sousse — Rockets</a>
+        </address>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,97 +1,30 @@
-/* Aperçu des liens partagés (WhatsApp, Messenger, LinkedIn, Telegram…).
-   Ces robots n'exécutent pas le JavaScript : ils ne voient que le HTML brut,
-   identique pour toutes les pages de l'application React. Le nginx du front
-   leur transmet donc la page demandée et ce module produit un HTML minimal
-   avec le titre, la description et l'image propres à cette page.
-   Fonctions PURES (aucun accès base), testées dans tests/linkPreview.test.js. */
+/* En-tête SEO de chaque page et document HTML lu par les robots qui
+   n'exécutent pas le JavaScript (aperçus de liens WhatsApp/Facebook/LinkedIn…,
+   Bingbot, robots des assistants IA). Le nginx du front :
+   - inclut l'en-tête (GET /api/link-preview/head) dans index.html pour TOUS les
+     visiteurs (SSI) : titre, description, URL canonique, Open Graph, JSON-LD ;
+   - transmet aux robots listés la page complète (GET /api/link-preview) :
+     même en-tête + le contenu principal de la page, la navigation et le pied
+     de page, générés depuis les mêmes données que la page React.
+   Ce module : routes, adresses d'images et rendu HTML. Fonctions PURES (aucun
+   accès base), testées dans tests/linkPreview.test.js. */
 import { extractDriveFileId } from "./driveHelper.js";
+import { imageSize } from "./imageSize.js";
+import { isStoredImageId, isStoredRasterImage, storedImageUrl } from "./storedImage.js";
+import { DEFAULT_HEAD, FORMATION_IMAGE_SIZE, FORMATION_IMAGE_SLUGS, SITE, fr } from "./seoContent.fr.js";
+import { escapeHtml, jsonForScript } from "./seoText.js";
 
-export const SITE_NAME = "9antra.tn";
-export const DEFAULT_IMAGE_PATH = "/og-default.png";
-export const DEFAULT_IMAGE_ALT = "9antra.tn — Formations, stages et encadrement PFE";
+const base = (siteUrl) => String(siteUrl || "").replace(/\/+$/, "");
 
-// Mêmes textes que les balises posées par l'application (src/i18n/locales/fr.json).
-const HOME = {
-  title: "9antra.tn | Formations, Stages et Encadrement PFE",
-  description: "Formations pratiques, offres de stage et de PFE en Tunisie et accompagnement personnalisé : 9antra.tn vous aide à développer vos compétences.",
-};
+// Adresse publique du site (CLIENT_URL), https://9antra.tn par défaut, sans « / » final.
+export const siteUrlFromEnv = (env = process.env) => base(String(env.CLIENT_URL || "https://9antra.tn").trim());
 
-export const STATIC_PAGES = Object.freeze({
-  "/": HOME,
-  "/formations": {
-    title: "Développez vos compétences avec nos formations | 9antra.tn",
-    description: "Découvrez nos formations en Tunisie et développez des compétences pratiques adaptées au marché. Choisissez votre parcours et préparez votre avenir.",
-  },
-  "/offers": {
-    title: "Trouvez votre offre de stage en Tunisie | 9antra.tn",
-    description: "Découvrez les offres de stage en Tunisie sur 9antra.tn et trouvez une opportunité adaptée à votre profil. Consultez les annonces et postulez.",
-  },
-  "/events": {
-    title: "Événements — 9antra.tn",
-    description: "Découvrez les événements de la communauté 9antra.tn : ateliers, sessions en ligne et rencontres. Consultez le programme et inscrivez-vous en ligne.",
-  },
-  "/blog": {
-    title: "Actualités 9antra.tn — Nos dernières nouvelles",
-    description: "Suivez les actualités de 9antra.tn : annonces, nouvelles formations, événements et temps forts de la communauté étudiante, publiés par notre équipe.",
-  },
-  "/pack-pfe": {
-    title: "Pack PFE : accompagnement de projet de fin d'études | 9antra.tn",
-    description: "Pack PFE 9antra.tn : un accompagnement adapté à ton sujet et à tes technologies pour structurer ton projet de fin d'études et préparer ta soutenance.",
-  },
-  "/summer-camp": {
-    title: "Summer Camp : ton stage d'été accompagné | 9antra.tn",
-    description: "Summer Camp 9antra.tn : profite de l’été pour te former, pratiquer et développer tes compétences techniques avec un accompagnement adapté à tes objectifs.",
-  },
-  "/about": {
-    title: "Votre partenaire pour construire votre parcours professionnel — 9antra.tn",
-    description: "Découvrez 9antra.tn : formations pratiques, offres de stage et accompagnement PFE pour aider les étudiants à construire leur parcours professionnel.",
-  },
-  "/contact": {
-    title: "Parlons de votre projet — 9antra.tn",
-    description: "Une question sur une formation, un stage ou le Pack PFE ? Contactez l'équipe 9antra.tn par formulaire, e-mail ou téléphone, à Tunis ou à Sousse.",
-  },
-  "/testimonials": {
-    title: "Témoignages — 9antra.tn",
-    description: "Vidéos et retours d'étudiants passés par 9antra.tn : formations, Summer Camp et Pack PFE racontés par celles et ceux qui les ont suivis.",
-  },
-  "/ceremonie": {
-    title: "Projets étudiants : votez pour vos favoris | 9antra.tn",
-    description: "Découvrez les projets des étudiants et votez pour vos 3 favoris lors de la cérémonie 9antra.tn. Soutenez les projets qui vous inspirent.",
-  },
-  "/tarifs": {
-    title: "Tarifs — 9antra.tn",
-    description: "Découvrez nos formules de formation : présentiel, en ligne ou accès aux enregistrements. Choisissez celle qui vous correspond.",
-  },
-  "/guides": {
-    title: "Guides & tutoriels — 9antra.tn",
-    description: "Des guides pratiques pour bien démarrer sur 9antra.tn : créer son compte, postuler à une offre, suivre une formation.",
-  },
-  "/aide": {
-    title: "Aide & FAQ — 9antra.tn",
-    description: "Besoin d'aide ? Retrouvez les réponses aux questions fréquentes sur 9antra.tn ou contactez notre équipe.",
-  },
-  "/mentions-legales": {
-    title: "Mentions légales — 9antra.tn",
-    description: "Mentions légales de 9antra.tn : éditeur de la plateforme, coordonnées, hébergement, propriété intellectuelle et moyens de contacter notre équipe.",
-  },
-  "/confidentialite": {
-    title: "Politique de confidentialité — 9antra.tn",
-    description: "Politique de confidentialité de 9antra.tn : données personnelles collectées, cookies, utilisation de vos informations et mesures prises pour les protéger.",
-  },
-  "/cgu": {
-    title: "Conditions générales d'utilisation — 9antra.tn",
-    description: "Conditions générales d'utilisation de 9antra.tn : règles d'usage de la plateforme, comptes utilisateurs, liens externes et fin de l'accès au service.",
-  },
-});
-
-// Pages de détail : type de contenu + paramètre (slug ou identifiant).
-const DETAIL_ROUTES = [
-  { kind: "formation", pattern: /^\/formations\/([^/]+)$/i },
-  { kind: "offer", pattern: /^\/offers\/([^/]+)$/i },
-  { kind: "event", pattern: /^\/events\/([^/]+)$/i },
-  { kind: "news", pattern: /^\/blog\/([^/]+)$/i },
-  { kind: "ceremony", pattern: /^\/ceremonie\/([^/]+)$/i },
-];
+// Adresse absolue d'une page du site (chemin décodé → encodé comme dans un lien).
+export function pageUrl(siteUrl, path) {
+  let encoded;
+  try { encoded = encodeURI(String(path || "/")); } catch { encoded = "/"; }
+  return `${base(siteUrl)}${encoded}`;
+}
 
 function safeDecode(value) {
   try {
@@ -115,36 +48,87 @@ export function cleanPath(raw) {
   return text.slice(0, 300);
 }
 
-// { kind: "static", path } | { kind: "formation", param } | … | { kind: "none" }
-export function matchPreviewRoute(path) {
-  const clean = cleanPath(path);
-  const staticKey = Object.keys(STATIC_PAGES).find((key) => key.toLowerCase() === clean.toLowerCase());
-  if (staticKey) return { kind: "static", path: staticKey };
-  if (/^\/ceremonie\/archives$/i.test(clean)) return { kind: "static", path: "/ceremonie" };
-  if (/^\/conditions$/i.test(clean)) return { kind: "static", path: "/cgu" };
-  for (const { kind, pattern } of DETAIL_ROUTES) {
-    const match = pattern.exec(clean);
-    if (match) return { kind, param: match[1] };
-  }
-  return { kind: "none" };
-}
+/* ── Routes de l'application (thebridgeflow-front/src/App.jsx) ───────────────
+   React Router ignore la casse des segments fixes ; un paramètre (slug, id)
+   est gardé tel quel. Même liste que la carte $spa_route du nginx. */
 
-/* Texte brut court pour une description : Markdown / HTML retirés, espaces
-   réduits, coupé sur un mot (≤ max caractères, « … » compris). */
-export function previewText(value, max = 160) {
-  const text = String(value ?? "")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    // Emphase Markdown retirée sans espace ajouté (« **Docker**, » → « Docker, »).
-    .replace(/\*\*|__|~~|[*`]/g, "")
-    .replace(/(^|\s)[#>|]+/g, "$1")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (text.length <= max) return text;
-  const cut = text.slice(0, max - 1);
-  const space = cut.lastIndexOf(" ");
-  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.–—-]+$/, "")}…`;
+// Pages publiques sans paramètre.
+export const STATIC_ROUTES = Object.freeze({
+  "/": "home",
+  "/formations": "formations",
+  "/pack-pfe": "pfePack",
+  "/summer-camp": "summerCamp",
+  "/offers": "offers",
+  "/events": "events",
+  "/blog": "blog",
+  "/tarifs": "pricing",
+  "/about": "about",
+  "/contact": "contact",
+  "/testimonials": "testimonials",
+  "/guides": "guides",
+  "/aide": "help",
+  "/mentions-legales": "legalNotice",
+  "/confidentialite": "privacy",
+  "/cgu": "terms",
+  "/ceremonie": "ceremony",
+  "/ceremonie/archives": "ceremonyArchives",
+  "/presentations-pfe": "presentations",
+  "/rapports-stage-pfe": "reports",
+});
+
+// Redirections de l'application (<Navigate>) : même page que la cible.
+const ALIASES = Object.freeze({ "/conditions": "/cgu", "/faq": "/" });
+
+// Pages de compte ou de prévisualisation : jamais indexées.
+const PRIVATE_STATIC = Object.freeze({
+  "/login": "login",
+  "/register": "register",
+  "/forgot-password": "forgotPassword",
+  "/verify-email": "verifyEmail",
+  "/preview/event-feedback": "eventFeedbackPreview",
+});
+
+/* Pages à paramètre. `private` : page de compte ou espace connecté (jamais
+   indexée) ; `template` : jeton ou e-mail dans l'adresse, jamais recopié
+   (data-path = modèle, aucune mise en cache). */
+const DETAIL_ROUTES = [
+  { kind: "formation", pattern: /^\/formations\/([^/]+)$/i },
+  { kind: "offer", pattern: /^\/offers\/([^/]+)$/i },
+  { kind: "eventSession", pattern: /^\/events\/[^/]+\/session$/i, private: true },
+  { kind: "event", pattern: /^\/events\/([^/]+)$/i },
+  { kind: "news", pattern: /^\/blog\/([^/]+)$/i },
+  { kind: "ceremonyEdition", pattern: /^\/ceremonie\/archives\/([^/]+)$/i },
+  { kind: "ceremonyProject", pattern: /^\/ceremonie\/([^/]+)$/i },
+  { kind: "presentation", pattern: /^\/presentations-pfe\/([^/]+)$/i },
+  { kind: "report", pattern: /^\/rapports-stage-pfe\/([^/]+)$/i },
+  { kind: "resetPassword", pattern: /^\/reset-password\/[^/]+$/i, private: true, template: "/reset-password/:token" },
+  { kind: "verifyEmail", pattern: /^\/verify-email\/[^/]+$/i, private: true, template: "/verify-email/:email" },
+  { kind: "unsubscribe", pattern: /^\/newsletter\/unsubscribe\/[^/]+$/i, private: true, template: "/newsletter/unsubscribe/:token" },
+  { kind: "dashboard", pattern: /^\/dashboard\/(?:student|admin)(?:\/.*)?$/i, private: true },
+];
+
+/* Route d'un chemin (toujours avec `path`, le chemin nettoyé) :
+   { kind: "default" }                    /index.html (précache du service worker)
+   { kind: <page>, staticPath, alias? }   page publique sans paramètre
+   { kind: <détail>, param }              formation, offre, événement…
+   { kind: <privée>, private, template? } compte, tableau de bord (noindex)
+   { kind: "notFound" }                   adresse inconnue (404 côté nginx) */
+export function matchSeoRoute(rawPath) {
+  const path = cleanPath(rawPath);
+  const lower = path.toLowerCase();
+  if (lower === "/index.html") return { kind: "default", path };
+  const target = ALIASES[lower];
+  if (target) return { kind: STATIC_ROUTES[target], staticPath: target, alias: true, path };
+  if (STATIC_ROUTES[lower]) return { kind: STATIC_ROUTES[lower], staticPath: lower, path };
+  if (PRIVATE_STATIC[lower]) return { kind: PRIVATE_STATIC[lower], private: true, path };
+  for (const route of DETAIL_ROUTES) {
+    const match = route.pattern.exec(path);
+    if (!match) continue;
+    if (route.template) return { kind: route.kind, private: true, template: route.template, path: route.template };
+    if (route.private) return { kind: route.kind, private: true, path };
+    return { kind: route.kind, param: match[1], path };
+  }
+  return { kind: "notFound", path };
 }
 
 const DATA_IMAGE = /^data:(image\/(?:png|jpe?g|webp|gif));base64,([A-Za-z0-9+/=\s]+)$/i;
@@ -157,78 +141,163 @@ export function decodeDataImage(value) {
   return buffer.length ? { contentType: match[1].toLowerCase().replace("image/jpg", "image/jpeg"), buffer } : null;
 }
 
-/* Adresse absolue d'image lisible par les robots, depuis la valeur stockée :
-   base64 → servie par /api/link-preview/image/<type>/<id> ; lien Google
-   Drive → notre proxy /api/drive-thumbnail/<id> (Drive bloque les accès
-   directs depuis l'extérieur) ; chemin du site → URL absolue ; sinon image
-   de partage par défaut. */
-export function previewImageUrl({ siteUrl, image, kind, id }) {
-  const base = String(siteUrl || "").replace(/\/+$/, "");
-  const value = String(image ?? "").trim();
-  if (value && DATA_IMAGE.test(value) && kind && id) return `${base}/api/link-preview/image/${kind}/${encodeURIComponent(String(id))}`;
-  // Tous les formats Drive, y compris « drive.google.com/thumbnail?id=… »
-  // (miniatures des formations), que extractDriveFileId ne reconnaît pas.
-  const driveId = value && /drive\.google\.com/i.test(value)
-    ? extractDriveFileId(value) || /[?&]id=([\w-]{10,})/.exec(value)?.[1] || null
-    : null;
-  if (driveId) return `${base}/api/drive-thumbnail/${encodeURIComponent(driveId)}`;
-  if (value.startsWith("/") && !value.startsWith("//")) return `${base}${value}`;
-  if (/^https:\/\//i.test(value)) return value;
-  return `${base}${DEFAULT_IMAGE_PATH}`;
+// Types dont l'image base64 est servie par /api/images (voir utils/storedImage.js).
+const STORED_IMAGE_KIND = Object.freeze({ news: "news", ceremony: "ceremony", work: "work" });
+
+/* Image réelle d'un contenu → { url absolue, alt, width?, height? }, ou null :
+   - base64 : /api/images/<type>/<id>?v=… (actualités, cérémonie, travaux
+     étudiants) ou /api/link-preview/image/<type>/<id> (autres contenus),
+     dimensions lues dans l'en-tête de l'image ;
+   - lien Google Drive : notre proxy /api/drive-thumbnail/<id> (Drive bloque
+     les accès directs depuis l'extérieur) ;
+   - chemin du site « /… » : adresse absolue ; adresse https : telle quelle. */
+export function contentImage({ siteUrl, value, kind, id, alt = "" }) {
+  const text = typeof value === "string" ? value.trim() : "";
+  if (!text) return null;
+  const root = base(siteUrl);
+  if (isStoredRasterImage(text)) {
+    let url = null;
+    if (STORED_IMAGE_KIND[kind] && isStoredImageId(id)) url = `${root}${storedImageUrl(STORED_IMAGE_KIND[kind], id, text)}`;
+    else if (kind && id) url = `${root}/api/link-preview/image/${kind}/${encodeURIComponent(String(id))}`;
+    if (!url) return null;
+    const decoded = decodeDataImage(text);
+    const size = decoded ? imageSize(decoded.buffer) : null;
+    return { url, alt, ...(size || {}) };
+  }
+  // Tous les formats Drive, y compris « drive.google.com/thumbnail?id=… ».
+  if (/drive\.google\.com/i.test(text)) {
+    const driveId = extractDriveFileId(text) || /[?&]id=([\w-]{10,})/.exec(text)?.[1] || null;
+    return driveId && /^[\w-]+$/.test(driveId) ? { url: `${root}/api/drive-thumbnail/${driveId}`, alt } : null;
+  }
+  if (/^\/(?![\\/])/.test(text) && !/[\s"'<>]/.test(text)) return { url: pageUrl(root, text), alt };
+  if (/^https:\/\/[^\s"'<>]+$/i.test(text)) return { url: text, alt };
+  return null;
 }
 
-const escapeHtml = (value) => String(value ?? "")
-  .replace(/&/g, "&amp;")
-  .replace(/</g, "&lt;")
-  .replace(/>/g, "&gt;")
-  .replace(/"/g, "&quot;")
-  .replace(/'/g, "&#39;");
+// Illustration d'une formation : public/images/formations/<slug>.webp, sinon son image.
+export function formationImage({ siteUrl, formation, alt = "" }) {
+  const slug = typeof formation?.slug === "string" ? formation.slug : "";
+  if (FORMATION_IMAGE_SLUGS.includes(slug)) {
+    return { url: `${base(siteUrl)}/images/formations/${slug}.webp`, alt, ...FORMATION_IMAGE_SIZE };
+  }
+  return contentImage({ siteUrl, value: formation?.image || formation?.trailerThumbnail, kind: "formation", id: formation?._id, alt });
+}
 
-/* HTML lu par les robots d'aperçu : uniquement l'en-tête utile (titre,
-   description, URL canonique, Open Graph, Twitter) et un court contenu. */
-export function renderPreviewHtml({ siteUrl, path, title, description, image, imageAlt, type = "website" }) {
-  const base = String(siteUrl || "").replace(/\/+$/, "");
-  const url = `${base}${cleanPath(path)}`;
-  const safe = {
-    title: escapeHtml(title || HOME.title),
-    description: escapeHtml(description || HOME.description),
-    url: escapeHtml(url),
-    image: escapeHtml(image || `${base}${DEFAULT_IMAGE_PATH}`),
-    imageAlt: escapeHtml(imageAlt || title || DEFAULT_IMAGE_ALT),
+// Image de partage par défaut (1200×630).
+export function defaultImage(siteUrl) {
+  return {
+    url: `${base(siteUrl)}${SITE.ogImage.path}`,
+    alt: DEFAULT_HEAD.imageAlt,
+    width: SITE.ogImage.width,
+    height: SITE.ogImage.height,
+    isDefault: true,
   };
-  return `<!DOCTYPE html>
+}
+
+// <img> du document des robots (dimensions quand elles sont connues).
+export function imageTag(image, { loading = "lazy" } = {}) {
+  if (!image?.url) return "";
+  const size = image.width && image.height ? ` width="${image.width}" height="${image.height}"` : "";
+  return `<img src="${escapeHtml(image.url)}" alt="${escapeHtml(image.alt || "")}"${size} loading="${loading}" />`;
+}
+
+/* ── En-tête de page (fragment inclus par le nginx dans index.html) ──────────
+   Exactement : title, description, canonical (si indexable), robots (si
+   noindex), Open Graph, Twitter et un seul bloc JSON-LD. Tout est échappé. */
+export function renderHeadHtml(page, { siteUrl } = {}) {
+  const canonical = page.robots || !page.canonicalPath ? "" : pageUrl(siteUrl, page.canonicalPath);
+  const image = page.image?.url ? page.image : defaultImage(siteUrl);
+  const meta = (attr, key, value) => `<meta ${attr}="${key}" content="${escapeHtml(value)}" />`;
+  const lines = [
+    `<title>${escapeHtml(page.title)}</title>`,
+    meta("name", "description", page.description),
+  ];
+  if (canonical) lines.push(`<link rel="canonical" href="${escapeHtml(canonical)}" />`);
+  if (page.robots) lines.push(meta("name", "robots", page.robots));
+  lines.push(
+    meta("property", "og:type", page.ogType === "article" ? "article" : "website"),
+    meta("property", "og:site_name", SITE.name),
+    meta("property", "og:locale", "fr_FR"),
+    meta("property", "og:title", page.title),
+    meta("property", "og:description", page.description),
+  );
+  if (canonical) lines.push(meta("property", "og:url", canonical));
+  lines.push(
+    meta("property", "og:image", image.url),
+    meta("property", "og:image:alt", image.alt || page.title),
+  );
+  if (image.isDefault) {
+    lines.push(meta("property", "og:image:width", String(image.width)), meta("property", "og:image:height", String(image.height)));
+  }
+  lines.push(
+    meta("name", "twitter:card", "summary_large_image"),
+    meta("name", "twitter:title", page.title),
+    meta("name", "twitter:description", page.description),
+    meta("name", "twitter:image", image.url),
+    `<script type="application/ld+json" data-seo-jsonld data-path="${escapeHtml(page.jsonLdPath || "/")}">${jsonForScript(page.jsonLd)}</script>`,
+  );
+  return `${lines.join("\n")}\n`;
+}
+
+/* ── Document complet pour les robots sans JavaScript ───────────────────────
+   Même en-tête + navigation du site + contenu principal + pied de page. */
+const NAV_ITEMS = [
+  ["/", "nav.home"], ["/pack-pfe", "nav.pfePack"], ["/summer-camp", "nav.summerCamp"], ["/offers", "nav.offers"],
+  ["/formations", "nav.formations"], ["/events", "nav.events"], ["/tarifs", "nav.pricing"],
+  ["/testimonials", "nav.testimonials"], ["/blog", "nav.news"],
+];
+const FOOTER_COLUMNS = [
+  ["landing.footerNav", [["/", "landing.footerHome"], ["/about", "landing.footerAbout"], ["/contact", "landing.footerContact"], ["/tarifs", "landing.footerPricing"]]],
+  ["landing.footerResources", [[SITE.faqUrl, "landing.footerFAQ"], ["/blog", "landing.footerNews"], ["/presentations-pfe", "landing.footerPresentations"], ["/rapports-stage-pfe", "landing.footerReports"], ["/guides", "landing.footerGuides"], ["/aide", "landing.footerHelp"]]],
+  ["landing.footerLegal", [["/mentions-legales", "landing.footerMentions"], ["/confidentialite", "landing.footerPrivacy"], ["/cgu", "landing.footerCGU"]]],
+];
+
+const link = (siteUrl, href, label) => {
+  const url = href.startsWith("/") ? `${base(siteUrl)}${href}` : href;
+  return `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`;
+};
+
+export function renderSiteHeader(siteUrl) {
+  const logo = imageTag({ url: `${base(siteUrl)}${SITE.logo.path}`, alt: SITE.name, width: SITE.logo.width, height: SITE.logo.height }, { loading: "eager" });
+  return `<header>
+<a href="${escapeHtml(`${base(siteUrl)}/`)}">${logo} ${escapeHtml(SITE.name)}</a>
+<nav aria-label="${escapeHtml(fr("landing.footerNav"))}"><ul>${NAV_ITEMS.map(([href, key]) => `<li>${link(siteUrl, href, fr(key))}</li>`).join("")}</ul></nav>
+</header>`;
+}
+
+export function renderSiteFooter(siteUrl) {
+  const columns = FOOTER_COLUMNS.map(([titleKey, links]) => `<nav aria-label="${escapeHtml(fr(titleKey))}"><h2>${escapeHtml(fr(titleKey))}</h2><ul>${links.map(([href, key]) => `<li>${link(siteUrl, href, fr(key))}</li>`).join("")}</ul></nav>`);
+  const contact = [
+    ...SITE.locations.map((place) => `<li><a href="${escapeHtml(place.mapUrl)}">${escapeHtml(place.text)}</a></li>`),
+    `<li><a href="${escapeHtml(SITE.phoneHref)}">${escapeHtml(SITE.phone)}</a></li>`,
+    `<li><a href="mailto:${escapeHtml(SITE.email)}">${escapeHtml(SITE.email)}</a></li>`,
+  ];
+  return `<footer>
+<p>${escapeHtml(fr("landing.footerTagline"))}</p>
+<ul>${SITE.socials.map((social) => `<li><a href="${escapeHtml(social.url)}">${escapeHtml(social.name)}</a></li>`).join("")}<li><a href="${escapeHtml(SITE.whatsappUrl)}">WhatsApp</a></li></ul>
+${columns.join("\n")}
+<section><h2>${escapeHtml(fr("nav.contact"))}</h2><ul>${contact.join("")}</ul></section>
+<p>${escapeHtml(SITE.copyright)} ${escapeHtml(fr("landing.copyright"))}.</p>
+</footer>`;
+}
+
+export function renderDocumentHtml(page, { siteUrl } = {}) {
+  const root = base(siteUrl);
+  return `<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8" />
+<meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>${safe.title}</title>
-<meta name="description" content="${safe.description}" />
-<link rel="canonical" href="${safe.url}" />
-<meta property="og:type" content="${escapeHtml(type)}" />
-<meta property="og:site_name" content="${SITE_NAME}" />
-<meta property="og:locale" content="fr_FR" />
-<meta property="og:title" content="${safe.title}" />
-<meta property="og:description" content="${safe.description}" />
-<meta property="og:url" content="${safe.url}" />
-<meta property="og:image" content="${safe.image}" />
-<meta property="og:image:alt" content="${safe.imageAlt}" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="${safe.title}" />
-<meta name="twitter:description" content="${safe.description}" />
-<meta name="twitter:image" content="${safe.image}" />
+${renderHeadHtml(page, { siteUrl })}<link rel="icon" type="image/png" href="${escapeHtml(`${root}${SITE.favicon}`)}" />
+<link rel="apple-touch-icon" href="${escapeHtml(`${root}${SITE.appleTouchIcon}`)}" />
 </head>
 <body>
-<h1>${safe.title}</h1>
-<p>${safe.description}</p>
-<p><a href="${safe.url}">${escapeHtml(SITE_NAME)}</a></p>
+${renderSiteHeader(siteUrl)}
+<main id="main-content">
+${page.main || ""}
+</main>
+${renderSiteFooter(siteUrl)}
 </body>
 </html>
 `;
-}
-
-// Titre « Libellé — 9antra.tn » sans dépasser ~70 caractères.
-export function brandedPreviewTitle(label, max = 70) {
-  const suffix = ` — ${SITE_NAME}`;
-  const text = previewText(label, Math.max(20, max - suffix.length));
-  return text ? `${text}${suffix}` : HOME.title;
 }

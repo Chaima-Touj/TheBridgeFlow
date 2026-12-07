@@ -52,11 +52,13 @@ import pfePackRegistrationRoutes   from "./routes/pfePackRegistration.routes.js"
 import eventParticipationRoutes   from "./routes/eventParticipationRequests.routes.js";
 import mediaUploadRoutes          from "./routes/mediaUpload.routes.js";
 import linkPreviewRoutes          from "./routes/linkPreview.routes.js";
+import seoRoutes                  from "./routes/seo.routes.js";
 import storedImageRoutes          from "./routes/storedImage.routes.js";
 import studentWorkRoutes          from "./routes/studentWork.routes.js";
 import { cleanupUnusedUploads }   from "./controllers/siteSettings.controller.js";
 import { startNewsletterWorker } from "./services/newsletter.service.js";
 import { startEventReminderWorker } from "./services/eventReminder.service.js";
+import { startIndexNowJob } from "./services/indexNow.service.js";
 import { migrateLegacyContactMessages } from "./services/legacyContactMigration.service.js";
 import { redactStoredPageVisitPaths } from "./services/pageVisitRedaction.service.js";
 import { isPrivateUploadPath } from "./utils/privateUploads.js";
@@ -147,18 +149,20 @@ const videoLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Envoi des vidéos de témoignages depuis le PC (admin) : morceaux de 8 Mo, soit
-// ~40 requêtes pour une vidéo de 300 Mo — plafond dédié, indépendant de apiLimiter.
-// Aperçu des liens partagés : appelé par le nginx du front pour les robots
-// (WhatsApp, Facebook, LinkedIn…), toutes les requêtes arrivent donc de la
-// même adresse ; plafond dédié, indépendant de apiLimiter.
-const linkPreviewLimiter = rateLimit({
+// Rendu SEO (/api/link-preview, /api/seo) : le nginx du front demande l'en-tête
+// de la page à CHAQUE affichage d'une page HTML (SSI) et le document complet à
+// chaque passage d'un robot ; tout arrive donc de la même adresse (le front).
+// Plafond très large pour ne jamais bloquer le trafic normal (réponses en
+// cache mémoire 10 minutes), indépendant de apiLimiter.
+const seoLimiter = rateLimit({
   windowMs: 5 * 60 * 1000,
-  max: 600,
+  max: 20000,
   standardHeaders: true,
   legacyHeaders: false,
 });
 
+// Envoi des vidéos de témoignages depuis le PC (admin) : morceaux de 8 Mo, soit
+// ~40 requêtes pour une vidéo de 300 Mo — plafond dédié, indépendant de apiLimiter.
 const mediaUploadLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 600,
@@ -284,7 +288,8 @@ app.use("/api/contact-messages",    apiLimiter, contactMessagesRoutes);
 app.use("/api/pfe-pack/registrations", apiLimiter, pfePackRegistrationRoutes);
 app.use("/api/event-participation-requests", apiLimiter, eventParticipationRoutes);
 app.use("/api/media-uploads",       mediaUploadLimiter, mediaUploadRoutes);
-app.use("/api/link-preview",        linkPreviewLimiter, linkPreviewRoutes);
+app.use("/api/link-preview",        seoLimiter, linkPreviewRoutes);
+app.use("/api/seo",                 seoLimiter, seoRoutes);
 
 
 // ─── Gestion des erreurs ──────────────────────────────────────────────────────
@@ -302,6 +307,8 @@ const PORT = process.env.PORT || 5000;
 connectDB().then(() => {
   startNewsletterWorker();
   startEventReminderWorker();
+  // IndexNow : pages publiques modifiées signalées aux moteurs (production seulement).
+  startIndexNowJob();
   // Anciens « Messages du site » → demandes de participation (une seule fois,
   // idempotent, en arrière-plan : ne bloque pas le démarrage).
   migrateLegacyContactMessages()

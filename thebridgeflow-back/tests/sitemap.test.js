@@ -39,11 +39,11 @@ test("builds a valid urlset with static and dynamic entries", () => {
     "https://9antra.tn/events/6650f0f0f0f0f0f0f0f0f0f2",
     "https://9antra.tn/blog/6650f0f0f0f0f0f0f0f0f0f3",
   ]);
-  assert.match(xml, /formations\/react-js<\/loc><lastmod>2026-03-04<\/lastmod>/);
-  assert.match(xml, /offers\/6650f0f0f0f0f0f0f0f0f0f1<\/loc><lastmod>2026-05-06<\/lastmod>/);
+  assert.match(xml, /formations\/react-js<\/loc><lastmod>2026-03-04T10:00:00Z<\/lastmod>/);
+  assert.match(xml, /offers\/6650f0f0f0f0f0f0f0f0f0f1<\/loc><lastmod>2026-05-06T23:59:00Z<\/lastmod>/);
   // Pas de updatedAt : pas de <lastmod>.
   assert.match(xml, /events\/6650f0f0f0f0f0f0f0f0f0f2<\/loc><\/url>/);
-  assert.match(xml, /blog\/6650f0f0f0f0f0f0f0f0f0f3<\/loc><lastmod>2026-07-08<\/lastmod>/);
+  assert.match(xml, /blog\/6650f0f0f0f0f0f0f0f0f0f3<\/loc><lastmod>2026-07-08T00:00:00Z<\/lastmod>/);
 });
 
 test("uses the real static paths by default", () => {
@@ -68,8 +68,8 @@ test("escapes and encodes every loc, skips documents without key", () => {
 
 test("escapeXml and toSitemapDate", () => {
   assert.equal(escapeXml(`a&b<c>"d"'e'`), "a&amp;b&lt;c&gt;&quot;d&quot;&apos;e&apos;");
-  assert.equal(toSitemapDate(new Date("2026-01-02T03:04:05Z")), "2026-01-02");
-  assert.equal(toSitemapDate("2026-12-31T00:00:00.000Z"), "2026-12-31");
+  assert.equal(toSitemapDate(new Date("2026-01-02T03:04:05.678Z")), "2026-01-02T03:04:05Z");
+  assert.equal(toSitemapDate("2026-12-31T00:00:00.000Z"), "2026-12-31T00:00:00Z");
   assert.equal(toSitemapDate("not a date"), "");
   assert.equal(toSitemapDate(null), "");
   assert.equal(toSitemapDate(undefined), "");

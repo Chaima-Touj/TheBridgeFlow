@@ -1,3 +1,10 @@
+# 9antra.tn : formations, offres de stage et de PFE, encadrement PFE.
+# Les moteurs de recherche et les robots des assistants IA sont les bienvenus
+# sur toutes les pages publiques (un seul groupe pour tous les robots ; seuls
+# les espaces privés ci-dessous sont exclus).
+# Présentation du site pour les assistants IA : https://9antra.tn/llms.txt
+# (version complète : https://9antra.tn/llms-full.txt)
+
 User-agent: *
 Disallow: /dashboard/
 Disallow: /reset-password/

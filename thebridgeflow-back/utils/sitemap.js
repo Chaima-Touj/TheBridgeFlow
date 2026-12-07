@@ -21,11 +21,14 @@ export function escapeXml(value) {
   return String(value).replace(/[&<>"']/g, (char) => XML_ENTITIES[char]);
 }
 
-// Date W3C (AAAA-MM-JJ) pour <lastmod> ; rien si la date est absente/invalide.
+// Date et heure W3C complètes (UTC, à la seconde) pour <lastmod>, tirées du
+// vrai updatedAt (les compteurs de vues ne le modifient plus) : les moteurs
+// repèrent ainsi plusieurs modifications dans la même journée. Rien si la
+// date est absente ou invalide.
 export function toSitemapDate(value) {
   if (!value) return "";
   const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : date.toISOString().slice(0, 10);
+  return Number.isNaN(date.getTime()) ? "" : date.toISOString().replace(/\.\d{3}Z$/, "Z");
 }
 
 function documentId(doc) {
