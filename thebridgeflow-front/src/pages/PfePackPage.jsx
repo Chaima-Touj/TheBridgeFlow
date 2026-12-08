@@ -182,7 +182,7 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
       : formData.preferredLocation === "other"
         ? formData.customLocation.trim()
         : formData.preferredLocation;
-    if (captcha.missing) {
+    if (!skipAppointment && captcha.missing) {
       setFormError(t("captcha.required"));
       return;
     }
@@ -198,6 +198,7 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
         city: formData.city.trim(),
         technologies,
         preferredLocation,
+        ...(skipAppointment && { skipAppointment: true }),
         ...(!skipAppointment && {
           appointmentAt: proposedAppointment.toISOString(),
           appointmentTimeZone,
