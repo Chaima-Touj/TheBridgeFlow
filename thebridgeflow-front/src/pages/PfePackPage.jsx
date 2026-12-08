@@ -75,6 +75,7 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
   const [formStep, setFormStep] = useState("details");
   const [appointmentDate, setAppointmentDate] = useState("");
   const [appointmentTime, setAppointmentTime] = useState("");
+  const [appointmentRequested, setAppointmentRequested] = useState(false);
   const [formations, setFormations] = useState([]);
   const [formationsError, setFormationsError] = useState(false);
   // Option « Autre » : l'étudiant écrit lui-même une technologie absente de la liste.
@@ -126,6 +127,7 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
   const openForm = () => {
     setFormError("");
     setFormStep("details");
+    setAppointmentRequested(false);
     captcha.reset();
     setIsFormOpen(true);
   };
@@ -154,20 +156,23 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
     setFormStep("appointment");
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    const proposedAppointment = new Date(`${appointmentDate}T${appointmentTime}`);
-    if (!appointmentDate || !appointmentTime || !Number.isFinite(proposedAppointment.getTime())) {
-      setFormError(t("pfePack.appointmentRequired"));
-      return;
-    }
-    if (!isFutureAppointment(proposedAppointment)) {
-      setFormError(t("pfePack.appointmentPast"));
-      return;
-    }
-    if (!appointmentTimeZone) {
-      setFormError(t("pfePack.timezoneError"));
-      return;
+  const handleSubmit = async (event, skipAppointment = false) => {
+    event?.preventDefault();
+    let proposedAppointment;
+    if (!skipAppointment) {
+      proposedAppointment = new Date(`${appointmentDate}T${appointmentTime}`);
+      if (!appointmentDate || !appointmentTime || !Number.isFinite(proposedAppointment.getTime())) {
+        setFormError(t("pfePack.appointmentRequired"));
+        return;
+      }
+      if (!isFutureAppointment(proposedAppointment)) {
+        setFormError(t("pfePack.appointmentPast"));
+        return;
+      }
+      if (!appointmentTimeZone) {
+        setFormError(t("pfePack.timezoneError"));
+        return;
+      }
     }
     const technologies = [...new Set([...formData.technologies, ...otherTechnologies]
       .map((technology) => technology.trim())
@@ -193,10 +198,13 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
         city: formData.city.trim(),
         technologies,
         preferredLocation,
-        appointmentAt: proposedAppointment.toISOString(),
-        appointmentTimeZone,
+        ...(!skipAppointment && {
+          appointmentAt: proposedAppointment.toISOString(),
+          appointmentTimeZone,
+        }),
         program: programId,
       }, captcha.requestConfig);
+      setAppointmentRequested(!skipAppointment);
       setFormStep("success");
       setFormData(createInitialFormData());
       setAppointmentDate("");
@@ -352,12 +360,12 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
       {isFormOpen && <Modal
         title={pt("formTitle")}
         onClose={() => setIsFormOpen(false)}
-        maxWidth={640}
-        className="pfe-form-modal"
+        maxWidth={formStep === "success" ? 560 : 640}
+        className={`pfe-form-modal${formStep === "success" ? " pfe-form-modal--success" : ""}`}
         titleIcon={<span className="pfe-form-modal__title-icon" aria-hidden="true"><GraduationCap size={30} /></span>}
         headerContent={<span className="pfe-form-modal__badge"><Gift size={16} aria-hidden="true" />{t("pfePack.formBadge")}</span>}
       >
-        {formStep === "success" ? <div className="pfe-form-success" role="status"><CheckCircle2 size={36} /><h3>{t("pfePack.successTitle")}</h3><p>{pt("successDescription")}</p></div>
+        {formStep === "success" ? <div className="pfe-form-success" role="status"><CheckCircle2 size={36} /><h3>{t("pfePack.successTitle")}</h3><p>{appointmentRequested ? pt("successDescription") : t("pfePack.successDescriptionNoAppointment")}</p></div>
           : formStep === "details" ? <form className="pfe-form" onSubmit={continueToAppointment}>
             <p className="pfe-form__notice"><span><CheckCircle2 size={17} aria-hidden="true" /></span>{pt("formNotice")}</p>
             {formError && <p className="pfe-form__error" role="alert">{formError}</p>}
@@ -446,6 +454,7 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
             <div className="pfe-form__actions">
               <button type="button" className="pfe-button pfe-button--secondary" onClick={() => setIsFormOpen(false)}>{t("common.cancel")}</button>
               <button type="button" className="pfe-button pfe-button--secondary" onClick={() => { setFormError(""); setFormStep("details"); captcha.reset(); }}>{t("pfePack.backToForm")}</button>
+              <button type="button" className="pfe-button pfe-button--secondary" onClick={() => handleSubmit(null, true)} disabled={submitting}>{t("pfePack.skipAppointment")}</button>
               <button type="submit" className="pfe-button pfe-button--primary" disabled={submitting}>{submitting ? t("pfePack.submitting") : t("pfePack.confirmAppointment")}</button>
             </div>
           </form>}

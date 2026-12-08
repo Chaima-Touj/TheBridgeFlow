@@ -109,6 +109,7 @@
     "formError": "تعذر إرسال طلبك. حاول مرة أخرى.",
     "successTitle": "تم إرسال الطلب!",
     "successDescription": "شكرًا على تسجيلك. أُرسل اقتراح الموعد إلى الفريق، وسيتواصل معك لتأكيد الوقت المقترح.",
+    "successDescriptionNoAppointment": "شكرًا على طلبك. سيتواصل معك الفريق قريبًا.",
     "placeholders": {
       "lastName": "لقبك",
       "firstName": "اسمك",
@@ -137,6 +138,7 @@
     "timezoneError": "تعذّر تحديد المنطقة الزمنية لجهازك. أعد المحاولة أو اتصل بنا.",
     "continueToAppointment": "متابعة",
     "backToForm": "العودة إلى النموذج",
+    "skipAppointment": "تخطي",
     "confirmAppointment": "تأكيد تسجيلي"
   },
   "adminPfePack": {

@@ -109,6 +109,7 @@
     "formError": "Your request could not be sent. Please try again.",
     "successTitle": "Request sent!",
     "successDescription": "Thank you for registering. Your appointment proposal has been sent to the team; they will contact you to confirm the proposed time.",
+    "successDescriptionNoAppointment": "Thank you for your request. The team will contact you soon.",
     "placeholders": {
       "lastName": "Your last name",
       "firstName": "Your first name",
@@ -137,6 +138,7 @@
     "timezoneError": "Your device timezone could not be determined. Try again or contact us.",
     "continueToAppointment": "Continue",
     "backToForm": "Back to form",
+    "skipAppointment": "Skip",
     "confirmAppointment": "Confirm my registration"
   },
   "adminPfePack": {

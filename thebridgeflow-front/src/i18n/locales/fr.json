@@ -109,6 +109,7 @@
     "formError": "Impossible d’envoyer ta demande. Réessaie dans un instant.",
     "successTitle": "Demande envoyée !",
     "successDescription": "Merci pour votre inscription. Votre demande de rendez-vous a été transmise à l’équipe ; elle vous contactera pour confirmer le créneau proposé.",
+    "successDescriptionNoAppointment": "Merci pour votre demande. L’équipe vous contactera prochainement.",
     "placeholders": {
       "lastName": "Votre nom",
       "firstName": "Votre prénom",
@@ -137,6 +138,7 @@
     "timezoneError": "Impossible de déterminer le fuseau horaire de votre appareil. Réessayez ou contactez-nous.",
     "continueToAppointment": "Continuer",
     "backToForm": "Retour au formulaire",
+    "skipAppointment": "Passer",
     "confirmAppointment": "Confirmer mon inscription"
   },
   "adminPfePack": {

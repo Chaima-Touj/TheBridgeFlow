@@ -163,9 +163,12 @@
 .pfe-form__required-mark { color: #dc2626; }
 .pfe-form__step-title { margin: 0 0 14px; color: var(--text); font-size: 1.05rem; }
 .pfe-form__timezone { grid-column: 1 / -1; margin: -6px 0 0; color: var(--text-muted); font-size: .8rem; line-height: 1.45; }
-.pfe-form__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.pfe-form__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
 .pfe-button:focus-visible { outline: 3px solid color-mix(in srgb, var(--pfe-blue) 70%, white); outline-offset: 3px; }
 .pfe-form-success { display: grid; justify-items: center; padding: 30px 12px; text-align: center; }.pfe-form-success svg { color: #10a676; }.pfe-form-success h3 { margin: 14px 0 6px; color: var(--text); }.pfe-form-success p { max-width: 420px; margin: 0; color: var(--text-muted); line-height: 1.65; }
+.pfe-form-modal.modal-card.pfe-form-modal--success { height: auto; min-height: 0; }
+.pfe-form-modal--success .modal-body { flex: 0 1 auto; }
+.pfe-form-modal--success .pfe-form-success { padding-block: 18px; }
 [data-theme="dark"] .pfe-page { --pfe-ink: #f1f5f9; --pfe-muted: #a8b7cc; --pfe-blue: #8ba5ff; --pfe-placeholder: #8b98ad; }
 [data-theme="dark"] .pfe-hero { background: radial-gradient(ellipse at 82% 40%, rgba(84, 121, 255, .18), transparent 34%), linear-gradient(135deg, #111a31 0%, #17213d 55%, #1b1935 100%); }
 [data-theme="dark"] .pfe-hero__content > .pfe-eyebrow { border-color: rgba(139, 165, 255, .24); background: rgba(30, 41, 59, .78); }
