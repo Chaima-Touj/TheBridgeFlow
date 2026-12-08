@@ -15,8 +15,8 @@ export const PROGRAM_PAGES = {
   "pfe-pack": {
     textNamespace: "pfePack",
     testimonialsId: "pfe-testimonials",
-    // Témoignages fixes de constants/testimonials.js (inchangés sur la page Pack PFE).
-    adminTestimonials: false,
+    // Même source et même ordre que le carrousel PFE de la page d'accueil.
+    adminTestimonials: true,
     testimonialGroups: [
       { category: "pfe", titleKey: "pfePack.testimonialsTitle", subtitleKey: "pfePack.testimonialsDescription", fallback: getFeaturedPfeTestimonials },
     ],
