@@ -334,7 +334,7 @@ test("PATCH /:id/callback requires a near-term time and a non-empty note", async
     for (const body of [
       { callbackAt: "not-a-date", note: "Rappeler" },
       { callbackAt: new Date(Date.now() - 60_000).toISOString(), note: "Rappeler" },
-      { callbackAt: new Date(Date.now() + 48 * 60 * 60_000).toISOString(), note: "Rappeler" },
+      { callbackAt: new Date(Date.now() + 49 * 60 * 60_000).toISOString(), note: "Rappeler" },
       { callbackAt: futureAppointment(), note: " " },
       { callbackAt: futureAppointment(), note: "x".repeat(501) },
     ]) {
@@ -351,7 +351,7 @@ test("PATCH /:id/callback requires a near-term time and a non-empty note", async
 
 test("PATCH /:id/callback records the admin, time and required note", async () => {
   let received;
-  const callbackAt = new Date(Date.now() + 10 * 60_000);
+  const callbackAt = new Date(Date.now() + 47 * 60 * 60_000);
   const restore = stubModel("findByIdAndUpdate", (id, update, options) => {
     received = { id, update, options };
     return query({

@@ -14,10 +14,13 @@ import {
   applyStatusUpdate, countByProgram, countByStatus, filterRegistrations, groupTechnologies, initials, mailtoHref,
   normalizeProgramFilter, programOf, registrationName, registrationStatus, telHref,
 } from "../../utils/pfePackAdmin.js";
+import { getZonedDateTimeInputs, zonedDateTimeToDate } from "../../utils/zonedDateTime.js";
 import { pdfExportContext } from "./candidatures/candidatesUtils.js";
 import "./AdminPfePack.css";
 
 const LOCALES = { fr: "fr-FR", en: "en-GB", ar: "ar-TN" };
+const CALLBACK_TIME_ZONE = "Africa/Tunis";
+const CALLBACK_QUICK_DELAYS = [15, 30, 60, 24 * 60, 48 * 60];
 // Même seuil que le CSS : au-delà, liste et détail côte à côte.
 const WIDE_LAYOUT = "(min-width: 1101px)";
 const matches = (query) => typeof window !== "undefined" && Boolean(window.matchMedia?.(query)?.matches);
@@ -49,6 +52,16 @@ export default function AdminPfePack() {
       ...(timeZone ? { timeZone, timeZoneName: "short" } : {}),
     })
     : "");
+  const formatCallbackDate = (value) => (value
+    ? new Date(value).toLocaleString(locale, {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: CALLBACK_TIME_ZONE,
+    })
+    : "");
 
   const [searchParams, setSearchParams] = useSearchParams();
   const programParam = searchParams.get(PROGRAM_PARAM);
@@ -70,13 +83,17 @@ export default function AdminPfePack() {
   // Retour après un changement de statut : { id, type, message }.
   const [feedback, setFeedback] = useState(null);
   const [callbackDialog, setCallbackDialog] = useState(null);
+  const [callbackDate, setCallbackDate] = useState("");
   const [callbackTime, setCallbackTime] = useState("");
+  const [callbackQuickDelay, setCallbackQuickDelay] = useState(null);
   const [callbackNote, setCallbackNote] = useState("");
   const [callbackError, setCallbackError] = useState("");
+  const callbackToday = getZonedDateTimeInputs(new Date(), CALLBACK_TIME_ZONE);
+  const callbackMaxDate = getZonedDateTimeInputs(new Date(Date.now() + 48 * 60 * 60_000), CALLBACK_TIME_ZONE).date;
   const listRef = useRef(null);
   const detailRef = useRef(null);
   const callbackDialogRef = useRef(null);
-  const callbackTimeRef = useRef(null);
+  const callbackDateRef = useRef(null);
   const callbackReturnFocus = useRef(null);
   const sectionId = useId();
 
@@ -139,7 +156,7 @@ export default function AdminPfePack() {
 
   useEffect(() => {
     if (!callbackDialog) return undefined;
-    callbackTimeRef.current?.focus();
+    callbackDateRef.current?.focus();
     const handleKeyDown = (event) => {
       if (event.key === "Escape" && !statusBusy) {
         setCallbackDialog(null);
@@ -267,7 +284,9 @@ export default function AdminPfePack() {
 
   const openCallbackDialog = (registration) => {
     callbackReturnFocus.current = document.activeElement;
+    setCallbackDate("");
     setCallbackTime("");
+    setCallbackQuickDelay(null);
     setCallbackNote("");
     setCallbackError("");
     setCallbackDialog(registration);
@@ -305,16 +324,15 @@ export default function AdminPfePack() {
   const scheduleCallback = async (event) => {
     event.preventDefault();
     if (!callbackDialog || statusBusy) return;
-    const [hours, minutes] = callbackTime.split(":").map(Number);
     const now = new Date();
-    const callbackAt = new Date();
-    callbackAt.setHours(hours, minutes, 0, 0);
-    if (!callbackTime || Number.isNaN(callbackAt.getTime())) {
+    let callbackAt;
+    try {
+      callbackAt = zonedDateTimeToDate(callbackDate, callbackTime, CALLBACK_TIME_ZONE);
+    } catch {
       setCallbackError(ta("callbackPast"));
       return;
     }
-    if (callbackAt <= now) callbackAt.setDate(callbackAt.getDate() + 1);
-    if (callbackAt.getTime() - now.getTime() > 24 * 60 * 60_000) {
+    if (callbackAt <= now || callbackAt.getTime() - now.getTime() > 48 * 60 * 60_000) {
       setCallbackError(ta("callbackPast"));
       return;
     }
@@ -334,7 +352,7 @@ export default function AdminPfePack() {
       setFeedback({
         id: updated._id,
         type: "success",
-        message: ta("callbackScheduled", { date: formatDate(updated.callbackAt, true) }),
+        message: ta("callbackScheduled", { date: formatCallbackDate(updated.callbackAt) }),
       });
       setCallbackDialog(null);
       requestAnimationFrame(() => callbackReturnFocus.current?.focus());
@@ -343,6 +361,15 @@ export default function AdminPfePack() {
     } finally {
       setStatusBusy(null);
     }
+  };
+
+  const setQuickCallbackDelay = (delayMinutes) => {
+    const target = new Date(Math.floor((Date.now() + delayMinutes * 60_000) / 60_000) * 60_000);
+    const { date, time } = getZonedDateTimeInputs(target, CALLBACK_TIME_ZONE);
+    setCallbackDate(date);
+    setCallbackTime(time);
+    setCallbackQuickDelay(delayMinutes);
+    setCallbackError("");
   };
 
   const renderList = () => {
@@ -509,7 +536,7 @@ export default function AdminPfePack() {
 
         {selected.status === "callback" && selected.callbackAt && section("callbackInfo", ta("callbackAt"), (
           <div className="appfe-callback-info">
-            <p>{ta("callbackAtLabel", { date: formatDate(selected.callbackAt, true) })}</p>
+            <p>{ta("callbackAtLabel", { date: formatCallbackDate(selected.callbackAt) })}</p>
             {selected.callbackNote && (
               <p><strong>{ta("callbackNoteLabel")}:</strong> {selected.callbackNote}</p>
             )}
@@ -680,17 +707,47 @@ export default function AdminPfePack() {
               <h2 id={`${sectionId}-callback-title`}>{ta("scheduleCallback")}</h2>
               <p className="appfe-callback-modal__student">{registrationName(callbackDialog)}</p>
               <form onSubmit={scheduleCallback}>
-                <label className="appfe-callback-modal__field">
-                  <span>{ta("callbackAt")}</span>
-                  <input
-                    ref={callbackTimeRef}
-                    type="time"
-                    value={callbackTime}
-                    required
-                    onChange={(event) => { setCallbackTime(event.target.value); setCallbackError(""); }}
-                  />
-                  <small>{ta("callbackTimeHelp")}</small>
-                </label>
+                <div className="appfe-callback-modal__field">
+                  <span>{ta("callbackQuickLabel")}</span>
+                  <div className="appfe-callback-modal__quick" role="group" aria-label={ta("callbackQuickLabel")}>
+                    {CALLBACK_QUICK_DELAYS.map((delay) => (
+                      <button
+                        key={delay}
+                        type="button"
+                        className={`appfe-callback-modal__quick-button${callbackQuickDelay === delay ? " is-selected" : ""}`}
+                        onClick={() => setQuickCallbackDelay(delay)}
+                        disabled={Boolean(statusBusy)}
+                      >
+                        {ta(`callbackQuick.${delay}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="appfe-callback-modal__date-time">
+                  <label className="appfe-callback-modal__field">
+                    <span>{ta("callbackDate")}</span>
+                    <input
+                      ref={callbackDateRef}
+                      type="date"
+                      value={callbackDate}
+                      min={callbackToday.date}
+                      max={callbackMaxDate}
+                      required
+                      onChange={(event) => { setCallbackDate(event.target.value); setCallbackQuickDelay(null); setCallbackError(""); }}
+                    />
+                  </label>
+                  <label className="appfe-callback-modal__field">
+                    <span>{ta("callbackTime")}</span>
+                    <input
+                      type="time"
+                      value={callbackTime}
+                      min={callbackDate === callbackToday.date ? callbackToday.time : undefined}
+                      required
+                      onChange={(event) => { setCallbackTime(event.target.value); setCallbackQuickDelay(null); setCallbackError(""); }}
+                    />
+                  </label>
+                </div>
+                <small className="appfe-callback-modal__timezone">{ta("callbackTimeHelp")}</small>
                 <label className="appfe-callback-modal__field">
                   <span>{ta("callbackNote")} <span aria-hidden="true">*</span></span>
                   <textarea

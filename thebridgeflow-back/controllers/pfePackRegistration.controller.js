@@ -11,12 +11,6 @@ function fail(message, statusCode) {
 // Identifiant MongoDB : uniquement 24 caractères hexadécimaux.
 const isRegistrationId = (value) => typeof value === "string" && /^[a-f\d]{24}$/i.test(value);
 const PFE_PACK_STATUSES = new Set(["new", "contacted", "confirmed", "callback"]);
-const callbackDateInTunis = (value) => new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Africa/Tunis",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-}).format(value);
 
 // Champs nécessaires à la liste du tableau de bord (filtres et recherche côté client).
 const LIST_FIELDS = "fullName firstName lastName email phone university city technologies locationMode preferredLocation appointmentAt appointmentTimeZone program status statusUpdatedAt callbackAt createdAt";
@@ -142,14 +136,13 @@ export const schedulePfePackCallback = asyncHandler(async (req, res) => {
   const callbackAt = new Date(req.body?.callbackAt);
   const note = typeof req.body?.note === "string" ? req.body.note.trim() : "";
   const now = new Date();
-  const latestCallbackAt = new Date(now.getTime() + 24 * 60 * 60_000);
+  const latestCallbackAt = new Date(now.getTime() + 48 * 60 * 60_000);
   if (
     Number.isNaN(callbackAt.getTime())
     || callbackAt <= now
     || callbackAt > latestCallbackAt
-    || callbackDateInTunis(callbackAt) > callbackDateInTunis(latestCallbackAt)
   ) {
-    fail("Choisissez une heure aujourd’hui ou demain, dans les prochaines 24 heures.", 400);
+    fail("Choisissez une date et une heure dans les prochaines 48 heures.", 400);
   }
   if (!note || note.length > 500) fail("La note du rappel est obligatoire (500 caractères maximum).", 400);
 

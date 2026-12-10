@@ -349,6 +349,25 @@
 .appfe-callback-modal form { display: grid; gap: .9rem; }
 .appfe-callback-modal__field { display: grid; gap: .4rem; color: var(--text); font-size: .84rem; font-weight: 650; }
 .appfe-callback-modal__field > span > span { color: #dc2626; }
+.appfe-callback-modal__quick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; }
+.appfe-callback-modal__quick-button {
+  min-width: 0;
+  min-height: 2.55rem;
+  padding: .4rem .55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  background: var(--bg);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.appfe-callback-modal__quick-button:hover,
+.appfe-callback-modal__quick-button.is-selected { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+.appfe-callback-modal__quick-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.appfe-callback-modal__quick-button:disabled { cursor: not-allowed; opacity: .55; }
+.appfe-callback-modal__date-time { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .appfe-callback-modal__field input,
 .appfe-callback-modal__field textarea {
   width: 100%;
@@ -362,6 +381,7 @@
   font-size: .9rem;
 }
 .appfe-callback-modal__field textarea { resize: vertical; }
+.appfe-callback-modal__timezone { color: var(--text-muted); font-size: .78rem; font-weight: 450; line-height: 1.4; }
 .appfe-callback-modal__field input:focus,
 .appfe-callback-modal__field textarea:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
 .appfe-callback-modal form > .appfe-feedback { margin: 0; }
@@ -385,6 +405,8 @@
   .appfe-program { gap: .3rem; padding-inline: .35rem; font-size: .8rem; }
   .appfe-program > svg { display: none; }
   .appfe-callback-modal { padding: 1rem; }
+  .appfe-callback-modal__quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .appfe-callback-modal__date-time { grid-template-columns: 1fr; }
   .appfe-callback-modal__actions { display: grid; grid-template-columns: 1fr; }
   .appfe-callback-modal__actions .appfe-btn { width: 100%; }
 }

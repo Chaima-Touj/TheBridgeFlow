@@ -33,7 +33,7 @@ export const FR_TEXTS = deepFreeze({
   "landing.ctaStart": "Explorer les offres",
   "landing.techMarqueeTitle": "Les technologies que vous allez maîtriser",
   "landing.techMarqueeSub": "Un large éventail d'outils et de langages couvrant le développement, la data et le design.",
-  "landing.popularTitle": "Formations populaires en Tunisie",
+  "landing.popularTitle": "Formations populaires",
   "landing.popularSub": "Découvrez nos formations les plus demandées, développez des compétences pratiques et préparez votre évolution professionnelle.",
   "landing.viewDetails": "Voir les détails",
   "landing.viewAllFormations": "Voir toutes les formations →",
