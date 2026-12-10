@@ -737,7 +737,7 @@ export default function AdminPfePack() {
                     />
                   </label>
                   <label className="appfe-callback-modal__field">
-                    <span>{ta("callbackTime")}</span>
+                    <span>{ta("callbackAt")}</span>
                     <input
                       type="time"
                       value={callbackTime}
