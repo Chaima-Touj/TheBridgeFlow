@@ -2,14 +2,17 @@ import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "rea
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  Building2, CalendarClock, CircleAlert, CircleCheck, Code2, Download, Inbox, Laptop, Layers, LoaderCircle, Mail, MapPin,
-  MapPinned, Phone, RefreshCw, School, Search, SearchX, Sun, UserRound, X,
+  Building2, CalendarClock, CircleAlert, CircleCheck, Code2, Download, FileUp, Inbox, Laptop, Layers, LoaderCircle, Mail, MapPin,
+  MapPinned, Phone, RefreshCw, School, Search, SearchX, Sun, Trash2, UserRound, X,
 } from "lucide-react";
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import BreakableEmail from "../../components/common/BreakableEmail.jsx";
+import Modal from "../../components/common/Modal.jsx";
 import { RequestStatusBadge, RequestStatusFilter, RequestStatusPicker } from "../../components/common/RequestStatus.jsx";
 import { pfePackService } from "../../services/pfePack.service.js";
 import { buildPfePackEmailsPdf } from "../../utils/exportPfePackEmails.js";
+import { extractPdfText } from "../../utils/pdfText.js";
+import { parsePfePackContactPages } from "../../utils/pfePackContactPdf.js";
 import {
   applyStatusUpdate, countByProgram, countByStatus, filterRegistrations, groupTechnologies, initials, mailtoHref,
   normalizeProgramFilter, programOf, registrationName, registrationStatus, telHref,
@@ -21,6 +24,8 @@ import "./AdminPfePack.css";
 const LOCALES = { fr: "fr-FR", en: "en-GB", ar: "ar-TN" };
 const CALLBACK_TIME_ZONE = "Africa/Tunis";
 const CALLBACK_QUICK_DELAYS = [15, 30, 60, 24 * 60, 48 * 60];
+const IMPORT_PDF_MAX_SIZE = 15 * 1024 * 1024;
+const IMPORT_CONTACT_LIMIT = 500;
 // Même seuil que le CSS : au-delà, liste et détail côte à côte.
 const WIDE_LAYOUT = "(min-width: 1101px)";
 const matches = (query) => typeof window !== "undefined" && Boolean(window.matchMedia?.(query)?.matches);
@@ -67,6 +72,9 @@ export default function AdminPfePack() {
   const programParam = searchParams.get(PROGRAM_PARAM);
   const program = normalizeProgramFilter(programParam);
   const programLabel = (id) => ta(`programs.${PROGRAM_META[id].labelKey}`);
+  const displayRegistrationName = (registration) => (
+    registrationName(registration) || registration?.email || registration?.phone || ta("unnamedStudent")
+  );
   const [registrations, setRegistrations] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -91,6 +99,12 @@ export default function AdminPfePack() {
   const [callbackQuickDelay, setCallbackQuickDelay] = useState(null);
   const [callbackNote, setCallbackNote] = useState("");
   const [callbackError, setCallbackError] = useState("");
+  const [importContacts, setImportContacts] = useState([]);
+  const [importModal, setImportModal] = useState(false);
+  const [importBusy, setImportBusy] = useState("");
+  const [importError, setImportError] = useState("");
+  const [importResult, setImportResult] = useState("");
+  const [importFileName, setImportFileName] = useState("");
   const callbackToday = getZonedDateTimeInputs(new Date(), CALLBACK_TIME_ZONE);
   const callbackMaxDate = getZonedDateTimeInputs(new Date(Date.now() + 48 * 60 * 60_000), CALLBACK_TIME_ZONE).date;
   const listRef = useRef(null);
@@ -99,6 +113,8 @@ export default function AdminPfePack() {
   const contactNoteRef = useRef(null);
   const callbackDialogRef = useRef(null);
   const callbackDateRef = useRef(null);
+  const importFileRef = useRef(null);
+  const importRowIdRef = useRef(0);
   const statusDialogReturnFocus = useRef(null);
   const sectionId = useId();
 
@@ -232,6 +248,122 @@ export default function AdminPfePack() {
     const { doc, filename } = buildPfePackEmailsPdf(registrations, { program, t: pdfExportContext(i18n).t });
     doc.save(filename);
   };
+
+  const chooseImportPdf = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setImportError("");
+    setImportResult("");
+    setImportFileName(file.name);
+    if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) {
+      setImportError(ta("importInvalidFile"));
+      return;
+    }
+    if (file.size > IMPORT_PDF_MAX_SIZE) {
+      setImportError(ta("importFileTooLarge"));
+      return;
+    }
+
+    setImportBusy("reading");
+    try {
+      const extracted = await extractPdfText(file, { firstPages: 50, lastPages: 0 });
+      if (!extracted) {
+        setImportError(ta("importReadError"));
+        return;
+      }
+      if (extracted.numPages > 50) {
+        setImportError(ta("importTooManyPages"));
+        return;
+      }
+      const contacts = parsePfePackContactPages(extracted.pages);
+      if (!contacts.length) {
+        setImportError(ta("importNoContacts"));
+        return;
+      }
+      if (contacts.length > IMPORT_CONTACT_LIMIT) {
+        setImportError(ta("importTooManyContacts", { count: IMPORT_CONTACT_LIMIT }));
+        return;
+      }
+      setImportContacts(contacts.map((contact) => ({ ...contact, rowId: importRowIdRef.current++ })));
+      setImportModal(true);
+    } catch {
+      setImportError(ta("importReadError"));
+    } finally {
+      setImportBusy("");
+    }
+  };
+
+  const closeImportModal = () => {
+    if (importBusy === "saving") return;
+    setImportModal(false);
+    setImportError("");
+  };
+
+  const updateImportContact = (index, field, value) => {
+    setImportContacts((contacts) => contacts.map((contact, row) => (
+      row === index ? { ...contact, [field]: value } : contact
+    )));
+    setImportError("");
+  };
+
+  const addImportContact = () => {
+    const rowId = importRowIdRef.current++;
+    setImportContacts((contacts) => [...contacts, {
+      rowId,
+      fullName: "",
+      email: "",
+      phone: "",
+      university: "",
+    }]);
+  };
+
+  const removeImportContact = (index) => {
+    setImportContacts((contacts) => contacts.filter((_, row) => row !== index));
+  };
+
+  const saveImportedContacts = async () => {
+    const contacts = importContacts.filter((contact) => (
+      contact.fullName.trim() || contact.email.trim() || contact.phone.trim()
+    )).map(({ fullName, email, phone, university }) => ({ fullName, email, phone, university }));
+    if (!contacts.length) {
+      setImportError(ta("importNoValidContacts"));
+      return;
+    }
+
+    setImportBusy("saving");
+    setImportError("");
+    try {
+      const { data } = await pfePackService.importContacts(contacts);
+      if (!Array.isArray(data?.registrations) || !Number.isInteger(data.importedCount) || !Number.isInteger(data.duplicateCount)) {
+        throw new Error("Invalid import response");
+      }
+      setRegistrations((current) => [...data.registrations, ...current]);
+      setSearchParams((params) => {
+        params.set(PROGRAM_PARAM, "pfe-pack");
+        return params;
+      }, { replace: true });
+      setStatus("all");
+      setSearch("");
+      setActiveId(data.registrations[0]?._id || "");
+      setDetails(null);
+      setDetailError(null);
+      setImportResult(ta("importComplete", {
+        imported: data.importedCount,
+        duplicates: data.duplicateCount,
+      }));
+      setImportContacts([]);
+      setImportModal(false);
+    } catch (requestError) {
+      setImportError(requestError.response?.data?.message || ta("importSaveError"));
+    } finally {
+      setImportBusy("");
+    }
+  };
+
+  const validImportCount = importContacts.filter((contact) => (
+    contact.fullName.trim() || contact.email.trim() || contact.phone.trim()
+  )).length;
 
   const changeProgram = (next) => {
     if (next === program) return;
@@ -495,7 +627,7 @@ export default function AdminPfePack() {
                 </span>
                 <span className="appfe-row__main">
                   <span className="appfe-row__name">
-                    <strong>{registrationName(registration)}</strong>
+                    <strong>{displayRegistrationName(registration)}</strong>
                     {programTag(registration)}
                   </span>
                   {registration.email && <small className="appfe-row__email" dir="ltr">{registration.email}</small>}
@@ -551,9 +683,10 @@ export default function AdminPfePack() {
             {initials(selected.fullName || selected.firstName, selected.lastName) || <UserRound size={20} />}
           </span>
           <div className="appfe-detail__title">
-            <h2>{registrationName(selected)}</h2>
+            <h2>{displayRegistrationName(selected)}</h2>
             <div className="appfe-detail__meta">
               {programTag(selected)}
+              {selected.source === "pdf-import" && <span className="appfe-imported-tag">{ta("pdfImported")}</span>}
               <RequestStatusBadge status={selected.status} />
               <span className="appfe-detail__received">
                 <CalendarClock size={14} aria-hidden="true" />
@@ -692,6 +825,26 @@ export default function AdminPfePack() {
               ))}
             </div>
             <div className="appfe-toolbar__actions">
+              <input
+                ref={importFileRef}
+                className="appfe-sr-only"
+                type="file"
+                accept="application/pdf,.pdf"
+                aria-label={ta("importPdf")}
+                tabIndex={-1}
+                onChange={chooseImportPdf}
+              />
+              <button
+                type="button"
+                className="btn btn-ghost appfe-btn"
+                onClick={() => importFileRef.current?.click()}
+                disabled={Boolean(importBusy) || loading}
+              >
+                {importBusy === "reading"
+                  ? <LoaderCircle className="appfe-spin" size={16} aria-hidden="true" />
+                  : <FileUp size={16} aria-hidden="true" />}
+                {importBusy === "reading" ? ta("importReading") : ta("importPdf")}
+              </button>
               <button type="button" className="btn btn-ghost appfe-btn" onClick={refreshRegistrations} disabled={loading}>
                 <RefreshCw size={16} className={loading && loaded ? "appfe-spin" : ""} aria-hidden="true" />
                 {ta("refresh")}
@@ -720,6 +873,19 @@ export default function AdminPfePack() {
             )}
           </label>
         </section>
+
+        {importResult && (
+          <div className="appfe-feedback appfe-feedback--success" role="status">
+            <CircleCheck size={16} aria-hidden="true" />
+            <span>{importResult}</span>
+          </div>
+        )}
+        {importError && !importModal && (
+          <div className="appfe-feedback appfe-feedback--error" role="alert">
+            <CircleAlert size={16} aria-hidden="true" />
+            <span>{importError}</span>
+          </div>
+        )}
 
         {loaded && error && (
           <div className="appfe-feedback appfe-feedback--error" role="alert">
@@ -774,7 +940,7 @@ export default function AdminPfePack() {
                   <X size={18} aria-hidden="true" />
                 </button>
               </div>
-              <p className="appfe-callback-modal__student">{registrationName(contactDialog)}</p>
+              <p className="appfe-callback-modal__student">{displayRegistrationName(contactDialog)}</p>
               <form onSubmit={saveContact}>
                 <label className="appfe-callback-modal__field">
                   <span>{ta("contactNoteLabel")} ({ta("contactNoteOptional")})</span>
@@ -811,7 +977,7 @@ export default function AdminPfePack() {
               aria-labelledby={`${sectionId}-callback-title`}
             >
               <h2 id={`${sectionId}-callback-title`}>{ta("scheduleCallback")}</h2>
-              <p className="appfe-callback-modal__student">{registrationName(callbackDialog)}</p>
+              <p className="appfe-callback-modal__student">{displayRegistrationName(callbackDialog)}</p>
               <form onSubmit={scheduleCallback}>
                 <div className="appfe-callback-modal__field">
                   <span>{ta("callbackQuickLabel")}</span>
@@ -878,6 +1044,80 @@ export default function AdminPfePack() {
               </form>
             </section>
           </div>
+        )}
+
+        {importModal && (
+          <Modal
+            title={ta("importTitle")}
+            titleIcon={<FileUp size={18} aria-hidden="true" />}
+            onClose={closeImportModal}
+            maxWidth={1120}
+            className="appfe-import-modal"
+          >
+            <p className="appfe-import-modal__help">{ta("importHelp")}</p>
+            <p className="appfe-import-modal__filename" dir="auto">{importFileName}</p>
+            <p className="appfe-import-modal__count" aria-live="polite">
+              {ta("importCount", { count: validImportCount })}
+            </p>
+            <div className="appfe-import-table-wrap">
+              <table className="appfe-import-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{ta("importName")}</th>
+                    <th scope="col">{ta("importEmail")}</th>
+                    <th scope="col">{ta("importPhone")}</th>
+                    <th scope="col">{ta("importUniversity")}</th>
+                    <th scope="col"><span className="appfe-sr-only">{ta("importActions")}</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {importContacts.map((contact, index) => (
+                    <tr key={contact.rowId}>
+                      <td><input aria-label={`${ta("importName")} ${index + 1}`} maxLength={161} value={contact.fullName} onChange={(event) => updateImportContact(index, "fullName", event.target.value)} /></td>
+                      <td><input aria-label={`${ta("importEmail")} ${index + 1}`} type="email" maxLength={254} dir="ltr" value={contact.email} onChange={(event) => updateImportContact(index, "email", event.target.value)} /></td>
+                      <td><input aria-label={`${ta("importPhone")} ${index + 1}`} type="tel" maxLength={32} dir="ltr" value={contact.phone} onChange={(event) => updateImportContact(index, "phone", event.target.value)} /></td>
+                      <td><input aria-label={`${ta("importUniversity")} ${index + 1}`} maxLength={160} value={contact.university} onChange={(event) => updateImportContact(index, "university", event.target.value)} /></td>
+                      <td>
+                        <button
+                          type="button"
+                          className="appfe-import-table__remove"
+                          onClick={() => removeImportContact(index)}
+                          aria-label={`${ta("importRemove")} ${index + 1}`}
+                        >
+                          <Trash2 size={16} aria-hidden="true" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {importError && (
+              <p className="appfe-feedback appfe-feedback--error" role="alert">
+                <CircleAlert size={16} aria-hidden="true" />
+                <span>{importError}</span>
+              </p>
+            )}
+            <div className="appfe-import-modal__footer">
+              <button
+                type="button"
+                className="btn btn-ghost appfe-btn"
+                onClick={addImportContact}
+                disabled={Boolean(importBusy) || importContacts.length >= IMPORT_CONTACT_LIMIT}
+              >
+                {ta("importAddRow")}
+              </button>
+              <button type="button" className="btn btn-ghost appfe-btn" onClick={closeImportModal} disabled={Boolean(importBusy)}>
+                {ta("callbackCancel")}
+              </button>
+              <button type="button" className="btn btn-primary appfe-btn" onClick={saveImportedContacts} disabled={!validImportCount || Boolean(importBusy)}>
+                {importBusy === "saving"
+                  ? <LoaderCircle className="appfe-spin" size={16} aria-hidden="true" />
+                  : <CircleCheck size={16} aria-hidden="true" />}
+                {importBusy === "saving" ? ta("importSaving") : ta("importSave", { count: validImportCount })}
+              </button>
+            </div>
+          </Modal>
         )}
       </div>
     </DashboardLayout>

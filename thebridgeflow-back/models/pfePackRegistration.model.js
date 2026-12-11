@@ -3,11 +3,23 @@ import { REQUEST_STATUSES } from "../utils/requestStatuses.js";
 import { DEFAULT_PFE_PACK_PROGRAM, PFE_PACK_PROGRAMS } from "../utils/validatePfePackRegistration.js";
 
 const pfePackRegistrationSchema = new mongoose.Schema({
-  fullName: { type: String, required: true, trim: true, maxlength: 161 },
+  fullName: {
+    type: String,
+    required() { return this.source !== "pdf-import"; },
+    trim: true,
+    maxlength: 161,
+    default: "",
+  },
   // Conservés pour lire les anciennes demandes qui utilisaient deux champs nom/prénom.
   firstName: { type: String, trim: true, maxlength: 80, default: "" },
   lastName: { type: String, trim: true, maxlength: 80, default: "" },
-  phone: { type: String, required: true, trim: true, maxlength: 32 },
+  phone: {
+    type: String,
+    required() { return this.source !== "pdf-import"; },
+    trim: true,
+    maxlength: 32,
+    default: "",
+  },
   email: { type: String, trim: true, lowercase: true, maxlength: 254, default: "", index: true },
   university: { type: String, trim: true, maxlength: 160, default: "" },
   city: { type: String, trim: true, maxlength: 100, default: "" },
@@ -22,6 +34,7 @@ const pfePackRegistrationSchema = new mongoose.Schema({
   // demandes enregistrées avant l'ajout du champ n'en ont pas : elles sont
   // traitées comme « pfe-pack » (voir serializePfePackRegistration).
   program: { type: String, enum: PFE_PACK_PROGRAMS, default: DEFAULT_PFE_PACK_PROGRAM },
+  source: { type: String, enum: ["form", "pdf-import"], default: "form" },
   // Suivi par l'équipe (modifié uniquement par un administrateur). Les
   // demandes enregistrées avant l'ajout du suivi n'ont pas de statut : elles
   // sont traitées comme « new » (voir serializePfePackRegistration).

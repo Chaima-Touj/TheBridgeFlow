@@ -91,6 +91,18 @@
 }
 .appfe-program-tag svg { flex: 0 0 auto; color: var(--program-tone); }
 .appfe-detail__meta .appfe-program-tag { padding: .15rem .5rem; font-size: .72rem; }
+.appfe-imported-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: .15rem .5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  background: var(--bg);
+  font-size: .72rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
 
 .appfe-search { position: relative; display: flex; align-items: center; min-width: 0; color: var(--text-muted); }
 .appfe-search > svg { position: absolute; inset-inline-start: .8rem; pointer-events: none; }
@@ -407,6 +419,46 @@
 .appfe-contact-modal__close:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .appfe-contact-modal__close:disabled { cursor: not-allowed; opacity: .55; }
 
+.appfe-import-modal .modal-body { display: grid; gap: .55rem; }
+.appfe-import-modal__help,
+.appfe-import-modal__filename,
+.appfe-import-modal__count { margin: 0; color: var(--text-secondary); font-size: .85rem; line-height: 1.5; }
+.appfe-import-modal__filename { color: var(--text-muted); overflow-wrap: anywhere; }
+.appfe-import-modal__count { color: var(--text); font-weight: 700; }
+.appfe-import-table-wrap { max-height: min(52vh, 36rem); overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.appfe-import-table { width: 100%; min-width: 760px; border-collapse: collapse; }
+.appfe-import-table th,
+.appfe-import-table td { padding: .45rem; border-bottom: 1px solid var(--border); text-align: start; }
+.appfe-import-table th { position: sticky; top: 0; z-index: 1; color: var(--text-secondary); background: var(--bg-card); font-size: .76rem; }
+.appfe-import-table tr:last-child td { border-bottom: 0; }
+.appfe-import-table td input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.3rem;
+  padding: .4rem .5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--bg);
+  font: inherit;
+  font-size: .82rem;
+}
+.appfe-import-table td input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+.appfe-import-table__remove {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  background: var(--bg);
+  cursor: pointer;
+}
+.appfe-import-table__remove:hover { color: #b91c1c; border-color: #fca5a5; }
+.appfe-import-modal__footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; }
+.appfe-import-modal__footer .appfe-btn { min-width: 8rem; }
+
 @container appfe-detail (max-width: 400px) {
   .appfe-facts { grid-template-columns: minmax(0, 1fr); }
 }
@@ -428,6 +480,8 @@
   .appfe-callback-modal__date-time { grid-template-columns: 1fr; }
   .appfe-callback-modal__actions { display: grid; grid-template-columns: 1fr; }
   .appfe-callback-modal__actions .appfe-btn { width: 100%; }
+  .appfe-import-modal__footer { display: grid; grid-template-columns: 1fr; }
+  .appfe-import-modal__footer .appfe-btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .appfe-spin { animation: none; }

@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { validatePfePackRegistration } from "../utils/validatePfePackRegistration.js";
+import { normalizePfePackImportedContacts } from "../utils/pfePackImport.js";
 import PfePackRegistration from "../models/pfePackRegistration.model.js";
 import {
-  createPfePackRegistration, getPfePackRegistrations, serializePfePackRegistration, updatePfePackRegistrationStatus,
+  createPfePackRegistration, getPfePackRegistrations, importPfePackRegistrations, serializePfePackRegistration, updatePfePackRegistrationStatus,
   getPfePackRegistrationById, schedulePfePackCallback,
 } from "../controllers/pfePackRegistration.controller.js";
 
@@ -130,6 +131,38 @@ test("accepts requests without a PFE subject", () => {
   assert.equal("subject" in validatePfePackRegistration(inputWithoutSubject), false);
 });
 
+test("imported contacts allow missing fields without inventing consent or application details", async () => {
+  const [contact] = normalizePfePackImportedContacts([
+    { fullName: "", email: "HANA@SESAME.COM.TN", phone: "", university: "Sesame University" },
+  ]);
+  assert.deepEqual(contact, {
+    fullName: "",
+    email: "hana@sesame.com.tn",
+    phone: "",
+    university: "Sesame University",
+    program: "pfe-pack",
+    source: "pdf-import",
+    consentConfirmed: false,
+  });
+  const registration = new PfePackRegistration(contact);
+  await registration.validate();
+  assert.equal(registration.status, "new");
+  assert.equal(registration.consentConfirmed, false);
+});
+
+test("imported contacts require a usable identifier and valid field values", () => {
+  for (const contacts of [
+    [],
+    [{ fullName: "", email: "", phone: "", university: "University" }],
+    [{ fullName: "Student", email: "not-an-email", phone: "" }],
+    [{ fullName: "", email: "", phone: "123" }],
+    [{ fullName: "x".repeat(162), email: "", phone: "" }],
+    Array.from({ length: 501 }, () => ({ fullName: "Student", email: "", phone: "" })),
+  ]) {
+    assert.throws(() => normalizePfePackImportedContacts(contacts), { statusCode: 400 });
+  }
+});
+
 /* ── Suivi des demandes (statut) ─────────────────────────────────────────── */
 const adminId = new mongoose.Types.ObjectId();
 const registrationId = new mongoose.Types.ObjectId();
@@ -156,12 +189,13 @@ test("a visitor can never set the follow-up status on the public form", () => {
   const result = validatePfePackRegistration({
     ...validInput,
     status: "confirmed",
+    source: "pdf-import",
     statusUpdatedAt: "2026-01-01T00:00:00Z",
     statusUpdatedBy: adminId.toString(),
     _id: registrationId.toString(),
     createdAt: "2020-01-01T00:00:00Z",
   });
-  for (const field of ["status", "statusUpdatedAt", "statusUpdatedBy", "_id", "createdAt"]) {
+  for (const field of ["status", "source", "statusUpdatedAt", "statusUpdatedBy", "_id", "createdAt"]) {
     assert.equal(field in result, false, field);
   }
   // Une demande enregistrée avec ces données est donc « new ».
@@ -169,6 +203,7 @@ test("a visitor can never set the follow-up status on the public form", () => {
   assert.equal(doc.status, "new");
   assert.equal(doc.statusUpdatedAt, null);
   assert.equal(doc.statusUpdatedBy, null);
+  assert.equal(doc.source, "form");
 });
 
 test("the model only accepts the shared follow-up statuses", async () => {
@@ -206,6 +241,7 @@ test("the list item contains what the dashboard list needs, and nothing more", (
     appointmentAt: null,
     appointmentTimeZone: "",
     program: "pfe-pack",
+    source: "form",
     status: "new",
     statusUpdatedAt: null,
     callbackAt: null,
@@ -560,5 +596,52 @@ test("GET / returns a JSON array of every program, each with its program", async
     assert.equal("subject" in result.body[0], false);
   } finally {
     restore();
+  }
+});
+
+
+test("POST /import marks PDF contacts and skips existing and repeated email or phone", async () => {
+  let inserted;
+  const restoreFind = stubModel("find", () => ({
+    select: () => ({
+      lean: async () => [
+        { email: "already@example.com", phone: "+216 20 000 000" },
+      ],
+    }),
+  }));
+  const restoreInsertMany = stubModel("insertMany", async (contacts) => {
+    inserted = contacts;
+    return contacts.map((contact, index) => ({
+      ...contact,
+      _id: new mongoose.Types.ObjectId(),
+      createdAt: new Date(`2026-12-0${index + 1}T10:00:00Z`),
+    }));
+  });
+  try {
+    const result = await run(importPfePackRegistrations, {
+      body: {
+        contacts: [
+          { fullName: "Existing", email: "ALREADY@example.com", phone: "" },
+          { fullName: "", email: "new@example.com", phone: "50 111 222" },
+          { fullName: "Duplicate phone", email: "", phone: "20000000" },
+          { fullName: "Repeated email", email: "NEW@example.com", phone: "" },
+          { fullName: "Name only", email: "", phone: "", university: "ESPRIT" },
+        ],
+      },
+    });
+
+    assert.equal(result.error, undefined);
+    assert.equal(result.statusCode, 201);
+    assert.equal(result.body.importedCount, 2);
+    assert.equal(result.body.duplicateCount, 3);
+    assert.equal(inserted.length, 2);
+    assert.equal(inserted[0].source, "pdf-import");
+    assert.equal(inserted[0].program, "pfe-pack");
+    assert.equal(inserted[0].consentConfirmed, false);
+    assert.equal(result.body.registrations[0].source, "pdf-import");
+    assert.equal(result.body.registrations[0].status, "new");
+  } finally {
+    restoreFind();
+    restoreInsertMany();
   }
 });

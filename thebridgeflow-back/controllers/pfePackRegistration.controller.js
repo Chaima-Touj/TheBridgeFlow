@@ -1,6 +1,7 @@
 import PfePackRegistration from "../models/pfePackRegistration.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { normalizePfePackProgram, validatePfePackRegistration } from "../utils/validatePfePackRegistration.js";
+import { normalizePfePackImportedContacts } from "../utils/pfePackImport.js";
 
 function fail(message, statusCode) {
   const error = new Error(message);
@@ -13,7 +14,7 @@ const isRegistrationId = (value) => typeof value === "string" && /^[a-f\d]{24}$/
 const PFE_PACK_STATUSES = new Set(["new", "contacted", "confirmed", "callback"]);
 
 // Champs nécessaires à la liste du tableau de bord (filtres et recherche côté client).
-const LIST_FIELDS = "fullName firstName lastName email phone university city technologies locationMode preferredLocation appointmentAt appointmentTimeZone program status statusUpdatedAt callbackAt createdAt";
+const LIST_FIELDS = "fullName firstName lastName email phone university city technologies locationMode preferredLocation appointmentAt appointmentTimeZone program source status statusUpdatedAt callbackAt createdAt";
 
 // Message de confirmation affiché au visiteur, selon le programme demandé.
 const SUCCESS_MESSAGES = {
@@ -42,6 +43,7 @@ export function serializePfePackRegistration(registration, { detail = false } = 
     appointmentAt: registration.appointmentAt || null,
     appointmentTimeZone: registration.appointmentTimeZone || "",
     program: normalizePfePackProgram(registration.program),
+    source: registration.source === "pdf-import" ? "pdf-import" : "form",
     status: PFE_PACK_STATUSES.has(registration.status) ? registration.status : "new",
     statusUpdatedAt: registration.statusUpdatedAt || null,
     callbackAt: registration.callbackAt || null,
@@ -83,6 +85,42 @@ export const createPfePackRegistration = asyncHandler(async (req, res) => {
 });
 
 /* ── Admin ───────────────────────────────────────────────────────────────── */
+const normalizedImportPhone = (value) => {
+  const digits = String(value || "").replace(/\D/g, "");
+  if (digits.length === 11 && digits.startsWith("216")) return digits.slice(3);
+  if (digits.length === 13 && digits.startsWith("00216")) return digits.slice(5);
+  return digits;
+};
+
+// POST /api/pfe-pack/registrations/import : contacts lus localement depuis un
+// PDF. Ils restent identifiés comme importés et sans consentement fictif.
+export const importPfePackRegistrations = asyncHandler(async (req, res) => {
+  const contacts = normalizePfePackImportedContacts(req.body?.contacts);
+  const existing = await PfePackRegistration.find().select("email phone").lean();
+  const seenEmails = new Set(existing.map((entry) => String(entry.email || "").trim().toLowerCase()).filter(Boolean));
+  const seenPhones = new Set(existing.map((entry) => normalizedImportPhone(entry.phone)).filter(Boolean));
+  const unique = [];
+  let duplicateCount = 0;
+
+  for (const contact of contacts) {
+    const phoneKey = normalizedImportPhone(contact.phone);
+    if ((contact.email && seenEmails.has(contact.email)) || (phoneKey && seenPhones.has(phoneKey))) {
+      duplicateCount += 1;
+      continue;
+    }
+    if (contact.email) seenEmails.add(contact.email);
+    if (phoneKey) seenPhones.add(phoneKey);
+    unique.push(contact);
+  }
+
+  const created = unique.length ? await PfePackRegistration.insertMany(unique) : [];
+  res.status(201).json({
+    importedCount: created.length,
+    duplicateCount,
+    registrations: created.map((registration) => serializePfePackRegistration(registration)),
+  });
+});
+
 // GET /api/pfe-pack/registrations : toutes les demandes (Pack PFE et Summer
 // Camp), les plus récentes d'abord. Le tableau de bord filtre par programme.
 export const getPfePackRegistrations = asyncHandler(async (_req, res) => {

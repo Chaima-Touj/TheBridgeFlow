@@ -4,6 +4,7 @@ import { protect, authorize } from "../middleware/auth.middleware.js";
 import { verifyRecaptcha } from "../middleware/recaptcha.middleware.js";
 import {
   createPfePackRegistration,
+  importPfePackRegistrations,
   getPfePackRegistrations,
   getPfePackRegistrationById,
   updatePfePackRegistrationStatus,
@@ -28,6 +29,7 @@ export function verifyRegistrationRecaptcha(req, res, next) {
 }
 
 router.post("/", registrationLimiter, verifyRegistrationRecaptcha, createPfePackRegistration);
+router.post("/import", protect, authorize("admin"), importPfePackRegistrations);
 router.get("/", protect, authorize("admin"), getPfePackRegistrations);
 router.get("/:id", protect, authorize("admin"), getPfePackRegistrationById);
 router.patch("/:id/status", protect, authorize("admin"), updatePfePackRegistrationStatus);
