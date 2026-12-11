@@ -440,12 +440,13 @@
 .appfe-import-program select:focus,
 .appfe-manual-form select:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
 .appfe-import-table-wrap { max-height: min(52vh, 36rem); overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
-.appfe-import-table { width: 100%; min-width: 760px; border-collapse: collapse; }
+.appfe-import-table { width: 100%; min-width: 900px; border-collapse: collapse; }
 .appfe-import-table th,
 .appfe-import-table td { padding: .45rem; border-bottom: 1px solid var(--border); text-align: start; }
 .appfe-import-table th { position: sticky; top: 0; z-index: 1; color: var(--text-secondary); background: var(--bg-card); font-size: .76rem; }
 .appfe-import-table tr:last-child td { border-bottom: 0; }
-.appfe-import-table td input {
+.appfe-import-table td input,
+.appfe-import-table td select {
   width: 100%;
   min-width: 0;
   min-height: 2.3rem;
@@ -457,7 +458,8 @@
   font: inherit;
   font-size: .82rem;
 }
-.appfe-import-table td input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+.appfe-import-table td input:focus,
+.appfe-import-table td select:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
 .appfe-import-table__remove {
   display: grid;
   width: 2.25rem;

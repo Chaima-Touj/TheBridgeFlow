@@ -1,7 +1,9 @@
 const EMAIL_PATTERN = /[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
 const PHONE_PATTERN = /(?:\+?216[\s()./-]*)?\d(?:[\s()./-]*\d){7}/g;
+const PROGRAM_PATTERN = /\s+(summer\s+camp|pfe)\s*$/i;
 const REFERENCE_PATTERN = /\b(?:r[eé]f(?:[eé]rence)?\.?\s*(?:LP\s*)?|LP\s*)\d{5,}\b/gi;
 const CONTINUATION_PATTERN = /\b(?:university|universit[eé]|facult[eé]|faculty|institut|school|campus|r[eé]f|ref|lp|aiesec|cyber|full\s*stack|whatsapp|sesame)\b/i;
+const HEADER_PATTERN = /^(?:nom\s*(?:&|et)\s*pr[ée]nom|name)\s+email\b/i;
 
 const clean = (value) => String(value || "")
   .replace(/\u00a0/g, " ")
@@ -28,6 +30,16 @@ function appendUniversity(contact, value) {
   contact.university = clean([contact.university, addition].filter(Boolean).join(" "));
 }
 
+function splitProgramMarker(value) {
+  const text = String(value || "");
+  const match = text.match(PROGRAM_PATTERN);
+  if (!match) return { text: clean(text), program: "" };
+  return {
+    text: clean(text.slice(0, match.index)),
+    program: match[1].toLowerCase() === "pfe" ? "pfe-pack" : "summer-camp",
+  };
+}
+
 export function parsePfePackContactPages(pages) {
   if (!Array.isArray(pages)) return [];
   const contacts = [];
@@ -35,7 +47,7 @@ export function parsePfePackContactPages(pages) {
   for (const page of pages) {
     for (const rawLine of String(page || "").split(/\r?\n/)) {
       const line = clean(rawLine);
-      if (!line || /^page\s+\d+\b/i.test(line) || /^name\s+email\b/i.test(line)) continue;
+      if (!line || /^page\s+\d+\b/i.test(line) || HEADER_PATTERN.test(line)) continue;
 
       const email = line.match(EMAIL_PATTERN)?.[0] || "";
       const phoneMatch = findPhone(line, email);
@@ -47,12 +59,24 @@ export function parsePfePackContactPages(pages) {
       }
 
       if (!email && !phoneMatch) {
-        if (previous && CONTINUATION_PATTERN.test(line)) {
-          appendUniversity(previous, line);
+        const marker = splitProgramMarker(line);
+        if (!marker.text && marker.program && previous) {
+          previous.program = marker.program;
           continue;
         }
-        if (/^\d{1,4}$/.test(line)) continue;
-        contacts.push({ fullName: line, email: "", phone: "", university: "" });
+        if (previous && CONTINUATION_PATTERN.test(marker.text)) {
+          appendUniversity(previous, marker.text);
+          if (marker.program) previous.program = marker.program;
+          continue;
+        }
+        if (/^\d{1,4}$/.test(marker.text)) continue;
+        contacts.push({
+          fullName: marker.text,
+          email: "",
+          phone: "",
+          university: "",
+          ...(marker.program ? { program: marker.program } : {}),
+        });
         continue;
       }
 
@@ -64,13 +88,15 @@ export function parsePfePackContactPages(pages) {
       let university = line.slice(firstFieldStart);
       if (email) university = university.replace(email, " ");
       if (phoneMatch) university = university.replace(phoneMatch.value, " ");
-      university = clean(university);
+      const marker = splitProgramMarker(university);
+      university = marker.text;
 
       contacts.push({
         fullName,
         email: email.toLowerCase(),
         phone: phoneMatch?.value || "",
         university,
+        ...(marker.program ? { program: marker.program } : {}),
       });
     }
   }
@@ -82,11 +108,13 @@ export function getPfePackContactPdfProblems(contacts) {
   if (!Array.isArray(contacts)) return [];
   return contacts.flatMap((contact, index) => {
     const missing = [];
-    if (String(contact?.fullName || "").trim().split(/\s+/).filter(Boolean).length < 2) missing.push("fullName");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(contact?.email || "").trim())) missing.push("email");
+    const fullName = String(contact?.fullName || "").trim();
+    const email = String(contact?.email || "").trim();
+    const phone = String(contact?.phone || "").trim();
     const phoneDigits = String(contact?.phone || "").replace(/\D/g, "");
-    if (phoneDigits.length < 8 || phoneDigits.length > 15) missing.push("phone");
-    if (!String(contact?.university || "").trim()) missing.push("university");
+    if (!fullName && !email && !phone) missing.push("fullName", "email", "phone");
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) missing.push("email");
+    if (phone && (phoneDigits.length < 6 || phoneDigits.length > 15)) missing.push("phone");
     return missing.length ? [{ index, missing }] : [];
   });
 }

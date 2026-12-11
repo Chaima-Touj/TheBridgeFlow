@@ -30,6 +30,8 @@ export function normalizePfePackImportedContacts(contacts, {
 
   return contacts.map((contact) => {
     if (!contact || typeof contact !== "object" || Array.isArray(contact)) fail("Un contact importé est invalide.");
+    const contactProgram = contact.program === undefined ? program : contact.program;
+    if (!PFE_PACK_PROGRAMS.includes(contactProgram)) fail("Programme invalide.");
     const firstName = readText(contact.firstName, "prénom", 80);
     const lastName = readText(contact.lastName, "nom", 80);
     const fullName = source === "admin-entry"
@@ -58,7 +60,7 @@ export function normalizePfePackImportedContacts(contacts, {
       phone,
       university,
       city,
-      program,
+      program: contactProgram,
       source,
       consentConfirmed: false,
     };

@@ -691,7 +691,7 @@ test("POST /import marks PDF contacts and skips existing and repeated email or p
   }
 });
 
-test("POST /import allows the same contact in a different program", async () => {
+test("POST /import handles mixed programs and deduplicates within each program", async () => {
   let inserted;
   const restoreFind = stubModel("find", () => ({
     select: () => ({
@@ -705,12 +705,16 @@ test("POST /import allows the same contact in a different program", async () => 
   try {
     const result = await run(importPfePackRegistrations, {
       body: {
-        program: "summer-camp",
-        contacts: [{ fullName: "Student Name", email: "student@example.com", phone: "20123456", university: "Sesame" }],
+        contacts: [
+          { fullName: "Student Name", email: "student@example.com", phone: "20123456", university: "Sesame", program: "summer-camp" },
+          { fullName: "Existing PFE", email: "student@example.com", phone: "20123456", program: "pfe-pack" },
+          { fullName: "Duplicate Summer Camp", email: "student@example.com", phone: "20123456", program: "summer-camp" },
+        ],
       },
     });
     assert.equal(result.error, undefined);
     assert.equal(result.body.importedCount, 1);
+    assert.equal(result.body.duplicateCount, 2);
     assert.equal(inserted[0].program, "summer-camp");
   } finally {
     restoreFind();

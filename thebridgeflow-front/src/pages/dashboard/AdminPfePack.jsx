@@ -286,7 +286,8 @@ export default function AdminPfePack() {
       setImportError(ta("importFileTooLarge"));
       return;
     }
-    setImportProgram(program === "summer-camp" ? "summer-camp" : "pfe-pack");
+    const defaultProgram = program === "summer-camp" ? "summer-camp" : "pfe-pack";
+    setImportProgram(defaultProgram);
 
     setImportBusy("reading");
     try {
@@ -313,7 +314,12 @@ export default function AdminPfePack() {
         setImportError(ta("importTooManyContacts", { count: IMPORT_CONTACT_LIMIT }));
         return;
       }
-      setImportContacts(contacts.map((contact) => ({ ...contact, rowId: importRowIdRef.current++ })));
+      setImportContacts(contacts.map((contact) => ({
+        ...contact,
+        program: contact.program || defaultProgram,
+        programDetected: Boolean(contact.program),
+        rowId: importRowIdRef.current++,
+      })));
       setImportModal(true);
     } catch {
       setImportError(ta("importReadError"));
@@ -330,7 +336,9 @@ export default function AdminPfePack() {
 
   const updateImportContact = (index, field, value) => {
     setImportContacts((contacts) => contacts.map((contact, row) => (
-      row === index ? { ...contact, [field]: value } : contact
+      row === index
+        ? { ...contact, [field]: value, ...(field === "program" ? { programDetected: true } : {}) }
+        : contact
     )));
     setImportError("");
   };
@@ -343,6 +351,8 @@ export default function AdminPfePack() {
       email: "",
       phone: "",
       university: "",
+      program: importProgram,
+      programDetected: false,
     }]);
   };
 
@@ -353,7 +363,13 @@ export default function AdminPfePack() {
   const saveImportedContacts = async () => {
     const contacts = importContacts.filter((contact) => (
       contact.fullName.trim() || contact.email.trim() || contact.phone.trim()
-    )).map(({ fullName, email, phone, university }) => ({ fullName, email, phone, university }));
+    )).map(({ fullName, email, phone, university, program: contactProgram }) => ({
+      fullName,
+      email,
+      phone,
+      university,
+      program: contactProgram || importProgram,
+    }));
     if (!contacts.length) {
       setImportError(ta("importNoValidContacts"));
       return;
@@ -372,8 +388,11 @@ export default function AdminPfePack() {
         throw new Error("Invalid import response");
       }
       setRegistrations((current) => [...data.registrations, ...current]);
+      const importedPrograms = new Set(contacts.map((contact) => contact.program || importProgram));
+      const selectedProgram = importedPrograms.size === 1 ? [...importedPrograms][0] : "all";
       setSearchParams((params) => {
-        params.set(PROGRAM_PARAM, importProgram);
+        if (selectedProgram === "all") params.delete(PROGRAM_PARAM);
+        else params.set(PROGRAM_PARAM, selectedProgram);
         return params;
       }, { replace: true });
       setStatus("all");
@@ -1209,8 +1228,17 @@ export default function AdminPfePack() {
             <p className="appfe-import-modal__help">{ta("importHelp")}</p>
             <p className="appfe-import-modal__filename" dir="auto">{importFileName}</p>
             <label className="appfe-import-program">
-              <span>{ta("destinationProgram")}</span>
-              <select value={importProgram} onChange={(event) => setImportProgram(event.target.value)}>
+              <span>{ta("defaultImportProgram")}</span>
+              <select
+                value={importProgram}
+                onChange={(event) => {
+                  const nextProgram = event.target.value;
+                  setImportProgram(nextProgram);
+                  setImportContacts((contacts) => contacts.map((contact) => (
+                    contact.programDetected ? contact : { ...contact, program: nextProgram }
+                  )));
+                }}
+              >
                 {PROGRAM_FILTERS.filter(({ id }) => id !== "all").map(({ id }) => (
                   <option key={id} value={id}>{programLabel(id)}</option>
                 ))}
@@ -1227,6 +1255,7 @@ export default function AdminPfePack() {
                     <th scope="col">{ta("importEmail")}</th>
                     <th scope="col">{ta("importPhone")}</th>
                     <th scope="col">{ta("importUniversity")}</th>
+                    <th scope="col">{ta("destinationProgram")}</th>
                     <th scope="col"><span className="appfe-sr-only">{ta("importActions")}</span></th>
                   </tr>
                 </thead>
@@ -1237,6 +1266,17 @@ export default function AdminPfePack() {
                       <td><input aria-label={`${ta("importEmail")} ${index + 1}`} type="email" maxLength={254} dir="ltr" value={contact.email} onChange={(event) => updateImportContact(index, "email", event.target.value)} /></td>
                       <td><input aria-label={`${ta("importPhone")} ${index + 1}`} type="tel" maxLength={32} dir="ltr" value={contact.phone} onChange={(event) => updateImportContact(index, "phone", event.target.value)} /></td>
                       <td><input aria-label={`${ta("importUniversity")} ${index + 1}`} maxLength={160} value={contact.university} onChange={(event) => updateImportContact(index, "university", event.target.value)} /></td>
+                      <td>
+                        <select
+                          aria-label={`${ta("destinationProgram")} ${index + 1}`}
+                          value={contact.program || importProgram}
+                          onChange={(event) => updateImportContact(index, "program", event.target.value)}
+                        >
+                          {PROGRAM_FILTERS.filter(({ id }) => id !== "all").map(({ id }) => (
+                            <option key={id} value={id}>{programLabel(id)}</option>
+                          ))}
+                        </select>
+                      </td>
                       <td>
                         <button
                           type="button"

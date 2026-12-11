@@ -98,20 +98,32 @@ export const importPfePackRegistrations = asyncHandler(async (req, res) => {
   const program = req.body?.program;
   const contacts = normalizePfePackImportedContacts(req.body?.contacts, { program: program || undefined });
   const existing = await PfePackRegistration.find().select("email phone program").lean();
-  const sameProgram = existing.filter((entry) => normalizePfePackProgram(entry.program) === contacts[0].program);
-  const seenEmails = new Set(sameProgram.map((entry) => String(entry.email || "").trim().toLowerCase()).filter(Boolean));
-  const seenPhones = new Set(sameProgram.map((entry) => normalizedImportPhone(entry.phone)).filter(Boolean));
+  const seenByProgram = new Map();
+  const seenContactsFor = (contactProgram) => {
+    if (!seenByProgram.has(contactProgram)) {
+      seenByProgram.set(contactProgram, { emails: new Set(), phones: new Set() });
+    }
+    return seenByProgram.get(contactProgram);
+  };
+  for (const entry of existing) {
+    const seen = seenContactsFor(normalizePfePackProgram(entry.program));
+    const email = String(entry.email || "").trim().toLowerCase();
+    const phone = normalizedImportPhone(entry.phone);
+    if (email) seen.emails.add(email);
+    if (phone) seen.phones.add(phone);
+  }
   const unique = [];
   let duplicateCount = 0;
 
   for (const contact of contacts) {
+    const seen = seenContactsFor(contact.program);
     const phoneKey = normalizedImportPhone(contact.phone);
-    if ((contact.email && seenEmails.has(contact.email)) || (phoneKey && seenPhones.has(phoneKey))) {
+    if ((contact.email && seen.emails.has(contact.email)) || (phoneKey && seen.phones.has(phoneKey))) {
       duplicateCount += 1;
       continue;
     }
-    if (contact.email) seenEmails.add(contact.email);
-    if (phoneKey) seenPhones.add(phoneKey);
+    if (contact.email) seen.emails.add(contact.email);
+    if (phoneKey) seen.phones.add(phoneKey);
     unique.push(contact);
   }
 
