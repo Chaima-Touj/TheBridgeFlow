@@ -56,6 +56,7 @@ test("routes: static pages are case-insensitive, aliases point to their target",
   assert.deepEqual(matchSeoRoute("/Pack-PFE/"), { kind: "pfePack", staticPath: "/pack-pfe", path: "/Pack-PFE" });
   assert.deepEqual(matchSeoRoute("/conditions"), { kind: "terms", staticPath: "/cgu", alias: true, path: "/conditions" });
   assert.deepEqual(matchSeoRoute("/faq"), { kind: "home", staticPath: "/", alias: true, path: "/faq" });
+  assert.deepEqual(matchSeoRoute("/offres"), { kind: "offers", staticPath: "/offers", alias: true, path: "/offres" });
   assert.deepEqual(matchSeoRoute("/ceremonie/archives"), { kind: "ceremonyArchives", staticPath: "/ceremonie/archives", path: "/ceremonie/archives" });
   assert.deepEqual(matchSeoRoute("/index.html"), { kind: "default", path: "/index.html" });
 });

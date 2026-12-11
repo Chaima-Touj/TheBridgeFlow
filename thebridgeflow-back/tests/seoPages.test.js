@@ -211,6 +211,11 @@ test("offers: French translation like localizeOffer, React title formula, no com
   assert.match(list.main, /<p>216 offres disponibles<\/p>/);
   assert.equal(nodeOf(list, "ItemList").itemListElement[0].name, offer.translations.fr.title);
   assert.doesNotMatch(both(list), /BeeCoders|Qantra/);
+
+  const frenchList = build("/offres", { offers: [], offerTotal: 216 });
+  assert.equal(frenchList.title, list.title);
+  assert.equal(frenchList.canonicalPath, "/offers");
+  assert.match(renderHeadHtml(frenchList, { siteUrl: SITE }), /<link rel="canonical" href="https:\/\/9antra\.tn\/offers"/);
 });
 
 const event = {

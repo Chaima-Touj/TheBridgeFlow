@@ -77,7 +77,7 @@ export const STATIC_ROUTES = Object.freeze({
 });
 
 // Redirections de l'application (<Navigate>) : même page que la cible.
-const ALIASES = Object.freeze({ "/conditions": "/cgu", "/faq": "/" });
+const ALIASES = Object.freeze({ "/conditions": "/cgu", "/faq": "/", "/offres": "/offers" });
 
 // Pages de compte ou de prévisualisation : jamais indexées.
 const PRIVATE_STATIC = Object.freeze({
