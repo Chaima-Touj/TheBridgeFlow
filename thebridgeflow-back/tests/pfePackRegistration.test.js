@@ -5,8 +5,8 @@ import { validatePfePackRegistration } from "../utils/validatePfePackRegistratio
 import { normalizePfePackImportedContacts } from "../utils/pfePackImport.js";
 import PfePackRegistration from "../models/pfePackRegistration.model.js";
 import {
-  createPfePackRegistration, getPfePackRegistrations, importPfePackRegistrations, serializePfePackRegistration, updatePfePackRegistrationStatus,
-  getPfePackRegistrationById, schedulePfePackCallback,
+  createPfePackRegistration, createAdminPfePackRegistration, getPfePackRegistrations, importPfePackRegistrations, serializePfePackRegistration, updatePfePackRegistrationStatus,
+  getPfePackRegistrationById, schedulePfePackCallback, updateAdminPfePackRegistration,
 } from "../controllers/pfePackRegistration.controller.js";
 
 const validInput = {
@@ -137,9 +137,12 @@ test("imported contacts allow missing fields without inventing consent or applic
   ]);
   assert.deepEqual(contact, {
     fullName: "",
+    firstName: "",
+    lastName: "",
     email: "hana@sesame.com.tn",
     phone: "",
     university: "Sesame University",
+    city: "",
     program: "pfe-pack",
     source: "pdf-import",
     consentConfirmed: false,
@@ -161,6 +164,43 @@ test("imported contacts require a usable identifier and valid field values", () 
   ]) {
     assert.throws(() => normalizePfePackImportedContacts(contacts), { statusCode: 400 });
   }
+});
+
+test("manual admin entries require name, email, phone and university without inventing consent", async () => {
+  const [contact] = normalizePfePackImportedContacts([{
+    firstName: "Hana",
+    lastName: "Bouyacha",
+    email: "HANA@SESAME.COM.TN",
+    phone: "+216 20 123 456",
+    university: "Sesame University",
+    city: "Tunis",
+  }], { source: "admin-entry" });
+  assert.equal(contact.source, "admin-entry");
+  assert.equal(contact.fullName, "Hana Bouyacha");
+  assert.equal(contact.consentConfirmed, false);
+  assert.equal(contact.city, "Tunis");
+  await new PfePackRegistration(contact).validate();
+  const summerCamp = normalizePfePackImportedContacts([{
+    firstName: "Hana",
+    lastName: "Bouyacha",
+    email: "hana@example.com",
+    phone: "20123456",
+    university: "Sesame",
+  }], { source: "admin-entry", program: "summer-camp" });
+  assert.equal(summerCamp[0].program, "summer-camp");
+
+  for (const field of ["firstName", "lastName", "email", "phone", "university"]) {
+    const invalid = { ...contact, [field]: "" };
+    assert.throws(
+      () => normalizePfePackImportedContacts([invalid], { source: "admin-entry" }),
+      { statusCode: 400 },
+      field,
+    );
+  }
+  assert.throws(
+    () => normalizePfePackImportedContacts([{ fullName: "Student", email: "", phone: "" }], { program: "unknown" }),
+    { statusCode: 400 },
+  );
 });
 
 /* ── Suivi des demandes (statut) ─────────────────────────────────────────── */
@@ -298,7 +338,7 @@ function stubModel(method, implementation) {
   PfePackRegistration[method] = implementation;
   return () => { PfePackRegistration[method] = original; };
 }
-const query = (result) => ({ populate: () => query(result), lean: async () => result });
+const query = (result) => ({ populate: () => query(result), select: () => query(result), lean: async () => result });
 
 test("PATCH /:id/status rejects a bad id or an unknown status before touching the database", async () => {
   let calls = 0;
@@ -617,6 +657,7 @@ test("POST /import marks PDF contacts and skips existing and repeated email or p
       createdAt: new Date(`2026-12-0${index + 1}T10:00:00Z`),
     }));
   });
+
   try {
     const result = await run(importPfePackRegistrations, {
       body: {
@@ -643,5 +684,200 @@ test("POST /import marks PDF contacts and skips existing and repeated email or p
   } finally {
     restoreFind();
     restoreInsertMany();
+  }
+});
+
+test("POST /import allows the same contact in a different program", async () => {
+  let inserted;
+  const restoreFind = stubModel("find", () => ({
+    select: () => ({
+      lean: async () => [{ email: "student@example.com", phone: "20123456", program: "pfe-pack" }],
+    }),
+  }));
+  const restoreInsertMany = stubModel("insertMany", async (contacts) => {
+    inserted = contacts;
+    return contacts.map((contact) => ({ ...contact, _id: new mongoose.Types.ObjectId(), createdAt: new Date() }));
+  });
+  try {
+    const result = await run(importPfePackRegistrations, {
+      body: {
+        program: "summer-camp",
+        contacts: [{ fullName: "Student Name", email: "student@example.com", phone: "20123456", university: "Sesame" }],
+      },
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.body.importedCount, 1);
+    assert.equal(inserted[0].program, "summer-camp");
+  } finally {
+    restoreFind();
+    restoreInsertMany();
+  }
+});
+
+test("POST /manual creates a PFE Pack entry and rejects duplicate contact details", async () => {
+  let inserted;
+  const restoreFind = stubModel("find", () => ({
+    select: () => ({ lean: async () => [] }),
+  }));
+  const restoreCreate = stubModel("create", async (contacts) => {
+    inserted = contacts;
+    return contacts.map((contact) => ({
+      ...contact,
+      _id: new mongoose.Types.ObjectId(),
+      createdAt: new Date("2026-12-11T10:00:00Z"),
+    }));
+  });
+  try {
+    const result = await run(createAdminPfePackRegistration, {
+      body: {
+        firstName: "Hana",
+        lastName: "Bouyacha",
+        email: "HANA@SESAME.COM.TN",
+        phone: "+216 20 123 456",
+        university: "Sesame University",
+      },
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.statusCode, 201);
+    assert.equal(inserted[0].source, "admin-entry");
+    assert.equal(inserted[0].program, "pfe-pack");
+    assert.equal(inserted[0].email, "hana@sesame.com.tn");
+    assert.equal(inserted[0].consentConfirmed, false);
+    assert.equal(result.body.registration.source, "admin-entry");
+  } finally {
+    restoreFind();
+    restoreCreate();
+  }
+
+  const restoreDuplicateFind = stubModel("find", () => ({
+    select: () => ({ lean: async () => [{ email: "hana@sesame.com.tn", phone: "" }] }),
+  }));
+  try {
+    const duplicate = await run(createAdminPfePackRegistration, {
+      body: {
+        firstName: "Hana",
+        lastName: "Bouyacha",
+        email: "hana@sesame.com.tn",
+        phone: "+216 20 123 456",
+        university: "Sesame University",
+      },
+    });
+    assert.equal(duplicate.error.statusCode, 409);
+  } finally {
+    restoreDuplicateFind();
+  }
+
+  let summerCampInserted;
+  const restoreSummerCampFind = stubModel("find", () => ({
+    select: () => ({ lean: async () => [{ email: "hana@sesame.com.tn", phone: "+216 20 123 456", program: "pfe-pack" }] }),
+  }));
+  const restoreSummerCampCreate = stubModel("create", async (contacts) => {
+    summerCampInserted = contacts;
+    return contacts.map((contact) => ({ ...contact, _id: new mongoose.Types.ObjectId(), createdAt: new Date() }));
+  });
+  try {
+    const result = await run(createAdminPfePackRegistration, {
+      body: {
+        firstName: "Hana",
+        lastName: "Bouyacha",
+        email: "hana@sesame.com.tn",
+        phone: "+216 20 123 456",
+        university: "Sesame University",
+        program: "summer-camp",
+      },
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.body.registration.program, "summer-camp");
+    assert.equal(summerCampInserted[0].program, "summer-camp");
+  } finally {
+    restoreSummerCampFind();
+    restoreSummerCampCreate();
+  }
+});
+
+test("PATCH /:id/contact updates PDF and manual entries without changing tracking or consent", async () => {
+  for (const source of ["pdf-import", "admin-entry"]) {
+    let update;
+    const restoreCurrent = stubModel("findById", () => query({ source, program: "summer-camp" }));
+    const restoreFind = stubModel("find", () => ({
+      select: () => ({
+        lean: async () => [{
+          _id: registrationId,
+          email: "old@example.com",
+          phone: "20111111",
+          program: "summer-camp",
+        }],
+      }),
+    }));
+    const restoreUpdate = stubModel("findByIdAndUpdate", (id, changes, options) => {
+      update = { id, changes, options };
+      return query({
+        ...storedRegistration,
+        ...changes.$set,
+        source,
+        status: "contacted",
+        consentConfirmed: false,
+      });
+    });
+    try {
+      const result = await run(updateAdminPfePackRegistration, {
+        params: { id: registrationId.toString() },
+        body: {
+          fullName: "  Hana Bouyacha ",
+          email: "HANA@SESAME.COM.TN",
+          phone: "+216 20 123 456",
+          university: "Sesame University",
+          city: "Tunis",
+          program: "summer-camp",
+        },
+      });
+      assert.equal(result.error, undefined);
+      assert.equal(result.body.registration.source, source);
+      assert.equal(result.body.registration.fullName, "Hana Bouyacha");
+      assert.equal(result.body.registration.email, "hana@sesame.com.tn");
+      assert.equal(result.body.registration.program, "summer-camp");
+      assert.equal(result.body.registration.status, "contacted");
+      assert.equal(update.changes.$set.university, "Sesame University");
+      assert.equal(update.changes.$set.firstName, "Hana");
+      assert.equal(update.changes.$set.lastName, "Bouyacha");
+      assert.equal("status" in update.changes.$set, false);
+      assert.equal("consentConfirmed" in update.changes.$set, false);
+      assert.deepEqual(update.options, { returnDocument: "after", runValidators: true });
+    } finally {
+      restoreCurrent();
+      restoreFind();
+      restoreUpdate();
+    }
+  }
+});
+
+test("PATCH /:id/contact rejects public-form records and duplicate details", async () => {
+  let duplicateChecks = 0;
+  let source = "form";
+  const restoreCurrent = stubModel("findById", () => query({ source, program: "pfe-pack" }));
+  const restoreFind = stubModel("find", () => {
+    duplicateChecks += 1;
+    return { select: () => ({ lean: async () => [{ _id: new mongoose.Types.ObjectId(), email: "new@example.com", phone: "", program: "pfe-pack" }] }) };
+  });
+  const restoreUpdate = stubModel("findByIdAndUpdate", () => { throw new Error("Should not update"); });
+  try {
+    const formRecord = await run(updateAdminPfePackRegistration, {
+      params: { id: registrationId.toString() },
+      body: { fullName: "Student", email: "new@example.com", phone: "20123456", university: "University" },
+    });
+    assert.equal(formRecord.error.statusCode, 403);
+    assert.equal(duplicateChecks, 0);
+
+    source = "pdf-import";
+    const duplicate = await run(updateAdminPfePackRegistration, {
+      params: { id: registrationId.toString() },
+      body: { fullName: "Student", email: "new@example.com", phone: "20123456", university: "University" },
+    });
+    assert.equal(duplicate.error.statusCode, 409);
+    assert.equal(duplicateChecks, 1);
+  } finally {
+    restoreCurrent();
+    restoreFind();
+    restoreUpdate();
   }
 });

@@ -77,3 +77,16 @@ export function parsePfePackContactPages(pages) {
 
   return contacts.filter((contact) => contact.fullName || contact.email || contact.phone);
 }
+
+export function getPfePackContactPdfProblems(contacts) {
+  if (!Array.isArray(contacts)) return [];
+  return contacts.flatMap((contact, index) => {
+    const missing = [];
+    if (String(contact?.fullName || "").trim().split(/\s+/).filter(Boolean).length < 2) missing.push("fullName");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(contact?.email || "").trim())) missing.push("email");
+    const phoneDigits = String(contact?.phone || "").replace(/\D/g, "");
+    if (phoneDigits.length < 8 || phoneDigits.length > 15) missing.push("phone");
+    if (!String(contact?.university || "").trim()) missing.push("university");
+    return missing.length ? [{ index, missing }] : [];
+  });
+}

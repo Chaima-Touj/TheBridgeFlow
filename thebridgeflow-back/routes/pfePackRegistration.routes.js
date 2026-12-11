@@ -5,8 +5,10 @@ import { verifyRecaptcha } from "../middleware/recaptcha.middleware.js";
 import {
   createPfePackRegistration,
   importPfePackRegistrations,
+  createAdminPfePackRegistration,
   getPfePackRegistrations,
   getPfePackRegistrationById,
+  updateAdminPfePackRegistration,
   updatePfePackRegistrationStatus,
   schedulePfePackCallback,
 } from "../controllers/pfePackRegistration.controller.js";
@@ -30,7 +32,9 @@ export function verifyRegistrationRecaptcha(req, res, next) {
 
 router.post("/", registrationLimiter, verifyRegistrationRecaptcha, createPfePackRegistration);
 router.post("/import", protect, authorize("admin"), importPfePackRegistrations);
+router.post("/manual", protect, authorize("admin"), createAdminPfePackRegistration);
 router.get("/", protect, authorize("admin"), getPfePackRegistrations);
+router.patch("/:id/contact", protect, authorize("admin"), updateAdminPfePackRegistration);
 router.get("/:id", protect, authorize("admin"), getPfePackRegistrationById);
 router.patch("/:id/status", protect, authorize("admin"), updatePfePackRegistrationStatus);
 router.patch("/:id/callback", protect, authorize("admin"), schedulePfePackCallback);

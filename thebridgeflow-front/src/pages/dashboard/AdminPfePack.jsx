@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Building2, CalendarClock, CircleAlert, CircleCheck, Code2, Download, FileUp, Inbox, Laptop, Layers, LoaderCircle, Mail, MapPin,
-  MapPinned, Phone, RefreshCw, School, Search, SearchX, Sun, Trash2, UserRound, X,
+  MapPinned, Pencil, Phone, RefreshCw, School, Search, SearchX, Sun, Trash2, UserPlus, UserRound, X,
 } from "lucide-react";
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import BreakableEmail from "../../components/common/BreakableEmail.jsx";
@@ -12,7 +12,7 @@ import { RequestStatusBadge, RequestStatusFilter, RequestStatusPicker } from "..
 import { pfePackService } from "../../services/pfePack.service.js";
 import { buildPfePackEmailsPdf } from "../../utils/exportPfePackEmails.js";
 import { extractPdfText } from "../../utils/pdfText.js";
-import { parsePfePackContactPages } from "../../utils/pfePackContactPdf.js";
+import { getPfePackContactPdfProblems, parsePfePackContactPages } from "../../utils/pfePackContactPdf.js";
 import {
   applyStatusUpdate, countByProgram, countByStatus, filterRegistrations, groupTechnologies, initials, mailtoHref,
   normalizeProgramFilter, programOf, registrationName, registrationStatus, telHref,
@@ -105,6 +105,15 @@ export default function AdminPfePack() {
   const [importError, setImportError] = useState("");
   const [importResult, setImportResult] = useState("");
   const [importFileName, setImportFileName] = useState("");
+  const [importProgram, setImportProgram] = useState("pfe-pack");
+  const [manualDialog, setManualDialog] = useState(false);
+  const [manualForm, setManualForm] = useState({ firstName: "", lastName: "", email: "", phone: "", university: "", city: "", program: "pfe-pack" });
+  const [manualError, setManualError] = useState("");
+  const [manualBusy, setManualBusy] = useState(false);
+  const [editDialog, setEditDialog] = useState(false);
+  const [editForm, setEditForm] = useState({ fullName: "", email: "", phone: "", university: "", city: "", program: "pfe-pack" });
+  const [editError, setEditError] = useState("");
+  const [editBusy, setEditBusy] = useState(false);
   const callbackToday = getZonedDateTimeInputs(new Date(), CALLBACK_TIME_ZONE);
   const callbackMaxDate = getZonedDateTimeInputs(new Date(Date.now() + 48 * 60 * 60_000), CALLBACK_TIME_ZONE).date;
   const listRef = useRef(null);
@@ -249,6 +258,19 @@ export default function AdminPfePack() {
     doc.save(filename);
   };
 
+  const formatImportProblems = (problems) => {
+    const fieldKeys = {
+      fullName: "importName",
+      email: "importEmail",
+      phone: "importPhone",
+      university: "importUniversity",
+    };
+    const fields = [...new Set(problems.flatMap((problem) => problem.missing))]
+      .map((field) => ta(fieldKeys[field]))
+      .join(", ");
+    return ta("importUnstructured", { rows: problems.length, fields });
+  };
+
   const chooseImportPdf = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -264,6 +286,7 @@ export default function AdminPfePack() {
       setImportError(ta("importFileTooLarge"));
       return;
     }
+    setImportProgram(program === "summer-camp" ? "summer-camp" : "pfe-pack");
 
     setImportBusy("reading");
     try {
@@ -279,6 +302,11 @@ export default function AdminPfePack() {
       const contacts = parsePfePackContactPages(extracted.pages);
       if (!contacts.length) {
         setImportError(ta("importNoContacts"));
+        return;
+      }
+      const problems = getPfePackContactPdfProblems(contacts);
+      if (problems.length) {
+        setImportError(formatImportProblems(problems));
         return;
       }
       if (contacts.length > IMPORT_CONTACT_LIMIT) {
@@ -330,17 +358,22 @@ export default function AdminPfePack() {
       setImportError(ta("importNoValidContacts"));
       return;
     }
+    const incompleteRows = getPfePackContactPdfProblems(contacts);
+    if (incompleteRows.length) {
+      setImportError(formatImportProblems(incompleteRows));
+      return;
+    }
 
     setImportBusy("saving");
     setImportError("");
     try {
-      const { data } = await pfePackService.importContacts(contacts);
+      const { data } = await pfePackService.importContacts(contacts, importProgram);
       if (!Array.isArray(data?.registrations) || !Number.isInteger(data.importedCount) || !Number.isInteger(data.duplicateCount)) {
         throw new Error("Invalid import response");
       }
       setRegistrations((current) => [...data.registrations, ...current]);
       setSearchParams((params) => {
-        params.set(PROGRAM_PARAM, "pfe-pack");
+        params.set(PROGRAM_PARAM, importProgram);
         return params;
       }, { replace: true });
       setStatus("all");
@@ -364,6 +397,114 @@ export default function AdminPfePack() {
   const validImportCount = importContacts.filter((contact) => (
     contact.fullName.trim() || contact.email.trim() || contact.phone.trim()
   )).length;
+
+  const openManualDialog = () => {
+    setManualForm({
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      university: "",
+      city: "",
+      program: program === "summer-camp" ? "summer-camp" : "pfe-pack",
+    });
+    setManualError("");
+    setImportError("");
+    setImportResult("");
+    setManualDialog(true);
+  };
+
+  const closeManualDialog = () => {
+    if (manualBusy) return;
+    setManualDialog(false);
+    setManualError("");
+  };
+
+  const saveManualRegistration = async (event) => {
+    event.preventDefault();
+    if (manualBusy) return;
+    setManualBusy(true);
+    setManualError("");
+    try {
+      const { data } = await pfePackService.addManualRegistration({
+        ...manualForm,
+        firstName: manualForm.firstName.trim(),
+        lastName: manualForm.lastName.trim(),
+        email: manualForm.email.trim(),
+        phone: manualForm.phone.trim(),
+        university: manualForm.university.trim(),
+        city: manualForm.city.trim(),
+      });
+      if (!data?.registration?._id) throw new Error("Invalid manual registration response");
+      setRegistrations((current) => [data.registration, ...current]);
+      setSearchParams((params) => {
+        params.set(PROGRAM_PARAM, manualForm.program);
+        return params;
+      }, { replace: true });
+      setStatus("all");
+      setSearch("");
+      setActiveId(data.registration._id);
+      setDetails(null);
+      setDetailError(null);
+      setImportResult(ta("manualComplete"));
+      setManualDialog(false);
+    } catch (requestError) {
+      setManualError(requestError.response?.data?.message || ta("manualSaveError"));
+    } finally {
+      setManualBusy(false);
+    }
+  };
+
+  const openEditDialog = (registration) => {
+    setEditForm({
+      fullName: registration.fullName || [registration.firstName, registration.lastName].filter(Boolean).join(" "),
+      email: registration.email || "",
+      phone: registration.phone || "",
+      university: registration.university || "",
+      city: registration.city || "",
+      program: programOf(registration),
+    });
+    setEditError("");
+    setEditDialog(true);
+  };
+
+  const closeEditDialog = () => {
+    if (editBusy) return;
+    setEditDialog(false);
+    setEditError("");
+  };
+
+  const saveEditedRegistration = async (event) => {
+    event.preventDefault();
+    if (editBusy || !selected?._id) return;
+    setEditBusy(true);
+    setEditError("");
+    try {
+      const { data } = await pfePackService.updateAdminRegistration(selected._id, {
+        ...editForm,
+        fullName: editForm.fullName.trim(),
+        email: editForm.email.trim(),
+        phone: editForm.phone.trim(),
+        university: editForm.university.trim(),
+        city: editForm.city.trim(),
+      });
+      if (!data?.registration?._id) throw new Error("Invalid edit registration response");
+      setRegistrations((current) => current.map((registration) => (
+        registration._id === data.registration._id ? data.registration : registration
+      )));
+      setDetails((current) => (
+        current?._id === data.registration._id ? { ...current, ...data.registration } : current
+      ));
+      setImportResult(ta("editComplete"));
+      setEditDialog(false);
+    } catch (requestError) {
+      setEditError(requestError.response?.status === 409
+        ? ta("editDuplicateError")
+        : requestError.response?.data?.message || ta("editSaveError"));
+    } finally {
+      setEditBusy(false);
+    }
+  };
 
   const changeProgram = (next) => {
     if (next === program) return;
@@ -687,6 +828,7 @@ export default function AdminPfePack() {
             <div className="appfe-detail__meta">
               {programTag(selected)}
               {selected.source === "pdf-import" && <span className="appfe-imported-tag">{ta("pdfImported")}</span>}
+              {selected.source === "admin-entry" && <span className="appfe-imported-tag">{ta("manualSource")}</span>}
               <RequestStatusBadge status={selected.status} />
               <span className="appfe-detail__received">
                 <CalendarClock size={14} aria-hidden="true" />
@@ -700,6 +842,12 @@ export default function AdminPfePack() {
         </header>
 
         <div className="appfe-detail__actions">
+          {["pdf-import", "admin-entry"].includes(selected.source) && (
+            <button type="button" className="btn btn-ghost appfe-btn" onClick={() => openEditDialog(selected)}>
+              <Pencil size={16} aria-hidden="true" />
+              {ta("editStudent")}
+            </button>
+          )}
           {selected.email && (
             <a className="btn btn-ghost appfe-btn" href={mailtoHref(selected.email)}><Mail size={16} aria-hidden="true" />{ta("sendEmail")}</a>
           )}
@@ -825,6 +973,10 @@ export default function AdminPfePack() {
               ))}
             </div>
             <div className="appfe-toolbar__actions">
+              <button type="button" className="btn btn-ghost appfe-btn" onClick={openManualDialog} disabled={loading}>
+                <UserPlus size={16} aria-hidden="true" />
+                {ta("manualAdd")}
+              </button>
               <input
                 ref={importFileRef}
                 className="appfe-sr-only"
@@ -1056,6 +1208,14 @@ export default function AdminPfePack() {
           >
             <p className="appfe-import-modal__help">{ta("importHelp")}</p>
             <p className="appfe-import-modal__filename" dir="auto">{importFileName}</p>
+            <label className="appfe-import-program">
+              <span>{ta("destinationProgram")}</span>
+              <select value={importProgram} onChange={(event) => setImportProgram(event.target.value)}>
+                {PROGRAM_FILTERS.filter(({ id }) => id !== "all").map(({ id }) => (
+                  <option key={id} value={id}>{programLabel(id)}</option>
+                ))}
+              </select>
+            </label>
             <p className="appfe-import-modal__count" aria-live="polite">
               {ta("importCount", { count: validImportCount })}
             </p>
@@ -1117,6 +1277,214 @@ export default function AdminPfePack() {
                 {importBusy === "saving" ? ta("importSaving") : ta("importSave", { count: validImportCount })}
               </button>
             </div>
+          </Modal>
+        )}
+
+        {manualDialog && (
+          <Modal
+            title={ta("manualTitle")}
+            titleIcon={<UserPlus size={18} aria-hidden="true" />}
+            onClose={closeManualDialog}
+            maxWidth={620}
+            className="appfe-manual-modal"
+          >
+            <p className="appfe-manual-modal__help">{ta("manualHelp")}</p>
+            <form onSubmit={saveManualRegistration} className="appfe-manual-form">
+              <label>
+                <span>{ta("manualFirstName")} <span aria-hidden="true">*</span></span>
+                <input
+                  type="text"
+                  autoComplete="given-name"
+                  maxLength={80}
+                  required
+                  value={manualForm.firstName}
+                  onChange={(event) => { setManualForm((form) => ({ ...form, firstName: event.target.value })); setManualError(""); }}
+                />
+              </label>
+              <label>
+                <span>{ta("manualLastName")} <span aria-hidden="true">*</span></span>
+                <input
+                  type="text"
+                  autoComplete="family-name"
+                  maxLength={80}
+                  required
+                  value={manualForm.lastName}
+                  onChange={(event) => { setManualForm((form) => ({ ...form, lastName: event.target.value })); setManualError(""); }}
+                />
+              </label>
+              <label>
+                <span>{ta("importEmail")} <span aria-hidden="true">*</span></span>
+                <input
+                  type="email"
+                  autoComplete="email"
+                  dir="ltr"
+                  maxLength={254}
+                  required
+                  value={manualForm.email}
+                  onChange={(event) => { setManualForm((form) => ({ ...form, email: event.target.value })); setManualError(""); }}
+                />
+              </label>
+              <label>
+                <span>{ta("importPhone")} <span aria-hidden="true">*</span></span>
+                <input
+                  type="tel"
+                  autoComplete="tel"
+                  dir="ltr"
+                  maxLength={32}
+                  required
+                  value={manualForm.phone}
+                  onChange={(event) => { setManualForm((form) => ({ ...form, phone: event.target.value })); setManualError(""); }}
+                />
+              </label>
+              <label>
+                <span>{ta("importUniversity")} <span aria-hidden="true">*</span></span>
+                <input
+                  type="text"
+                  autoComplete="organization"
+                  maxLength={160}
+                  required
+                  value={manualForm.university}
+                  onChange={(event) => { setManualForm((form) => ({ ...form, university: event.target.value })); setManualError(""); }}
+                />
+              </label>
+              <label>
+                <span>{ta("destinationProgram")} <span aria-hidden="true">*</span></span>
+                <select
+                  required
+                  value={manualForm.program}
+                  onChange={(event) => { setManualForm((form) => ({ ...form, program: event.target.value })); setManualError(""); }}
+                >
+                  {PROGRAM_FILTERS.filter(({ id }) => id !== "all").map(({ id }) => (
+                    <option key={id} value={id}>{programLabel(id)}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span>{ta("city")}</span>
+                <input
+                  type="text"
+                  maxLength={100}
+                  value={manualForm.city}
+                  onChange={(event) => { setManualForm((form) => ({ ...form, city: event.target.value })); setManualError(""); }}
+                />
+              </label>
+              <p className="appfe-manual-modal__notice">{ta("manualConsentNotice")}</p>
+              {manualError && (
+                <p className="appfe-feedback appfe-feedback--error" role="alert">
+                  <CircleAlert size={16} aria-hidden="true" />
+                  <span>{manualError}</span>
+                </p>
+              )}
+              <div className="appfe-import-modal__footer">
+                <button type="button" className="btn btn-ghost appfe-btn" onClick={closeManualDialog} disabled={manualBusy}>
+                  {ta("callbackCancel")}
+                </button>
+                <button type="submit" className="btn btn-primary appfe-btn" disabled={manualBusy}>
+                  {manualBusy
+                    ? <LoaderCircle className="appfe-spin" size={16} aria-hidden="true" />
+                    : <CircleCheck size={16} aria-hidden="true" />}
+                  {manualBusy ? ta("manualSaving") : ta("manualSave")}
+                </button>
+              </div>
+            </form>
+          </Modal>
+        )}
+
+        {editDialog && (
+          <Modal
+            title={ta("editTitle")}
+            titleIcon={<Pencil size={18} aria-hidden="true" />}
+            onClose={closeEditDialog}
+            maxWidth={620}
+            className="appfe-manual-modal"
+          >
+            <p className="appfe-manual-modal__help">{ta("editHelp")}</p>
+            <form onSubmit={saveEditedRegistration} className="appfe-manual-form">
+              <label>
+                <span>{ta("importName")} <span aria-hidden="true">*</span></span>
+                <input
+                  type="text"
+                  autoComplete="name"
+                  maxLength={161}
+                  required
+                  value={editForm.fullName}
+                  onChange={(event) => { setEditForm((form) => ({ ...form, fullName: event.target.value })); setEditError(""); }}
+                />
+              </label>
+              <label>
+                <span>{ta("importEmail")} <span aria-hidden="true">*</span></span>
+                <input
+                  type="email"
+                  autoComplete="email"
+                  dir="ltr"
+                  maxLength={254}
+                  required
+                  value={editForm.email}
+                  onChange={(event) => { setEditForm((form) => ({ ...form, email: event.target.value })); setEditError(""); }}
+                />
+              </label>
+              <label>
+                <span>{ta("importPhone")} <span aria-hidden="true">*</span></span>
+                <input
+                  type="tel"
+                  autoComplete="tel"
+                  dir="ltr"
+                  maxLength={32}
+                  required
+                  value={editForm.phone}
+                  onChange={(event) => { setEditForm((form) => ({ ...form, phone: event.target.value })); setEditError(""); }}
+                />
+              </label>
+              <label>
+                <span>{ta("importUniversity")} <span aria-hidden="true">*</span></span>
+                <input
+                  type="text"
+                  autoComplete="organization"
+                  maxLength={160}
+                  required
+                  value={editForm.university}
+                  onChange={(event) => { setEditForm((form) => ({ ...form, university: event.target.value })); setEditError(""); }}
+                />
+              </label>
+              <label>
+                <span>{ta("destinationProgram")} <span aria-hidden="true">*</span></span>
+                <select
+                  required
+                  value={editForm.program}
+                  onChange={(event) => { setEditForm((form) => ({ ...form, program: event.target.value })); setEditError(""); }}
+                >
+                  {PROGRAM_FILTERS.filter(({ id }) => id !== "all").map(({ id }) => (
+                    <option key={id} value={id}>{programLabel(id)}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span>{ta("city")}</span>
+                <input
+                  type="text"
+                  maxLength={100}
+                  value={editForm.city}
+                  onChange={(event) => { setEditForm((form) => ({ ...form, city: event.target.value })); setEditError(""); }}
+                />
+              </label>
+              {editError && (
+                <p className="appfe-feedback appfe-feedback--error" role="alert">
+                  <CircleAlert size={16} aria-hidden="true" />
+                  <span>{editError}</span>
+                </p>
+              )}
+              <div className="appfe-import-modal__footer">
+                <button type="button" className="btn btn-ghost appfe-btn" onClick={closeEditDialog} disabled={editBusy}>
+                  {ta("callbackCancel")}
+                </button>
+                <button type="submit" className="btn btn-primary appfe-btn" disabled={editBusy}>
+                  {editBusy
+                    ? <LoaderCircle className="appfe-spin" size={16} aria-hidden="true" />
+                    : <CircleCheck size={16} aria-hidden="true" />}
+                  {editBusy ? ta("editSaving") : ta("editSave")}
+                </button>
+              </div>
+            </form>
           </Modal>
         )}
       </div>

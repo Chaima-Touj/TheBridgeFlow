@@ -425,6 +425,20 @@
 .appfe-import-modal__count { margin: 0; color: var(--text-secondary); font-size: .85rem; line-height: 1.5; }
 .appfe-import-modal__filename { color: var(--text-muted); overflow-wrap: anywhere; }
 .appfe-import-modal__count { color: var(--text); font-weight: 700; }
+.appfe-import-program { display: grid; max-width: 24rem; gap: .35rem; color: var(--text); font-size: .83rem; font-weight: 650; }
+.appfe-import-program select,
+.appfe-manual-form select {
+  width: 100%;
+  min-height: 2.45rem;
+  padding: .5rem .7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  background: var(--bg);
+  font: inherit;
+}
+.appfe-import-program select:focus,
+.appfe-manual-form select:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
 .appfe-import-table-wrap { max-height: min(52vh, 36rem); overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .appfe-import-table { width: 100%; min-width: 760px; border-collapse: collapse; }
 .appfe-import-table th,
@@ -458,6 +472,28 @@
 .appfe-import-table__remove:hover { color: #b91c1c; border-color: #fca5a5; }
 .appfe-import-modal__footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; }
 .appfe-import-modal__footer .appfe-btn { min-width: 8rem; }
+.appfe-manual-modal .modal-body { display: grid; gap: .8rem; }
+.appfe-manual-modal__help,
+.appfe-manual-modal__notice { margin: 0; color: var(--text-secondary); font-size: .84rem; line-height: 1.5; }
+.appfe-manual-modal__notice { padding: .65rem .75rem; border-radius: 6px; background: var(--bg); }
+.appfe-manual-form { display: grid; gap: .75rem; }
+.appfe-manual-form > label { display: grid; gap: .35rem; color: var(--text); font-size: .83rem; font-weight: 650; }
+.appfe-manual-form > label > span > span { color: #dc2626; }
+.appfe-manual-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: .55rem .7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  background: var(--bg);
+  font: inherit;
+  font-size: .9rem;
+}
+.appfe-manual-form input:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
+.appfe-manual-form > .appfe-feedback { margin: 0; }
+.appfe-manual-form .appfe-import-modal__footer { margin-top: .2rem; }
 
 @container appfe-detail (max-width: 400px) {
   .appfe-facts { grid-template-columns: minmax(0, 1fr); }

@@ -43,7 +43,7 @@ export function serializePfePackRegistration(registration, { detail = false } = 
     appointmentAt: registration.appointmentAt || null,
     appointmentTimeZone: registration.appointmentTimeZone || "",
     program: normalizePfePackProgram(registration.program),
-    source: registration.source === "pdf-import" ? "pdf-import" : "form",
+    source: ["pdf-import", "admin-entry"].includes(registration.source) ? registration.source : "form",
     status: PFE_PACK_STATUSES.has(registration.status) ? registration.status : "new",
     statusUpdatedAt: registration.statusUpdatedAt || null,
     callbackAt: registration.callbackAt || null,
@@ -95,10 +95,12 @@ const normalizedImportPhone = (value) => {
 // POST /api/pfe-pack/registrations/import : contacts lus localement depuis un
 // PDF. Ils restent identifiés comme importés et sans consentement fictif.
 export const importPfePackRegistrations = asyncHandler(async (req, res) => {
-  const contacts = normalizePfePackImportedContacts(req.body?.contacts);
-  const existing = await PfePackRegistration.find().select("email phone").lean();
-  const seenEmails = new Set(existing.map((entry) => String(entry.email || "").trim().toLowerCase()).filter(Boolean));
-  const seenPhones = new Set(existing.map((entry) => normalizedImportPhone(entry.phone)).filter(Boolean));
+  const program = req.body?.program;
+  const contacts = normalizePfePackImportedContacts(req.body?.contacts, { program: program || undefined });
+  const existing = await PfePackRegistration.find().select("email phone program").lean();
+  const sameProgram = existing.filter((entry) => normalizePfePackProgram(entry.program) === contacts[0].program);
+  const seenEmails = new Set(sameProgram.map((entry) => String(entry.email || "").trim().toLowerCase()).filter(Boolean));
+  const seenPhones = new Set(sameProgram.map((entry) => normalizedImportPhone(entry.phone)).filter(Boolean));
   const unique = [];
   let duplicateCount = 0;
 
@@ -119,6 +121,83 @@ export const importPfePackRegistrations = asyncHandler(async (req, res) => {
     duplicateCount,
     registrations: created.map((registration) => serializePfePackRegistration(registration)),
   });
+});
+
+// POST /api/pfe-pack/registrations/manual : ajout admin avec les quatre
+// coordonnées indispensables, sans déclarer un consentement étudiant.
+export const createAdminPfePackRegistration = asyncHandler(async (req, res) => {
+  const [contact] = normalizePfePackImportedContacts([req.body], {
+    source: "admin-entry",
+    program: req.body?.program || undefined,
+  });
+  const email = contact.email.toLowerCase();
+  const phone = normalizedImportPhone(contact.phone);
+  const existing = await PfePackRegistration.find().select("email phone program").lean();
+  const duplicate = existing.some((entry) => (
+    normalizePfePackProgram(entry.program) === contact.program
+    && ((email && String(entry.email || "").trim().toLowerCase() === email)
+      || (phone && normalizedImportPhone(entry.phone) === phone))
+  ));
+  if (duplicate) fail("Un étudiant avec cette adresse e-mail ou ce téléphone existe déjà.", 409);
+
+  const [registration] = await PfePackRegistration.create([contact]);
+  res.status(201).json({ registration: serializePfePackRegistration(registration) });
+});
+
+// PATCH /api/pfe-pack/registrations/:id/contact : correction des contacts
+// ajoutés par l'administration, sans modifier le statut ni le consentement.
+export const updateAdminPfePackRegistration = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!isRegistrationId(id)) fail("Identifiant de demande invalide.", 400);
+
+  const current = await PfePackRegistration.findById(id).select("source program").lean();
+  if (!current) fail("Demande introuvable.", 404);
+  if (!["pdf-import", "admin-entry"].includes(current.source)) {
+    fail("Seules les inscriptions ajoutées par l’administration peuvent être modifiées.", 403);
+  }
+
+  const [contact] = normalizePfePackImportedContacts([{
+    fullName: req.body?.fullName,
+    email: req.body?.email,
+    phone: req.body?.phone,
+    university: req.body?.university,
+    city: req.body?.city,
+  }], {
+    source: "pdf-import",
+    program: req.body?.program === undefined ? current.program || undefined : req.body.program,
+  });
+  if (!contact.fullName || !contact.email || !contact.phone || !contact.university) {
+    fail("Le nom, l’adresse e-mail, le téléphone et l’université sont obligatoires.", 400);
+  }
+
+  const existing = await PfePackRegistration.find().select("_id email phone program").lean();
+  const duplicate = existing.some((entry) => (
+    String(entry._id).toLowerCase() !== id.toLowerCase()
+    && normalizePfePackProgram(entry.program) === contact.program
+    && (String(entry.email || "").trim().toLowerCase() === contact.email
+      || normalizedImportPhone(entry.phone) === normalizedImportPhone(contact.phone))
+  ));
+  if (duplicate) fail("Un étudiant avec cette adresse e-mail ou ce téléphone existe déjà.", 409);
+
+  const [firstName, ...lastNameParts] = contact.fullName.split(/\s+/);
+  const registration = await PfePackRegistration.findByIdAndUpdate(
+    id,
+    {
+      $set: {
+        fullName: contact.fullName,
+        firstName,
+        lastName: lastNameParts.join(" "),
+        email: contact.email,
+        phone: contact.phone,
+        university: contact.university,
+        city: contact.city,
+        program: contact.program,
+      },
+    },
+    { returnDocument: "after", runValidators: true },
+  ).lean();
+  if (!registration) fail("Demande introuvable.", 404);
+  res.json({ registration: serializePfePackRegistration(registration) });
 });
 
 // GET /api/pfe-pack/registrations : toutes les demandes (Pack PFE et Summer

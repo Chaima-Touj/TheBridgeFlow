@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parsePfePackContactPages } from "./pfePackContactPdf.js";
+import { getPfePackContactPdfProblems, parsePfePackContactPages } from "./pfePackContactPdf.js";
 
 test("parses contact fields and keeps optional details blank", () => {
   const contacts = parsePfePackContactPages([
@@ -57,4 +57,13 @@ Nadia Akhsay nadia.akhsay@sesame.com.tn Réf. LP 23803114`,
 
 test("ignores page numbers and small numeric continuations", () => {
   assert.deepEqual(parsePfePackContactPages(["Page 2\n24"]), []);
+});
+
+test("flags PDF rows missing any required student contact field", () => {
+  assert.deepEqual(getPfePackContactPdfProblems([
+    { fullName: "Eya Kouil", email: "eya@example.com", phone: "44690267", university: "Sesame" },
+    { fullName: "Hana", email: "hana@example.com", phone: "", university: "" },
+  ]), [
+    { index: 1, missing: ["fullName", "phone", "university"] },
+  ]);
 });
