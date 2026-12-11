@@ -188,6 +188,10 @@ test("manual admin entries require name, email, phone and university without inv
     university: "Sesame",
   }], { source: "admin-entry", program: "summer-camp" });
   assert.equal(summerCamp[0].program, "summer-camp");
+  const [optionalContact] = normalizePfePackImportedContacts([{}], { source: "admin-entry", allowEmpty: true });
+  assert.equal(optionalContact.fullName, "");
+  assert.equal(optionalContact.phone, "");
+  await new PfePackRegistration(optionalContact).validate();
 
   for (const field of ["firstName", "lastName", "email", "phone", "university"]) {
     const invalid = { ...contact, [field]: "" };
@@ -795,6 +799,29 @@ test("POST /manual creates a PFE Pack entry and rejects duplicate contact detail
   }
 });
 
+test("POST /manual accepts blank optional student fields", async () => {
+  let inserted;
+  const restoreFind = stubModel("find", () => ({
+    select: () => ({ lean: async () => [] }),
+  }));
+  const restoreCreate = stubModel("create", async (contacts) => {
+    inserted = contacts;
+    return contacts.map((contact) => ({ ...contact, _id: new mongoose.Types.ObjectId() }));
+  });
+  try {
+    const result = await run(createAdminPfePackRegistration, { body: {} });
+    assert.equal(result.error, undefined);
+    assert.equal(result.statusCode, 201);
+    assert.equal(inserted[0].fullName, "");
+    assert.equal(inserted[0].email, "");
+    assert.equal(inserted[0].phone, "");
+    assert.equal(inserted[0].university, "");
+  } finally {
+    restoreFind();
+    restoreCreate();
+  }
+});
+
 test("PATCH /:id/contact updates PDF and manual entries without changing tracking or consent", async () => {
   for (const source of ["pdf-import", "admin-entry"]) {
     let update;
@@ -823,23 +850,23 @@ test("PATCH /:id/contact updates PDF and manual entries without changing trackin
       const result = await run(updateAdminPfePackRegistration, {
         params: { id: registrationId.toString() },
         body: {
-          fullName: "  Hana Bouyacha ",
-          email: "HANA@SESAME.COM.TN",
-          phone: "+216 20 123 456",
-          university: "Sesame University",
-          city: "Tunis",
+          fullName: "",
+          email: "",
+          phone: "",
+          university: "",
+          city: "",
           program: "summer-camp",
         },
       });
       assert.equal(result.error, undefined);
       assert.equal(result.body.registration.source, source);
-      assert.equal(result.body.registration.fullName, "Hana Bouyacha");
-      assert.equal(result.body.registration.email, "hana@sesame.com.tn");
+      assert.equal(result.body.registration.fullName, "");
+      assert.equal(result.body.registration.email, "");
       assert.equal(result.body.registration.program, "summer-camp");
       assert.equal(result.body.registration.status, "contacted");
-      assert.equal(update.changes.$set.university, "Sesame University");
-      assert.equal(update.changes.$set.firstName, "Hana");
-      assert.equal(update.changes.$set.lastName, "Bouyacha");
+      assert.equal(update.changes.$set.university, "");
+      assert.equal(update.changes.$set.firstName, "");
+      assert.equal(update.changes.$set.lastName, "");
       assert.equal("status" in update.changes.$set, false);
       assert.equal("consentConfirmed" in update.changes.$set, false);
       assert.deepEqual(update.options, { returnDocument: "after", runValidators: true });

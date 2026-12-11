@@ -5,7 +5,7 @@ import { DEFAULT_PFE_PACK_PROGRAM, PFE_PACK_PROGRAMS } from "../utils/validatePf
 const pfePackRegistrationSchema = new mongoose.Schema({
   fullName: {
     type: String,
-    required() { return this.source !== "pdf-import"; },
+    required() { return this.source === "form"; },
     trim: true,
     maxlength: 161,
     default: "",
@@ -15,7 +15,7 @@ const pfePackRegistrationSchema = new mongoose.Schema({
   lastName: { type: String, trim: true, maxlength: 80, default: "" },
   phone: {
     type: String,
-    required() { return this.source !== "pdf-import"; },
+    required() { return this.source === "form"; },
     trim: true,
     maxlength: 32,
     default: "",

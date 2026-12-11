@@ -1291,66 +1291,60 @@ export default function AdminPfePack() {
             <p className="appfe-manual-modal__help">{ta("manualHelp")}</p>
             <form onSubmit={saveManualRegistration} className="appfe-manual-form">
               <label>
-                <span>{ta("manualFirstName")} <span aria-hidden="true">*</span></span>
+                <span>{ta("manualFirstName")}</span>
                 <input
                   type="text"
                   autoComplete="given-name"
                   maxLength={80}
-                  required
                   value={manualForm.firstName}
                   onChange={(event) => { setManualForm((form) => ({ ...form, firstName: event.target.value })); setManualError(""); }}
                 />
               </label>
               <label>
-                <span>{ta("manualLastName")} <span aria-hidden="true">*</span></span>
+                <span>{ta("manualLastName")}</span>
                 <input
                   type="text"
                   autoComplete="family-name"
                   maxLength={80}
-                  required
                   value={manualForm.lastName}
                   onChange={(event) => { setManualForm((form) => ({ ...form, lastName: event.target.value })); setManualError(""); }}
                 />
               </label>
               <label>
-                <span>{ta("importEmail")} <span aria-hidden="true">*</span></span>
+                <span>{ta("importEmail")}</span>
                 <input
                   type="email"
                   autoComplete="email"
                   dir="ltr"
                   maxLength={254}
-                  required
                   value={manualForm.email}
                   onChange={(event) => { setManualForm((form) => ({ ...form, email: event.target.value })); setManualError(""); }}
                 />
               </label>
               <label>
-                <span>{ta("importPhone")} <span aria-hidden="true">*</span></span>
+                <span>{ta("importPhone")}</span>
                 <input
                   type="tel"
                   autoComplete="tel"
                   dir="ltr"
                   maxLength={32}
-                  required
                   value={manualForm.phone}
                   onChange={(event) => { setManualForm((form) => ({ ...form, phone: event.target.value })); setManualError(""); }}
                 />
               </label>
               <label>
-                <span>{ta("importUniversity")} <span aria-hidden="true">*</span></span>
+                <span>{ta("importUniversity")}</span>
                 <input
                   type="text"
                   autoComplete="organization"
                   maxLength={160}
-                  required
                   value={manualForm.university}
                   onChange={(event) => { setManualForm((form) => ({ ...form, university: event.target.value })); setManualError(""); }}
                 />
               </label>
               <label>
-                <span>{ta("destinationProgram")} <span aria-hidden="true">*</span></span>
+                <span>{ta("destinationProgram")}</span>
                 <select
-                  required
                   value={manualForm.program}
                   onChange={(event) => { setManualForm((form) => ({ ...form, program: event.target.value })); setManualError(""); }}
                 >
@@ -1401,55 +1395,50 @@ export default function AdminPfePack() {
             <p className="appfe-manual-modal__help">{ta("editHelp")}</p>
             <form onSubmit={saveEditedRegistration} className="appfe-manual-form">
               <label>
-                <span>{ta("importName")} <span aria-hidden="true">*</span></span>
+                <span>{ta("importName")}</span>
                 <input
                   type="text"
                   autoComplete="name"
                   maxLength={161}
-                  required
                   value={editForm.fullName}
                   onChange={(event) => { setEditForm((form) => ({ ...form, fullName: event.target.value })); setEditError(""); }}
                 />
               </label>
               <label>
-                <span>{ta("importEmail")} <span aria-hidden="true">*</span></span>
+                <span>{ta("importEmail")}</span>
                 <input
                   type="email"
                   autoComplete="email"
                   dir="ltr"
                   maxLength={254}
-                  required
                   value={editForm.email}
                   onChange={(event) => { setEditForm((form) => ({ ...form, email: event.target.value })); setEditError(""); }}
                 />
               </label>
               <label>
-                <span>{ta("importPhone")} <span aria-hidden="true">*</span></span>
+                <span>{ta("importPhone")}</span>
                 <input
                   type="tel"
                   autoComplete="tel"
                   dir="ltr"
                   maxLength={32}
-                  required
                   value={editForm.phone}
                   onChange={(event) => { setEditForm((form) => ({ ...form, phone: event.target.value })); setEditError(""); }}
                 />
               </label>
               <label>
-                <span>{ta("importUniversity")} <span aria-hidden="true">*</span></span>
+                <span>{ta("importUniversity")}</span>
                 <input
                   type="text"
                   autoComplete="organization"
                   maxLength={160}
-                  required
                   value={editForm.university}
                   onChange={(event) => { setEditForm((form) => ({ ...form, university: event.target.value })); setEditError(""); }}
                 />
               </label>
               <label>
-                <span>{ta("destinationProgram")} <span aria-hidden="true">*</span></span>
+                <span>{ta("destinationProgram")}</span>
                 <select
-                  required
                   value={editForm.program}
                   onChange={(event) => { setEditForm((form) => ({ ...form, program: event.target.value })); setEditError(""); }}
                 >

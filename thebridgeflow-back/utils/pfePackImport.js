@@ -20,6 +20,7 @@ function readText(value, field, maxLength) {
 export function normalizePfePackImportedContacts(contacts, {
   source = "pdf-import",
   program = DEFAULT_PFE_PACK_PROGRAM,
+  allowEmpty = false,
 } = {}) {
   if (!["pdf-import", "admin-entry"].includes(source)) fail("La source de l’inscription est invalide.");
   if (!PFE_PACK_PROGRAMS.includes(program)) fail("Programme invalide.");
@@ -44,8 +45,8 @@ export function normalizePfePackImportedContacts(contacts, {
       const digits = phone.replace(/\D/g, "");
       if (digits.length < 6 || digits.length > 15) fail("Un numéro de téléphone importé est invalide.");
     }
-    if (!fullName && !email && !phone) fail("Chaque contact doit avoir un nom, un e-mail ou un téléphone.");
-    if (source === "admin-entry" && (!firstName || !lastName || !email || !phone || !university)) {
+    if (!allowEmpty && !fullName && !email && !phone) fail("Chaque contact doit avoir un nom, un e-mail ou un téléphone.");
+    if (!allowEmpty && source === "admin-entry" && (!firstName || !lastName || !email || !phone || !university)) {
       fail("Le prénom, le nom, l’adresse e-mail, le téléphone et l’université sont obligatoires.");
     }
 

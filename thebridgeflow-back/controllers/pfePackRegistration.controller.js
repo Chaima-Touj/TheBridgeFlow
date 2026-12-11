@@ -129,6 +129,7 @@ export const createAdminPfePackRegistration = asyncHandler(async (req, res) => {
   const [contact] = normalizePfePackImportedContacts([req.body], {
     source: "admin-entry",
     program: req.body?.program || undefined,
+    allowEmpty: true,
   });
   const email = contact.email.toLowerCase();
   const phone = normalizedImportPhone(contact.phone);
@@ -165,21 +166,19 @@ export const updateAdminPfePackRegistration = asyncHandler(async (req, res) => {
   }], {
     source: "pdf-import",
     program: req.body?.program === undefined ? current.program || undefined : req.body.program,
+    allowEmpty: true,
   });
-  if (!contact.fullName || !contact.email || !contact.phone || !contact.university) {
-    fail("Le nom, l’adresse e-mail, le téléphone et l’université sont obligatoires.", 400);
-  }
 
   const existing = await PfePackRegistration.find().select("_id email phone program").lean();
   const duplicate = existing.some((entry) => (
     String(entry._id).toLowerCase() !== id.toLowerCase()
     && normalizePfePackProgram(entry.program) === contact.program
-    && (String(entry.email || "").trim().toLowerCase() === contact.email
-      || normalizedImportPhone(entry.phone) === normalizedImportPhone(contact.phone))
+    && ((contact.email && String(entry.email || "").trim().toLowerCase() === contact.email)
+      || (contact.phone && normalizedImportPhone(entry.phone) === normalizedImportPhone(contact.phone)))
   ));
   if (duplicate) fail("Un étudiant avec cette adresse e-mail ou ce téléphone existe déjà.", 409);
 
-  const [firstName, ...lastNameParts] = contact.fullName.split(/\s+/);
+  const [firstName = "", ...lastNameParts] = contact.fullName.split(/\s+/);
   const registration = await PfePackRegistration.findByIdAndUpdate(
     id,
     {
