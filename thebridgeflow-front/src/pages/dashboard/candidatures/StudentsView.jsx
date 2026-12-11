@@ -4,13 +4,15 @@ import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Search, X, ArrowRight, ChevronLeft, ChevronRight, RotateCw, TriangleAlert, Users,
-  SearchX, CalendarClock, CircleAlert, ArrowUpDown,
+  SearchX, CalendarClock, CircleAlert, ArrowUpDown, Download, LoaderCircle,
 } from "lucide-react";
 import { candidatesService } from "../../../services/candidates.service.js";
+import { applicationsService } from "../../../services/applications.service.js";
 import { ICON_SIZE, ICON_STROKE, STUDENT_FILTERS, STUDENT_PAGE_SIZES, STUDENT_SORTS } from "./candidatesConfig.js";
 import {
-  formatDate, formatDateTime, formatRelative, isCanceledError, isNetworkError, resolveLocale,
+  formatDate, formatDateTime, formatRelative, isCanceledError, isNetworkError, pdfExportContext, resolveLocale,
 } from "./candidatesUtils.js";
+import { buildApplicationStudentEmailsPdf } from "../../../utils/applicationEmails.js";
 import CandidateAvatar from "./shared/CandidateAvatar.jsx";
 import { GlobalStatusBadge } from "./shared/StatusBadges.jsx";
 import EmptyState from "./shared/EmptyState.jsx";
@@ -91,6 +93,8 @@ export default function StudentsView({ searchParams, setSearchParams }) {
   const [reloadToken, setReloadToken] = useState(0);
   const requestKey = JSON.stringify([q, filter, sort, limit, page, reloadToken]);
   const [result, setResult] = useState({ key: null, data: null, error: "" });
+  const [emailExportLoading, setEmailExportLoading] = useState(false);
+  const [emailExportError, setEmailExportError] = useState("");
 
   const updateParams = useCallback((patch, options = {}) => {
     setSearchParams((previous) => {
@@ -144,6 +148,30 @@ export default function StudentsView({ searchParams, setSearchParams }) {
   const resetFilters = () => {
     setSearchInput("");
     updateParams({ q: "", filtre: "all", page: 1 });
+  };
+
+  const exportStudentEmails = async () => {
+    if (emailExportLoading) return;
+    setEmailExportLoading(true);
+    setEmailExportError("");
+    try {
+      const { data: response } = await applicationsService.getAll();
+      const applications = Array.isArray(response?.applications) ? response.applications : [];
+      const pdf = pdfExportContext(i18n);
+      const { doc, emails, filename } = buildApplicationStudentEmailsPdf(applications, {
+        title: pdf.t("adminCandidatures.emailsExportPdfTitle"),
+        filename: `candidatures-emails-${new Date().toISOString().slice(0, 10)}.pdf`,
+      });
+      if (!emails.length) {
+        setEmailExportError(t("adminCandidatures.emailsExportEmpty"));
+        return;
+      }
+      doc.save(filename);
+    } catch {
+      setEmailExportError(t("adminCandidatures.emailsExportError"));
+    } finally {
+      setEmailExportLoading(false);
+    }
   };
 
   const renderBody = () => {
@@ -312,8 +340,28 @@ export default function StudentsView({ searchParams, setSearchParams }) {
               {STUDENT_PAGE_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
             </select>
           </label>
+          <button
+            type="button"
+            className="cnd-btn cnd-btn--secondary"
+            onClick={exportStudentEmails}
+            disabled={emailExportLoading}
+          >
+            {emailExportLoading
+              ? <LoaderCircle className="cnd-spin" size={ICON_SIZE} strokeWidth={ICON_STROKE} aria-hidden="true" />
+              : <Download size={ICON_SIZE} strokeWidth={ICON_STROKE} aria-hidden="true" />}
+            {emailExportLoading
+              ? t("adminCandidatures.emailsExportLoading")
+              : t("adminCandidatures.emailsExportButton")}
+          </button>
         </div>
       </div>
+
+      {emailExportError && (
+        <div className="cnd-alert cnd-tone--red cnd-list-inline-error" role="alert">
+          <TriangleAlert size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
+          <span className="cnd-alert__body">{emailExportError}</span>
+        </div>
+      )}
 
       <div className="cnd-list-chips" role="group" aria-label={tl("filtersLabel")}>
         {STUDENT_FILTERS.map(({ key, Icon }) => (

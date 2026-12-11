@@ -7,7 +7,7 @@ import AdminRowActions from "../../../components/common/AdminRowActions.jsx";
 import ExportMenu from "../../../components/common/ExportMenu.jsx";
 import { downloadCSV, exportSingleTablePDF } from "../../../utils/exportTable.js";
 import { applicationsService } from "../../../services/applications.service.js";
-import { getApplicationStudentEmails } from "../../../utils/applicationEmails.js";
+import { buildApplicationStudentEmailsPdf, getApplicationStudentEmails } from "../../../utils/applicationEmails.js";
 import ProposeInterviewForm from "./ProposeInterviewForm.jsx";
 import CandidateAvatar from "./shared/CandidateAvatar.jsx";
 import { ApplicationStatusBadge } from "./shared/StatusBadges.jsx";
@@ -78,14 +78,12 @@ function exportApplicationsPDF(rows, t, locale = "fr-FR") {
   });
 }
 
-function exportApplicationEmailsPDF(emails, t, locale = "fr-FR") {
-  exportSingleTablePDF({
-    filename: `candidatures-emails-${new Date().toISOString().slice(0, 10)}.pdf`,
+function exportApplicationEmailsPDF(applications, t) {
+  const { doc, filename } = buildApplicationStudentEmailsPdf(applications, {
     title: t("adminCandidatures.emailsExportPdfTitle"),
-    dateLabel: t("adminFormations.pdfExportedOn", { date: new Date().toLocaleDateString(locale) }),
-    head: [t("adminCandidatures.csvColEmail")],
-    body: emails.map((email) => [email]),
+    filename: `candidatures-emails-${new Date().toISOString().slice(0, 10)}.pdf`,
   });
+  doc.save(filename);
 }
 
 export default function ApplicationsView({ initialStatus = "en attente", onDataChanged, pushToast }) {
@@ -214,7 +212,7 @@ export default function ApplicationsView({ initialStatus = "en attente", onDataC
               disabled={loading || error || applicationEmails.length === 0}
               onClick={() => {
                 const pdf = pdfExportContext(i18n);
-                exportApplicationEmailsPDF(applicationEmails, pdf.t, pdf.locale);
+                exportApplicationEmailsPDF(applications, pdf.t);
               }}
             >
               <Download size={15} aria-hidden="true" />
