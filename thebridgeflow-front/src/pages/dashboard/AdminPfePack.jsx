@@ -82,6 +82,9 @@ export default function AdminPfePack() {
   const [statusBusy, setStatusBusy] = useState(null);
   // Retour après un changement de statut : { id, type, message }.
   const [feedback, setFeedback] = useState(null);
+  const [contactDialog, setContactDialog] = useState(null);
+  const [contactNote, setContactNote] = useState("");
+  const [contactError, setContactError] = useState("");
   const [callbackDialog, setCallbackDialog] = useState(null);
   const [callbackDate, setCallbackDate] = useState("");
   const [callbackTime, setCallbackTime] = useState("");
@@ -92,9 +95,11 @@ export default function AdminPfePack() {
   const callbackMaxDate = getZonedDateTimeInputs(new Date(Date.now() + 48 * 60 * 60_000), CALLBACK_TIME_ZONE).date;
   const listRef = useRef(null);
   const detailRef = useRef(null);
+  const contactDialogRef = useRef(null);
+  const contactNoteRef = useRef(null);
   const callbackDialogRef = useRef(null);
   const callbackDateRef = useRef(null);
-  const callbackReturnFocus = useRef(null);
+  const statusDialogReturnFocus = useRef(null);
   const sectionId = useId();
 
   // ?program= inconnu (ou « all ») : retiré de l'adresse, la vue « Tous » s'affiche.
@@ -155,17 +160,25 @@ export default function AdminPfePack() {
   }, [feedback]);
 
   useEffect(() => {
-    if (!callbackDialog) return undefined;
-    callbackDateRef.current?.focus();
+    if (!contactDialog && !callbackDialog) return undefined;
+    const isCallbackDialog = Boolean(callbackDialog);
+    const dialogRef = isCallbackDialog ? callbackDialogRef : contactDialogRef;
+    const returnFocus = () => requestAnimationFrame(() => statusDialogReturnFocus.current?.focus());
+    (isCallbackDialog ? callbackDateRef : contactNoteRef).current?.focus();
     const handleKeyDown = (event) => {
       if (event.key === "Escape" && !statusBusy) {
-        setCallbackDialog(null);
-        setCallbackError("");
-        requestAnimationFrame(() => callbackReturnFocus.current?.focus());
+        if (isCallbackDialog) {
+          setCallbackDialog(null);
+          setCallbackError("");
+        } else {
+          setContactDialog(null);
+          setContactError("");
+        }
+        returnFocus();
         return;
       }
       if (event.key !== "Tab") return;
-      const focusable = callbackDialogRef.current?.querySelectorAll(
+      const focusable = dialogRef.current?.querySelectorAll(
         'button:not(:disabled), input:not(:disabled), textarea:not(:disabled)',
       );
       if (!focusable?.length) return;
@@ -181,7 +194,7 @@ export default function AdminPfePack() {
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [callbackDialog, statusBusy]);
+  }, [contactDialog, callbackDialog, statusBusy]);
 
   // Compteurs : par programme (toutes les demandes), par statut (dans le programme choisi).
   const programCounts = useMemo(() => countByProgram(registrations), [registrations]);
@@ -279,11 +292,11 @@ export default function AdminPfePack() {
     if (statusBusy) return;
     setCallbackDialog(null);
     setCallbackError("");
-    requestAnimationFrame(() => callbackReturnFocus.current?.focus());
+    requestAnimationFrame(() => statusDialogReturnFocus.current?.focus());
   };
 
   const openCallbackDialog = (registration) => {
-    callbackReturnFocus.current = document.activeElement;
+    statusDialogReturnFocus.current = document.activeElement;
     setCallbackDate("");
     setCallbackTime("");
     setCallbackQuickDelay(null);
@@ -292,9 +305,27 @@ export default function AdminPfePack() {
     setCallbackDialog(registration);
   };
 
+  const closeContactDialog = () => {
+    if (statusBusy) return;
+    setContactDialog(null);
+    setContactError("");
+    requestAnimationFrame(() => statusDialogReturnFocus.current?.focus());
+  };
+
+  const openContactDialog = (registration) => {
+    statusDialogReturnFocus.current = document.activeElement;
+    setContactNote(registration.contactNote || "");
+    setContactError("");
+    setContactDialog(registration);
+  };
+
   const changeStatus = async (registration, nextStatus) => {
     if (nextStatus === "callback") {
       openCallbackDialog(registration);
+      return;
+    }
+    if (nextStatus === "contacted") {
+      openContactDialog(registration);
       return;
     }
     if (statusBusy) return;
@@ -316,6 +347,32 @@ export default function AdminPfePack() {
       });
     } catch {
       setFeedback({ id: registration._id, type: "error", message: t("requestStatus.updateError") });
+    } finally {
+      setStatusBusy(null);
+    }
+  };
+
+  const saveContact = async (event) => {
+    event.preventDefault();
+    if (!contactDialog || statusBusy) return;
+    setStatusBusy({ id: contactDialog._id, status: "contacted" });
+    try {
+      const { data } = await pfePackService.updateStatus(contactDialog._id, "contacted", contactNote.trim());
+      const updated = data?.registration;
+      if (!updated?._id) throw new Error("Invalid response");
+      setRegistrations((list) => applyStatusUpdate(list, updated));
+      setDetails((current) => (current?._id === updated._id ? { ...current, ...updated } : current));
+      if (details?._id !== updated._id) setDetailReloadKey((current) => current + 1);
+      setFeedback({
+        id: updated._id,
+        type: "success",
+        message: t("requestStatus.updated", { status: t(`requestStatus.${registrationStatus(updated)}`) }),
+      });
+      setContactDialog(null);
+      setContactError("");
+      requestAnimationFrame(() => statusDialogReturnFocus.current?.focus());
+    } catch {
+      setContactError(t("requestStatus.updateError"));
     } finally {
       setStatusBusy(null);
     }
@@ -355,7 +412,7 @@ export default function AdminPfePack() {
         message: ta("callbackScheduled", { date: formatCallbackDate(updated.callbackAt) }),
       });
       setCallbackDialog(null);
-      requestAnimationFrame(() => callbackReturnFocus.current?.focus());
+      requestAnimationFrame(() => statusDialogReturnFocus.current?.focus());
     } catch (requestError) {
       setCallbackError(requestError.response?.status === 400 ? ta("callbackPast") : t("requestStatus.updateError"));
     } finally {
@@ -574,6 +631,7 @@ export default function AdminPfePack() {
           ) : <p className="appfe-facts__empty">{ta("notProvided")}</p>
         ))}
 
+        {detail?.contactNote && section("contactNote", ta("contactNoteSaved"), <p className="appfe-subject">{detail.contactNote}</p>)}
         {detail?.subject && section("subject", ta("subject"), <p className="appfe-subject">{detail.subject}</p>)}
         {detailLoading && (
           <p className="appfe-detail__loading" role="status">
@@ -694,6 +752,54 @@ export default function AdminPfePack() {
             </aside>
           )}
         </div>
+
+        {contactDialog && (
+          <div className="appfe-modal-backdrop">
+            <section
+              className="appfe-callback-modal appfe-contact-modal"
+              ref={contactDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={`${sectionId}-contact-title`}
+            >
+              <div className="appfe-contact-modal__head">
+                <h2 id={`${sectionId}-contact-title`}>{ta("contactDialogTitle")}</h2>
+                <button
+                  type="button"
+                  className="appfe-contact-modal__close"
+                  onClick={closeContactDialog}
+                  disabled={Boolean(statusBusy)}
+                  aria-label={ta("closeContactDialog")}
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
+              <p className="appfe-callback-modal__student">{registrationName(contactDialog)}</p>
+              <form onSubmit={saveContact}>
+                <label className="appfe-callback-modal__field">
+                  <span>{ta("contactNoteLabel")} ({ta("contactNoteOptional")})</span>
+                  <textarea
+                    ref={contactNoteRef}
+                    value={contactNote}
+                    maxLength={500}
+                    rows={4}
+                    placeholder={ta("contactNotePlaceholder")}
+                    onChange={(event) => { setContactNote(event.target.value); setContactError(""); }}
+                  />
+                </label>
+                {contactError && <p className="appfe-feedback appfe-feedback--error" role="alert">{contactError}</p>}
+                <div className="appfe-callback-modal__actions">
+                  <button type="submit" className="btn btn-primary appfe-btn" disabled={Boolean(statusBusy)}>
+                    {statusBusy
+                      ? <LoaderCircle className="appfe-spin" size={16} aria-hidden="true" />
+                      : <CircleCheck size={16} aria-hidden="true" />}
+                    {ta("contactSave")}
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+        )}
 
         {callbackDialog && (
           <div className="appfe-modal-backdrop">

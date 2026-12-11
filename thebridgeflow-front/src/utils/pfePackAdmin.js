@@ -162,6 +162,7 @@ export function applyStatusUpdate(list = [], updated) {
       status: registrationStatus(updated),
       statusUpdatedAt: updated.statusUpdatedAt ?? null,
       statusUpdatedBy: updated.statusUpdatedBy ?? null,
+      contactNote: updated.contactNote ?? registration.contactNote ?? "",
       callbackAt: updated.callbackAt ?? null,
       callbackNote: updated.callbackNote ?? "",
       callbackScheduledBy: updated.callbackScheduledBy ?? null,

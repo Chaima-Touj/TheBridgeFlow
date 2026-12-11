@@ -314,6 +314,7 @@
 .cnd-list .cnd-apps { gap: 0; }
 .cnd-list .cnd-apps .af-card { border-radius: var(--cnd-radius); box-shadow: var(--cnd-shadow); }
 .cnd-list .cnd-apps .af-toolbar-title { font-size: 1.05rem; }
+.cnd-list .cnd-apps .af-toolbar-btn:disabled { cursor: not-allowed; opacity: .55; }
 .cnd-list .cnd-apps .af-formation-cell { display: flex; align-items: center; gap: .65rem; }
 .cnd-list .cnd-apps .sd-empty-box .cnd-btn { margin-top: .25rem; }
 

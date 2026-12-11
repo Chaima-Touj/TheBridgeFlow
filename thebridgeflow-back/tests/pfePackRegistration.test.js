@@ -174,6 +174,10 @@ test("a visitor can never set the follow-up status on the public form", () => {
 test("the model only accepts the shared follow-up statuses", async () => {
   const data = validatePfePackRegistration(validInput);
   await new PfePackRegistration({ ...data, status: "contacted" }).validate();
+  const withContactNote = new PfePackRegistration({ ...data, contactNote: "  Échange avec l’étudiante  " });
+  await withContactNote.validate();
+  assert.equal(withContactNote.contactNote, "Échange avec l’étudiante");
+  await assert.rejects(new PfePackRegistration({ ...data, contactNote: "x".repeat(501) }).validate(), { name: "ValidationError" });
   await new PfePackRegistration({ ...data, status: "callback" }).validate();
   await assert.rejects(new PfePackRegistration({ ...data, status: "archived" }).validate(), { name: "ValidationError" });
 });
@@ -224,6 +228,7 @@ test("the detail serialises the subject, appointment, consent and who changed th
   assert.equal(detail.consentConfirmed, true);
   assert.equal(detail.status, "contacted");
   assert.equal(detail.statusUpdatedAt, updatedAt);
+  assert.equal(detail.contactNote, "");
   assert.equal(detail.callbackNote, "");
   assert.equal(detail.callbackScheduledBy, null);
   assert.equal(detail.appointmentAt, appointmentAt);
@@ -318,6 +323,56 @@ test("PATCH /:id/status records who changed the status and when", async () => {
     assert.equal(result.body.registration.status, "confirmed");
     assert.deepEqual(result.body.registration.statusUpdatedBy, { _id: adminId, name: "Admin TBF" });
     assert.equal(result.body.registration.subject, "Application de gestion");
+  } finally {
+    restore();
+  }
+});
+
+test("PATCH /:id/status stores an optional, trimmed contact note", async () => {
+  let received;
+  const restore = stubModel("findByIdAndUpdate", (id, update, options) => {
+    received = { id, update, options };
+    return query({
+      ...storedRegistration,
+      ...update.$set,
+      statusUpdatedBy: { _id: adminId, name: "Admin TBF" },
+    });
+  });
+  try {
+    const result = await run(updatePfePackRegistrationStatus, {
+      params: { id: registrationId.toString() },
+      body: { status: "contacted", contactNote: "  Discussion sur le calendrier du projet.  " },
+      user: { _id: adminId },
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(received.update.$set.status, "contacted");
+    assert.equal(received.update.$set.contactNote, "Discussion sur le calendrier du projet.");
+    assert.equal(result.body.registration.contactNote, "Discussion sur le calendrier du projet.");
+
+    await run(updatePfePackRegistrationStatus, {
+      params: { id: registrationId.toString() },
+      body: { status: "contacted" },
+      user: { _id: adminId },
+    });
+    assert.equal(received.update.$set.contactNote, "");
+  } finally {
+    restore();
+  }
+});
+
+test("PATCH /:id/status rejects invalid contact notes before updating", async () => {
+  let calls = 0;
+  const restore = stubModel("findByIdAndUpdate", () => { calls += 1; return query(null); });
+  try {
+    for (const contactNote of [null, 1, [], "x".repeat(501)]) {
+      const result = await run(updatePfePackRegistrationStatus, {
+        params: { id: registrationId.toString() },
+        body: { status: "contacted", contactNote },
+        user: { _id: adminId },
+      });
+      assert.equal(result.error.statusCode, 400);
+    }
+    assert.equal(calls, 0);
   } finally {
     restore();
   }

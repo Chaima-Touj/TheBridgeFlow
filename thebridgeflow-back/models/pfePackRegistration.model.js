@@ -28,6 +28,7 @@ const pfePackRegistrationSchema = new mongoose.Schema({
   status: { type: String, enum: [...REQUEST_STATUSES, "callback"], default: "new" },
   statusUpdatedAt: { type: Date, default: null },
   statusUpdatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+  contactNote: { type: String, trim: true, maxlength: 500, default: "" },
   callbackAt: { type: Date, default: null },
   callbackNote: { type: String, trim: true, maxlength: 500, default: "" },
   callbackScheduledBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },

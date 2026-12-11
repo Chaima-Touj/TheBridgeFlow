@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { FileText, TriangleAlert, ChevronLeft, ChevronRight, Eye, FolderOpen } from "lucide-react";
+import { FileText, TriangleAlert, ChevronLeft, ChevronRight, Eye, FolderOpen, Download } from "lucide-react";
 import Modal from "../../../components/common/Modal.jsx";
 import AdminRowActions from "../../../components/common/AdminRowActions.jsx";
 import ExportMenu from "../../../components/common/ExportMenu.jsx";
 import { downloadCSV, exportSingleTablePDF } from "../../../utils/exportTable.js";
 import { applicationsService } from "../../../services/applications.service.js";
+import { getApplicationStudentEmails } from "../../../utils/applicationEmails.js";
 import ProposeInterviewForm from "./ProposeInterviewForm.jsx";
 import CandidateAvatar from "./shared/CandidateAvatar.jsx";
 import { ApplicationStatusBadge } from "./shared/StatusBadges.jsx";
@@ -77,6 +78,16 @@ function exportApplicationsPDF(rows, t, locale = "fr-FR") {
   });
 }
 
+function exportApplicationEmailsPDF(emails, t, locale = "fr-FR") {
+  exportSingleTablePDF({
+    filename: `candidatures-emails-${new Date().toISOString().slice(0, 10)}.pdf`,
+    title: t("adminCandidatures.emailsExportPdfTitle"),
+    dateLabel: t("adminFormations.pdfExportedOn", { date: new Date().toLocaleDateString(locale) }),
+    head: [t("adminCandidatures.csvColEmail")],
+    body: emails.map((email) => [email]),
+  });
+}
+
 export default function ApplicationsView({ initialStatus = "en attente", onDataChanged, pushToast }) {
   const { t, i18n } = useTranslation();
   const locale = resolveLocale(i18n.resolvedLanguage || i18n.language);
@@ -84,6 +95,7 @@ export default function ApplicationsView({ initialStatus = "en attente", onDataC
   const navigate = useNavigate();
 
   const [applications, setApplications] = useState([]);
+  const applicationEmails = useMemo(() => getApplicationStudentEmails(applications), [applications]);
   const [loading,       setLoading]     = useState(true);
   const [error,         setError]       = useState(false);
 
@@ -195,6 +207,19 @@ export default function ApplicationsView({ initialStatus = "en attente", onDataC
                 {PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
               </select>
             </div>
+
+            <button
+              type="button"
+              className="af-toolbar-btn"
+              disabled={loading || error || applicationEmails.length === 0}
+              onClick={() => {
+                const pdf = pdfExportContext(i18n);
+                exportApplicationEmailsPDF(applicationEmails, pdf.t, pdf.locale);
+              }}
+            >
+              <Download size={15} aria-hidden="true" />
+              <span>{t("adminCandidatures.emailsExportButton")}</span>
+            </button>
 
             <ExportMenu
               onExportPDF={() => { const pdf = pdfExportContext(i18n); exportApplicationsPDF(filtered, pdf.t, pdf.locale); }}

@@ -199,11 +199,12 @@ test("groupTechnologies merges entries with the same main name and keeps their o
 });
 
 test("applyStatusUpdate updates only the changed request", () => {
-  const updated = { _id: "b", status: "confirmed", statusUpdatedAt: "2026-11-24T10:00:00.000Z", statusUpdatedBy: { _id: "u1", name: "Admin" }, subject: "x" };
+  const updated = { _id: "b", status: "confirmed", statusUpdatedAt: "2026-11-24T10:00:00.000Z", statusUpdatedBy: { _id: "u1", name: "Admin" }, contactNote: "Discussed next steps", subject: "x" };
   const result = applyStatusUpdate(registrations, updated);
   assert.equal(result[1].status, "confirmed");
   assert.equal(result[1].statusUpdatedAt, "2026-11-24T10:00:00.000Z");
   assert.deepEqual(result[1].statusUpdatedBy, { _id: "u1", name: "Admin" });
+  assert.equal(result[1].contactNote, "Discussed next steps");
   assert.equal(result[1].email, "yassine@example.com");
   assert.equal(programOf(result[1]), "pfe-pack");
   assert.equal(applyStatusUpdate(registrations, { _id: "a", status: "new" })[0].program, "summer-camp");

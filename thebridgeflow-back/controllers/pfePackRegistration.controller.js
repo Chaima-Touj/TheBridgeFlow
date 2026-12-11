@@ -54,6 +54,7 @@ export function serializePfePackRegistration(registration, { detail = false } = 
     ...item,
     subject: registration.subject || "",
     consentConfirmed: registration.consentConfirmed === true,
+    contactNote: registration.contactNote || "",
     callbackNote: registration.callbackNote || "",
     callbackScheduledBy: registration.callbackScheduledBy && registration.callbackScheduledBy._id
       ? {
@@ -108,11 +109,18 @@ export const updatePfePackRegistrationStatus = asyncHandler(async (req, res) => 
   if (!isRegistrationId(req.params.id)) fail("Identifiant de demande invalide.", 400);
   const status = req.body?.status;
   if (!PFE_PACK_STATUSES.has(status) || status === "callback") fail("Statut invalide.", 400);
+  const rawContactNote = req.body?.contactNote;
+  if (status === "contacted" && rawContactNote !== undefined
+    && (typeof rawContactNote !== "string" || rawContactNote.length > 500)) {
+    fail("La note de contact est invalide.", 400);
+  }
 
+  const updates = { status, statusUpdatedAt: new Date(), statusUpdatedBy: req.user._id };
+  if (status === "contacted") updates.contactNote = (rawContactNote || "").trim();
   const registration = await PfePackRegistration.findByIdAndUpdate(
     req.params.id,
     {
-      $set: { status, statusUpdatedAt: new Date(), statusUpdatedBy: req.user._id },
+      $set: updates,
       $unset: {
         callbackAt: 1,
         callbackNote: 1,

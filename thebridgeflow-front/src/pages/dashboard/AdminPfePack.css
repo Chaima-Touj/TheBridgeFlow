@@ -387,6 +387,25 @@
 .appfe-callback-modal form > .appfe-feedback { margin: 0; }
 .appfe-callback-modal__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; margin-top: .2rem; }
 .appfe-callback-modal__actions .appfe-btn { min-width: 8rem; }
+.appfe-contact-modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.appfe-contact-modal__head h2 { min-width: 0; }
+.appfe-contact-modal__close {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: -.35rem -.35rem 0 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text-secondary);
+  background: var(--bg);
+  cursor: pointer;
+}
+.appfe-contact-modal__close:hover:not(:disabled) { color: var(--text); background: var(--border); }
+.appfe-contact-modal__close:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.appfe-contact-modal__close:disabled { cursor: not-allowed; opacity: .55; }
 
 @container appfe-detail (max-width: 400px) {
   .appfe-facts { grid-template-columns: minmax(0, 1fr); }
