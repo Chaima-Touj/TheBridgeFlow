@@ -52,7 +52,7 @@ Projet réalisé par **Chaima Touj**, étudiante en BTS Informatique de Gestion 
 La newsletter réutilise les variables backend existantes `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `CLIENT_URL` et `JWT_SECRET`. `JWT_SECRET` doit rester stable tant que des livraisons sont en attente ou que des abonnés actifs existent, car il sert aussi à chiffrer les jetons de désabonnement stockés pour les prochains emails.
 
 **Déploiement**
-- Render (frontend + backend), intégration continue sur push vers `main`
+- VPS avec Docker Compose : les workflows GitHub Actions vérifient les changements sur `main`, puis publient les images et déploient le frontend et le backend après validation des tests.
 
 ## 🏗️ Architecture
 
