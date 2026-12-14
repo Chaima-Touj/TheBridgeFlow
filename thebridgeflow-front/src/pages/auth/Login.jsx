@@ -18,6 +18,7 @@ import "./Auth.css";
 const ROUTES = {
   étudiant: "/dashboard/student",
   admin:    "/dashboard/admin",
+  "pfe-staff": "/dashboard/admin/pack-pfe",
 };
 
 export default function Login() {

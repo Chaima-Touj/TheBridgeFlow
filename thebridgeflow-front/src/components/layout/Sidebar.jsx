@@ -42,12 +42,17 @@ const MENUS = {
     { to: "/dashboard/admin/messages",     Icon: FiMessageSquare, labelKey: "sidebar.admin.messages" },
     { to: "/dashboard/admin/contact-messages", Icon: FiMail, labelKey: "sidebar.admin.contactMessages" },
     { to: "/dashboard/admin/pack-pfe",     Icon: FiCode,          labelKey: "sidebar.admin.pfePack" },
+    { to: "/dashboard/admin/hackathon",   Icon: FiAward,         labelKey: "sidebar.admin.hackathon" },
+    { to: "/dashboard/admin/pfe-staff",   Icon: FiUser,          labelKey: "sidebar.admin.pfeStaff" },
     { to: "/dashboard/admin/notifications",Icon: FiBell,          labelKey: "sidebar.admin.notifications", badgeKey: "notif" },
     { to: "/dashboard/admin/candidatures", Icon: FiFileText,      labelKey: "sidebar.admin.candidatures" },
     { to: "/dashboard/admin/demandes",     Icon: FiClipboard,     labelKey: "sidebar.admin.demandes" },
     { to: "/dashboard/admin/inscriptions", Icon: FiCheckSquare,   labelKey: "sidebar.admin.inscriptions" },
     { to: "/dashboard/admin/stats",        Icon: FiPieChart,      labelKey: "sidebar.admin.stats" },
     { to: "/dashboard/admin/settings",     Icon: FiSettings,      labelKey: "sidebar.settings" },
+  ],
+  "pfe-staff": [
+    { to: "/dashboard/admin/pack-pfe", Icon: FiCode, labelKey: "sidebar.admin.pfePack" },
   ],
 };
 
@@ -64,7 +69,7 @@ export default function Sidebar({ isOpen, onToggle, onNavigate, unreadNotifCount
 
   const role    = user?.role || "étudiant";
   const rawItems = MENUS[role] || MENUS.étudiant;
-  const compte   = COMPTE_ROUTES[role]  || COMPTE_ROUTES.étudiant;
+  const compte   = COMPTE_ROUTES[role];
 
   /* Injecte le badge de notifications réel */
   const items = rawItems.map((item) => {
@@ -105,7 +110,7 @@ export default function Sidebar({ isOpen, onToggle, onNavigate, unreadNotifCount
         <Link to="/" className="msb__logo">
           {/* Nom de marque comme texte alternatif quand le libellé est masqué (barre repliée) */}
           <img src="/favicon.png" alt={isOpen ? "" : BRAND_NAME} className="msb__logo-ico" />
-          {isOpen && (
+          {isOpen && compte && (
             <BrandName className="msb__logo-txt" accentClassName="msb__logo-accent" />
           )}
         </Link>

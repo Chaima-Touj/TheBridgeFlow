@@ -3,6 +3,17 @@ import { verifyToken } from "../utils/jwt.js";
 import User from "../models/users.model.js";
 import mongoose from "mongoose";
 
+export function isPfeStaffRequestAllowed({ baseUrl, path, method }) {
+  const normalizedPath = path.replace(/\/+$/, "") || "/";
+  if (baseUrl === "/api/auth") {
+    return (method === "GET" && normalizedPath === "/me")
+      || (method === "POST" && normalizedPath === "/logout");
+  }
+  if (baseUrl !== "/api/pfe-pack/registrations") return false;
+  return (method === "GET" && (normalizedPath === "/" || /^\/[a-f\d]{24}$/i.test(normalizedPath)))
+    || (method === "PATCH" && /^\/[a-f\d]{24}\/status$/i.test(normalizedPath));
+}
+
 // Validation ObjectId — réutilisable sur toutes les routes avec :id
 export const validateObjectId = (paramName = "id") => (req, res, next) => {
   const id = req.params[paramName];
@@ -65,6 +76,12 @@ export const protect = asyncHandler(async (req, res, next) => {
   // tant que son JWT n'a pas expiré — le login seul ne suffit pas).
   if (user.isActive === false) {
     const err = new Error("Ce compte a été désactivé.");
+    err.statusCode = 403;
+    throw err;
+  }
+
+  if (user.role === "pfe-staff" && !isPfeStaffRequestAllowed(req)) {
+    const err = new Error("Accès réservé à l’espace Pack PFE.");
     err.statusCode = 403;
     throw err;
   }

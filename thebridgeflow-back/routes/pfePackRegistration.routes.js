@@ -33,10 +33,10 @@ export function verifyRegistrationRecaptcha(req, res, next) {
 router.post("/", registrationLimiter, verifyRegistrationRecaptcha, createPfePackRegistration);
 router.post("/import", protect, authorize("admin"), importPfePackRegistrations);
 router.post("/manual", protect, authorize("admin"), createAdminPfePackRegistration);
-router.get("/", protect, authorize("admin"), getPfePackRegistrations);
+router.get("/", protect, authorize("admin", "pfe-staff"), getPfePackRegistrations);
 router.patch("/:id/contact", protect, authorize("admin"), updateAdminPfePackRegistration);
-router.get("/:id", protect, authorize("admin"), getPfePackRegistrationById);
-router.patch("/:id/status", protect, authorize("admin"), updatePfePackRegistrationStatus);
+router.get("/:id", protect, authorize("admin", "pfe-staff"), getPfePackRegistrationById);
+router.patch("/:id/status", protect, authorize("admin", "pfe-staff"), updatePfePackRegistrationStatus);
 router.patch("/:id/callback", protect, authorize("admin"), schedulePfePackCallback);
 
 export default router;

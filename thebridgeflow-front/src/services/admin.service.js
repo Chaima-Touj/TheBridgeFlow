@@ -15,4 +15,7 @@ export const adminService = {
   updateUserStatus:  (id, isActive)   => api.patch(`/admin/users/${id}/status`, { isActive }),
   updateUserRole:    (id, role)       => api.patch(`/admin/users/${id}/role`, { role }),
   deleteUser:        (id)             => api.delete(`/admin/users/${id}`),
+  getPfePackStaff:     ()               => api.get("/admin/pfe-staff"),
+  createPfePackStaff:  (data)           => api.post("/admin/pfe-staff", data),
+  updatePfePackStaffStatus: (id, isActive) => api.patch(`/admin/pfe-staff/${id}/status`, { isActive }),
 };

@@ -59,6 +59,7 @@ export default function Topbar({
     étudiant: "/dashboard/student/profile",
     admin:    "/dashboard/admin/profile",
   })[user?.role] || "/dashboard/student/profile";
+  const canManageAccount = user?.role !== "pfe-staff";
 
   const handleLogout = () => { logout(); navigate("/login"); };
 
@@ -162,21 +163,23 @@ export default function Topbar({
                   <div className="tb-user-menu-email">{user?.email}</div>
                 </div>
               </div>
-              <div className="tb-dropdown-sep"/>
-              <button
-                className="tb-dropdown-item"
-                onClick={() => { navigate(getProfileRoute()); setShowUser(false); }}
-              >
-                <FiUser size={14}/>
-                {t("sidebar.student.profile")}
-              </button>
-              <button
-                className="tb-dropdown-item"
-                onClick={() => { navigate(getProfileRoute().replace("profile","settings")); setShowUser(false); }}
-              >
-                <FiSettings size={14}/>
-                {t("settings.pageTitle")}
-              </button>
+              {canManageAccount && <>
+                <div className="tb-dropdown-sep"/>
+                <button
+                  className="tb-dropdown-item"
+                  onClick={() => { navigate(getProfileRoute()); setShowUser(false); }}
+                >
+                  <FiUser size={14}/>
+                  {t("sidebar.student.profile")}
+                </button>
+                <button
+                  className="tb-dropdown-item"
+                  onClick={() => { navigate(getProfileRoute().replace("profile","settings")); setShowUser(false); }}
+                >
+                  <FiSettings size={14}/>
+                  {t("settings.pageTitle")}
+                </button>
+              </>}
               <div className="tb-dropdown-sep"/>
               <button className="tb-dropdown-item tb-dropdown-item--danger" onClick={handleLogout}>
                 <FiLogOut size={14}/>

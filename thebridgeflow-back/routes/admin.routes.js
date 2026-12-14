@@ -16,6 +16,11 @@ import {
   updateUserRole,
   deleteUser,
 } from "../controllers/admin.controller.js";
+import {
+  createPfePackStaff,
+  getPfePackStaff,
+  updatePfePackStaffStatus,
+} from "../controllers/pfePackStaff.controller.js";
 import candidatesRoutes from "./candidates.routes.js";
 
 const router = express.Router();
@@ -39,6 +44,9 @@ router.get("/users/:id",           validateObjectId(), getUserById);
 router.patch("/users/:id/status",  validateObjectId(), updateUserStatus);
 router.patch("/users/:id/role",    validateObjectId(), updateUserRole);
 router.delete("/users/:id",        validateObjectId(), deleteUser);
+router.get("/pfe-staff", getPfePackStaff);
+router.post("/pfe-staff", createPfePackStaff);
+router.patch("/pfe-staff/:id/status", validateObjectId("id"), updatePfePackStaffStatus);
 
 // Espace « Candidatures » : étudiants regroupés, dossiers, suivi partagé.
 router.use("/candidates", candidatesRoutes);

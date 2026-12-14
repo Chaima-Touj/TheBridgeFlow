@@ -3,9 +3,11 @@ import Sidebar from "./Sidebar.jsx";
 import Topbar from "./Topbar.jsx";
 import { notificationsService } from "../../services/notifications.service.js";
 import { DASHBOARD_MOBILE_BREAKPOINT } from "../../constants/breakpoints.js";
+import { useAuth } from "../../context/AuthContext.jsx";
 import "./DashboardLayout.css";
 
 export default function DashboardLayout({ children, title, subtitle }) {
+  const { user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     // On mobile/tablet the sidebar renders as an off-canvas drawer (see
     // Sidebar.css ≤900px, kept in sync with DASHBOARD_MOBILE_BREAKPOINT), not
@@ -21,10 +23,11 @@ export default function DashboardLayout({ children, title, subtitle }) {
   const [notifications, setNotifications] = useState([]);
 
   const loadNotifications = useCallback(() => {
+    if (user?.role === "pfe-staff") return;
     notificationsService.getAll()
       .then(({ data }) => setNotifications(data.notifications || []))
       .catch(() => {});
-  }, []);
+  }, [user?.role]);
 
   useEffect(() => {
     loadNotifications();

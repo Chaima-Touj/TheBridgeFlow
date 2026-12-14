@@ -62,6 +62,9 @@ const NewsletterUnsubscribePage = lazyPage(() => import("./pages/NewsletterUnsub
 const AdminNewsletter = lazyPage(() => import("./pages/dashboard/AdminNewsletter.jsx"));
 const PfePackPage = lazyPage(() => import("./pages/PfePackPage.jsx"));
 const AdminPfePack = lazyPage(() => import("./pages/dashboard/AdminPfePack.jsx"));
+const AdminHackathon = lazyPage(() => import("./pages/dashboard/AdminHackathon.jsx"));
+const AdminPfeStaff = lazyPage(() => import("./pages/dashboard/AdminPfeStaff.jsx"));
+const HackathonRegister = lazyPage(() => import("./pages/HackathonRegister.jsx"));
 const AdminEvents              = lazyPage(() => import("./pages/dashboard/AdminEvents.jsx"));
 const MyEvents                 = lazyPage(() => import("./pages/dashboard/MyEvents.jsx"));
 const MyCeremonyProjects       = lazyPage(() => import("./pages/dashboard/MyCeremonyProjects.jsx"));
@@ -109,7 +112,10 @@ function ProtectedRoute({ children, role }) {
   const { user, loading } = useAuth();
   if (loading) return <div style={{display:"flex",justifyContent:"center",alignItems:"center",height:"100vh"}}><Loader size="lg" /></div>;
   if (!user) return <Navigate to="/login" state={{ from: `${location.pathname}${location.search}` }} replace />;
-  if (role && user.role !== role) return <Navigate to="/" replace />;
+  if (user.role === "pfe-staff" && location.pathname !== "/dashboard/admin/pack-pfe") {
+    return <Navigate to="/dashboard/admin/pack-pfe" replace />;
+  }
+  if (role && !(Array.isArray(role) ? role.includes(user.role) : user.role === role)) return <Navigate to="/" replace />;
   return children;
 }
 
@@ -245,7 +251,13 @@ export default function App() {
       {/* Ancienne adresse (liens des notifications déjà envoyées). */}
       <Route path="/dashboard/admin/demandes-participation" element={<Navigate to="/dashboard/admin/contact-messages" replace />} />
       <Route path="/dashboard/admin/pack-pfe" element={
-        <ProtectedRoute role="admin"><AdminPfePack/></ProtectedRoute>
+        <ProtectedRoute role={["admin", "pfe-staff"]}><AdminPfePack/></ProtectedRoute>
+      }/>
+      <Route path="/dashboard/admin/hackathon" element={
+        <ProtectedRoute role="admin"><AdminHackathon/></ProtectedRoute>
+      }/>
+      <Route path="/dashboard/admin/pfe-staff" element={
+        <ProtectedRoute role="admin"><AdminPfeStaff/></ProtectedRoute>
       }/>
       <Route path="/dashboard/admin/notifications" element={
         <ProtectedRoute role="admin"><NotificationsPage/></ProtectedRoute>
@@ -284,6 +296,8 @@ export default function App() {
       <Route path="/offers"            element={<OffersPage />} />
       <Route path="/offers/:id"        element={<PublicOfferDetail />} />
       <Route path="/events"            element={<EventsPage />} />
+      <Route path="/hackathon" element={<HackathonRegister />} />
+      <Route path="/hackathon/register" element={<HackathonRegister />} />
       <Route path="/preview/event-feedback" element={<EventFeedbackPreviewPage />} />
       <Route path="/events/:id/session" element={<ProtectedRoute><EventSessionAccessPage /></ProtectedRoute>} />
       <Route path="/events/:id"        element={<EventDetailPage />} />

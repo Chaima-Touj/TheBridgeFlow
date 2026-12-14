@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "../../context/AuthContext.jsx";
 import {
   Building2, CalendarClock, CircleAlert, CircleCheck, Code2, Download, FileUp, Inbox, Laptop, Layers, LoaderCircle, Mail, MapPin,
   MapPinned, Pencil, Phone, RefreshCw, School, Search, SearchX, Sun, Trash2, UserPlus, UserRound, X,
@@ -44,6 +45,9 @@ const PROGRAM_META = Object.fromEntries(PROGRAM_FILTERS.map((item) => [item.id, 
 
 export default function AdminPfePack() {
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  const isPfeStaff = user?.role === "pfe-staff";
+  const editableStatuses = isPfeStaff ? ["new", "contacted", "confirmed"] : PFE_PACK_STATUSES;
   const ta = (key, options) => t(`adminPfePack.${key}`, options);
   const locale = LOCALES[(i18n.resolvedLanguage || i18n.language || "fr").slice(0, 2)] || "fr-FR";
   const formatDate = (value, withTime = false) => (value
@@ -861,7 +865,7 @@ export default function AdminPfePack() {
         </header>
 
         <div className="appfe-detail__actions">
-          {["pdf-import", "admin-entry"].includes(selected.source) && (
+          {!isPfeStaff && ["pdf-import", "admin-entry"].includes(selected.source) && (
             <button type="button" className="btn btn-ghost appfe-btn" onClick={() => openEditDialog(selected)}>
               <Pencil size={16} aria-hidden="true" />
               {ta("editStudent")}
@@ -952,7 +956,7 @@ export default function AdminPfePack() {
             busyStatus={busy}
             onChange={(nextStatus) => changeStatus(selected, nextStatus)}
             meta={updatedMeta}
-            statuses={PFE_PACK_STATUSES}
+            statuses={editableStatuses}
             rescheduleStatus="callback"
           />
           <div className="appfe-status__live" aria-live="polite">
@@ -992,38 +996,42 @@ export default function AdminPfePack() {
               ))}
             </div>
             <div className="appfe-toolbar__actions">
-              <button type="button" className="btn btn-ghost appfe-btn" onClick={openManualDialog} disabled={loading}>
-                <UserPlus size={16} aria-hidden="true" />
-                {ta("manualAdd")}
-              </button>
-              <input
-                ref={importFileRef}
-                className="appfe-sr-only"
-                type="file"
-                accept="application/pdf,.pdf"
-                aria-label={ta("importPdf")}
-                tabIndex={-1}
-                onChange={chooseImportPdf}
-              />
-              <button
-                type="button"
-                className="btn btn-ghost appfe-btn"
-                onClick={() => importFileRef.current?.click()}
-                disabled={Boolean(importBusy) || loading}
-              >
-                {importBusy === "reading"
-                  ? <LoaderCircle className="appfe-spin" size={16} aria-hidden="true" />
-                  : <FileUp size={16} aria-hidden="true" />}
-                {importBusy === "reading" ? ta("importReading") : ta("importPdf")}
-              </button>
+              {!isPfeStaff && <>
+                <button type="button" className="btn btn-ghost appfe-btn" onClick={openManualDialog} disabled={loading}>
+                  <UserPlus size={16} aria-hidden="true" />
+                  {ta("manualAdd")}
+                </button>
+                <input
+                  ref={importFileRef}
+                  className="appfe-sr-only"
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  aria-label={ta("importPdf")}
+                  tabIndex={-1}
+                  onChange={chooseImportPdf}
+                />
+                <button
+                  type="button"
+                  className="btn btn-ghost appfe-btn"
+                  onClick={() => importFileRef.current?.click()}
+                  disabled={Boolean(importBusy) || loading}
+                >
+                  {importBusy === "reading"
+                    ? <LoaderCircle className="appfe-spin" size={16} aria-hidden="true" />
+                    : <FileUp size={16} aria-hidden="true" />}
+                  {importBusy === "reading" ? ta("importReading") : ta("importPdf")}
+                </button>
+              </>}
               <button type="button" className="btn btn-ghost appfe-btn" onClick={refreshRegistrations} disabled={loading}>
                 <RefreshCw size={16} className={loading && loaded ? "appfe-spin" : ""} aria-hidden="true" />
                 {ta("refresh")}
               </button>
-              <button type="button" className="btn btn-primary appfe-btn" onClick={exportEmails} disabled={!programTotal}>
-                <Download size={16} aria-hidden="true" />
-                {ta("export")}
-              </button>
+              {!isPfeStaff && (
+                <button type="button" className="btn btn-primary appfe-btn" onClick={exportEmails} disabled={!programTotal}>
+                  <Download size={16} aria-hidden="true" />
+                  {ta("export")}
+                </button>
+              )}
             </div>
           </div>
           <RequestStatusFilter value={status} counts={counts} onChange={setStatus} statuses={PFE_PACK_STATUSES} />
