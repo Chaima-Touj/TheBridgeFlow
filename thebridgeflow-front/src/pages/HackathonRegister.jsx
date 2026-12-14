@@ -22,7 +22,7 @@ const OPTIONAL_FIELDS = ["educationLevel", "university", "eventName", "prizeDesc
 
 export default function HackathonRegister() {
   const { t } = useTranslation();
-  useDocumentMeta({ title: `${t("hackathon.formTitle")} — ${BRAND_NAME}`, robots: NOINDEX_FOLLOW });
+  useDocumentMeta({ title: `${t("hackathon.formTitle")} — ${BRAND_NAME}`, description: t("hackathon.formHelp"), robots: NOINDEX_FOLLOW });
   const [form, setForm] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");

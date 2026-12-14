@@ -612,7 +612,7 @@
     "subtitle": "Créez des comptes limités au suivi des étudiants Pack PFE et Summer Camp.",
     "accountsLabel": "Comptes équipe",
     "createTitle": "Créer un compte",
-    "createHelp": "Le compte pourra consulter les demandes et mettre à jour leur statut ou la note de contact, sans modifier les coordonnées.",
+    "createHelp": "Le compte pourra consulter les demandes et mettre à jour leur statut ou la note de contact, sans modifier les coordonnées. Toute adresse e-mail valide est acceptée, quel que soit son domaine, si elle n’est pas déjà inscrite sur 9antra.tn.",
     "name": "Nom complet",
     "email": "Adresse e-mail",
     "password": "Mot de passe",

@@ -369,6 +369,20 @@ test("private and unknown pages: React titles, noindex, no secret in the output"
   assert.equal(build("/dashboard/admin/users").jsonLdPath, "/dashboard/admin/users");
 });
 
+test("hackathon registration: useful share metadata, noindex, and no canonical URL", () => {
+  for (const path of ["/hackathon", "/hackathon/register"]) {
+    const page = build(path);
+    assert.equal(page.title, "Partage ta participation au hackathon — 9antra.tn");
+    assert.equal(page.description, "Renseigne tes coordonnées et, si tu le souhaites, les informations sur l’événement et le prix remporté.");
+    assert.equal(page.robots, "noindex, follow");
+    assert.equal(page.canonicalPath, null);
+    assert.match(page.main, /Célébrons vos réussites/);
+    const head = renderHeadHtml(page, { siteUrl: SITE });
+    assert.match(head, /property="og:title" content="Partage ta participation au hackathon — 9antra\.tn"/);
+    assert.match(head, /property="og:description" content="Renseigne tes coordonnées et, si tu le souhaites, les informations sur l’événement et le prix remporté\."/);
+  }
+});
+
 test("/index.html: site defaults, no canonical, organization only", () => {
   const page = build("/index.html");
   assert.equal(page.title, "9antra.tn | Formations, Stages et Encadrement PFE");

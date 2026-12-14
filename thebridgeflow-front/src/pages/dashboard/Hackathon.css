@@ -46,7 +46,7 @@
 .hk-field--wide { grid-column: 1 / -1; }
 .hk-form-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .6rem; }
 .hk-public-page { min-height: 100vh; color: var(--text); background: radial-gradient(ellipse at 50% 5%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 48%), var(--bg); }
-.hk-public-main { display: grid; min-height: calc(100vh - 5rem); place-items: start center; padding: clamp(1.25rem, 5vw, 3.5rem) 1rem 4rem; }
+.hk-public-main { display: grid; min-height: calc(100vh - 5rem); place-items: start center; padding: calc(var(--public-nav-h, 64px) + clamp(1.25rem, 5vw, 3.5rem)) 1rem 4rem; }
 .hk-form-card { width: min(100%, 48rem); overflow: hidden; }
 .hk-form-card__intro { padding: clamp(1.4rem, 4vw, 2.3rem) clamp(1.2rem, 4vw, 2.3rem) 1.25rem; text-align: center; }
 .hk-form-icon { display: grid; width: 3.25rem; height: 3.25rem; place-items: center; margin: 0 auto .8rem; border-radius: 1rem; color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--bg-card)); }

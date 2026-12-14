@@ -663,6 +663,22 @@ ${list([a(`mailto:${SITE.email}`, SITE.email), external(SITE.whatsappUrl, fr("ai
   });
 }
 
+function hackathonRegisterPage(ctx) {
+  const title = fr("hackathon.formTitle");
+  const description = fr("hackathon.formHelp");
+  return makePage({
+    ...ctx,
+    title: titles.dash(title),
+    description: pageDescription(description),
+    robots: NOINDEX_FOLLOW,
+    main: `<section>
+${p(fr("hackathon.formKicker"))}
+${h(1, title)}
+${p(description)}
+</section>`,
+  });
+}
+
 function legalNoticePage(ctx) {
   const title = fr("mentionsLegales.title");
   const main = `<section>
@@ -1276,6 +1292,7 @@ const BUILDERS = {
   testimonials: testimonialsPage,
   guides: guidesPage,
   help: helpPage,
+  hackathonRegister: hackathonRegisterPage,
   legalNotice: legalNoticePage,
   privacy: privacyPage,
   terms: termsPage,

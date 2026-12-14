@@ -612,7 +612,7 @@
     "subtitle": "Create accounts limited to following up with PFE Pack and Summer Camp students.",
     "accountsLabel": "Team accounts",
     "createTitle": "Create an account",
-    "createHelp": "Team members can view requests and update their status or contact note, but cannot edit student details.",
+    "createHelp": "Team members can view requests and update their status or contact note, but cannot edit student details. Any valid email address from any domain is accepted if it is not already registered on 9antra.tn.",
     "name": "Full name",
     "email": "Email address",
     "password": "Password",

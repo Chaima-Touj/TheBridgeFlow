@@ -194,6 +194,10 @@ export const FR_TEXTS = deepFreeze({
   "events.back": "Retour aux événements",
   "events.modes": {"onsite":"Présentiel","online":"En ligne","hybrid":"Hybride"},
   "events.period": {"upcoming":"À venir","past":"Passés"},
+  // hackathon.*
+  "hackathon.formKicker": "Célébrons vos réussites",
+  "hackathon.formTitle": "Partage ta participation au hackathon",
+  "hackathon.formHelp": "Renseigne tes coordonnées et, si tu le souhaites, les informations sur l’événement et le prix remporté.",
   // news.*
   "news.title": "Nos Dernières Actualités",
   "news.seoTitle": "Actualités 9antra.tn — Nos dernières nouvelles",

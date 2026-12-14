@@ -60,6 +60,8 @@ export const STATIC_ROUTES = Object.freeze({
   "/summer-camp": "summerCamp",
   "/offers": "offers",
   "/events": "events",
+  "/hackathon": "hackathonRegister",
+  "/hackathon/register": "hackathonRegister",
   "/blog": "blog",
   "/tarifs": "pricing",
   "/about": "about",

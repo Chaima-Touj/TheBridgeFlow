@@ -106,6 +106,7 @@ test("texts written in the pages and title formulas equal the React pages", { sk
     "src/pages/OffersPage.jsx": ['title: t("offers.seoTitle")', 'description: t("offers.seoDescription")', "localizeOffer(offer, lang)", "const PAGE_SIZE = 9;"],
     "src/pages/PublicOfferDetail.jsx": ['brandedTitle(seoOffer.title, BRAND_NAME, { separator: " | " })', 'brandedTitle(t("offers.offerNotFound"), BRAND_NAME, { separator: " | " })', "truncateForSEO(seoOffer.description)", "localizeOffer(o, lang)"],
     "src/pages/EventsPage.jsx": ['title: `${t("events.title")} — 9antra.tn`', 'description: t("events.seoDescription")', 'useState("upcoming")'],
+    "src/pages/HackathonRegister.jsx": ['title: `${t("hackathon.formTitle")} — 9antra.tn`', 'description: t("hackathon.formHelp")', "robots: NOINDEX_FOLLOW"],
     "src/pages/EventDetailPage.jsx": ["`${metaEvent.title} — 9antra.tn`", 'brandedTitle(t("events.notFound"), BRAND_NAME)', 'truncateForSEO(metaEvent.description) : t("events.seoDescription")'],
     "src/pages/BlogPage.jsx": ['title: t("news.seoTitle")', 'description: t("news.seoDescription")'],
     "src/pages/NewsDetailPage.jsx": ['`${seoArticle.metaTitle || seoArticle.title} — ${t("news.title")} | 9antra.tn`', 'brandedTitle(t("news.notFoundTitle"), BRAND_NAME) : t("news.seoTitle")', "truncateForSEO(seoArticle.metaDescription || seoArticle.excerpt || seoArticle.content || seoArticle.title)"],
