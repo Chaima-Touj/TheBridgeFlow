@@ -76,11 +76,26 @@
 }
 
 .pr-curriculum-card {
+  display: block;
   padding: clamp(1rem, 2.5vw, 1.5rem);
   border: 1px solid var(--border);
   border-radius: 1.1rem;
+  color: inherit;
   background: var(--bg-card);
   box-shadow: var(--shadow);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.pr-curriculum-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.12);
+}
+
+.pr-curriculum-card:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
 }
 
 .pr-curriculum-card__header {
@@ -144,7 +159,7 @@
   gap: 0.45rem;
 }
 
-.pr-curriculum-card__meta a {
+.pr-curriculum-card__full-program {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -154,7 +169,7 @@
   text-decoration: none;
 }
 
-.pr-curriculum-card__meta a:hover {
+.pr-curriculum-card:hover .pr-curriculum-card__full-program {
   text-decoration: underline;
 }
 
@@ -269,6 +284,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .pr-curriculum-card {
+    transition: none;
+  }
+
   .pr-curriculum-skeleton span {
     animation: none;
   }

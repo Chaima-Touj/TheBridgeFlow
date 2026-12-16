@@ -12,7 +12,11 @@ function CurriculumPanel({ formation, t }) {
   const months = buildCurriculumMonths(formation.weeks);
 
   return (
-    <section className="pr-curriculum-card" aria-label={formation.title}>
+    <Link
+      className="pr-curriculum-card"
+      to={`/formations/${encodeURIComponent(formation.slug)}`}
+      aria-label={`${t("tarifs.curriculum.fullProgram")}: ${formation.title}`}
+    >
       <header className="pr-curriculum-card__header">
         <div className="pr-curriculum-card__title">
           {category && <span className="pr-category">{t(category.labelKey)}</span>}
@@ -21,9 +25,9 @@ function CurriculumPanel({ formation, t }) {
         </div>
         <div className="pr-curriculum-card__meta">
           <span><FiClock aria-hidden="true" /> {formation.duration}</span>
-          <Link to={`/formations/${encodeURIComponent(formation.slug)}`}>
+          <span className="pr-curriculum-card__full-program">
             {t("tarifs.curriculum.fullProgram")} <FiArrowUpRight aria-hidden="true" />
-          </Link>
+          </span>
         </div>
       </header>
 
@@ -49,7 +53,7 @@ function CurriculumPanel({ formation, t }) {
       ) : (
         <p className="pr-curriculum-empty">{t("tarifs.curriculum.noWeeks")}</p>
       )}
-    </section>
+    </Link>
   );
 }
 
