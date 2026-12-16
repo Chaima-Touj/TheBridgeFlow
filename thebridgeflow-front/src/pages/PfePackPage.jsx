@@ -6,6 +6,7 @@ import Modal from "../components/common/Modal.jsx";
 import SiteNavbar from "../components/common/SiteNavbar.jsx";
 import VideoTestimonialCarousel from "../components/common/VideoTestimonialCarousel.jsx";
 import FormationCurriculumSection from "../components/common/FormationCurriculumSection.jsx";
+import PricingPlansSection from "../components/common/PricingPlansSection.jsx";
 import { DEFAULT_PROGRAM, PROGRAM_PAGES } from "../constants/programPages.js";
 import { getFormationImage } from "../constants/formationImages.js";
 import { buildWhatsAppLink } from "../utils/whatsapp.js";
@@ -281,6 +282,13 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
         }}
         className="pfe-section"
         contentClassName="pfe-container"
+      />
+
+      <PricingPlansSection
+        planKeys={["online", "onsite"]}
+        showTitle
+        className="pfe-section"
+        containerClassName="pfe-container"
       />
 
       {hasTestimonials && <section className="pfe-section pfe-testimonials" id={config.testimonialsId} aria-busy={testimonialsLoading}>

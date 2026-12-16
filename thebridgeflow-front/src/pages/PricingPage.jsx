@@ -1,31 +1,23 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   FiArrowUpRight,
   FiCheck,
-  FiClock,
-  FiMail,
   FiMapPin,
+  FiMail,
   FiMessageCircle,
   FiPhone,
-  FiVideo,
   FiWifi,
 } from "react-icons/fi";
 import SiteNavbar from "../components/common/SiteNavbar.jsx";
+import PricingPlansSection, { PriceAmount } from "../components/common/PricingPlansSection.jsx";
+import { PRICING_PLANS } from "../constants/pricingPlans.js";
 import { useDocumentMeta } from "../hooks/useDocumentMeta.js";
 import { BRAND_NAME } from "../constants/brand.js";
 import { PHONE_NUMBER } from "../utils/phoneDisplay.jsx";
-import { getPricingCountdown } from "../utils/pricingCountdown.js";
 import { buildWhatsAppLink } from "../utils/whatsapp.js";
 import "./FormationsPage.css";
 import "./PricingPage.css";
-
-const PLANS = [
-  { key: "online", featureCount: 6, monthly: 390, pack: 780, standardMonthly: 600, standardPack: 1200, savingMonthly: 210, savingPack: 420 },
-  { key: "onsite", featureCount: 6, monthly: 490, pack: 980, standardMonthly: 600, standardPack: 1200, savingMonthly: 110, savingPack: 220 },
-  { key: "recordings", featureCount: 4, monthly: 150, pack: 300, standardMonthly: null, standardPack: null, savingMonthly: null, savingPack: null },
-];
 
 const COMPARISON_ROWS = [
   { key: "liveTraining", values: ["googleMeet", "inPerson", "replayOnly"] },
@@ -37,23 +29,6 @@ const COMPARISON_ROWS = [
 ];
 
 const HUB_KEYS = ["locationFirq", "locationLac1", "locationSahloul"];
-
-function PriceAmount({ amount, currency, period }) {
-  return (
-    <bdi className="pr-price-amount" dir="ltr">
-      {amount} {currency} <span>{period}</span>
-    </bdi>
-  );
-}
-
-function SavingLabel({ amount, currency, prefix, suffix }) {
-  if (amount === null) return null;
-  return (
-    <span className="pr-saving-label">
-      {prefix} <bdi dir="ltr">{amount} {currency}</bdi>{suffix ? ` ${suffix}` : ""}
-    </span>
-  );
-}
 
 function ComparisonValue({ value, t }) {
   if (value === "notIncluded") {
@@ -70,15 +45,6 @@ function ComparisonValue({ value, t }) {
 
 export default function PricingPage() {
   const { t } = useTranslation();
-  const [billing, setBilling] = useState("monthly");
-  const [promoCountdown, setPromoCountdown] = useState(getPricingCountdown);
-
-  useEffect(() => {
-    const intervalId = window.setInterval(() => {
-      setPromoCountdown(getPricingCountdown());
-    }, 1000);
-    return () => window.clearInterval(intervalId);
-  }, []);
 
   useDocumentMeta({
     title: `Tarifs — ${BRAND_NAME}`,
@@ -86,7 +52,7 @@ export default function PricingPage() {
   });
 
   const currency = t("tarifs.currency");
-  const period = billing === "monthly" ? t("tarifs.perMonth") : t("tarifs.perTwoMonths");
+  const period = t("tarifs.perMonth");
   const phoneHref = `tel:${PHONE_NUMBER.replace(/\s/g, "")}`;
 
   return (
@@ -101,153 +67,7 @@ export default function PricingPage() {
       </section>
 
       <main className="pr-main">
-        <section className="pr-pricing" aria-labelledby="pr-pricing-title">
-          <h2 id="pr-pricing-title" className="pr-visually-hidden">{t("tarifs.title")}</h2>
-          <fieldset className="pr-billing">
-            <legend className="pr-visually-hidden">{t("tarifs.billing.label")}</legend>
-            <label className={billing === "monthly" ? "is-selected" : ""}>
-              <input
-                type="radio"
-                name="tarifs-billing"
-                value="monthly"
-                checked={billing === "monthly"}
-                onChange={() => setBilling("monthly")}
-              />
-              <span>{t("tarifs.billing.monthly")}</span>
-            </label>
-            <label className={billing === "pack" ? "is-selected" : ""}>
-              <input
-                type="radio"
-                name="tarifs-billing"
-                value="pack"
-                checked={billing === "pack"}
-                onChange={() => setBilling("pack")}
-              />
-              <span>{t("tarifs.billing.pack")}</span>
-              <small>
-                {t("tarifs.billing.packSavingsPrefix")} <bdi dir="ltr">420 {currency}</bdi>
-              </small>
-            </label>
-          </fieldset>
-
-          <p className="pr-promo-note">
-            <span aria-hidden="true">🔥</span> {t("tarifs.promoNotePrefix")}{" "}
-            <bdi dir="ltr">600 {currency}{t("tarifs.perMonth")}</bdi>
-          </p>
-
-          <div className="pr-countdown">
-            <h3 id="pr-countdown-title" className="pr-countdown__title">
-              <FiClock aria-hidden="true" />
-              {t("tarifs.countdown.title")}
-            </h3>
-            <div
-              className="pr-countdown__units"
-              role="timer"
-              aria-live="off"
-              aria-labelledby="pr-countdown-title"
-              dir="ltr"
-            >
-              {[
-                ["days", promoCountdown.days],
-                ["hours", promoCountdown.hours],
-                ["minutes", promoCountdown.minutes],
-                ["seconds", promoCountdown.seconds],
-              ].map(([unit, value]) => (
-                <div className="pr-countdown__unit" key={unit}>
-                  <span className="pr-countdown__value">{String(value).padStart(2, "0")}</span>
-                  <span className="pr-countdown__label" dir="auto">{t(`tarifs.countdown.${unit}`)}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="pr-grid">
-            {PLANS.map((plan) => {
-              const isPack = billing === "pack";
-              const price = isPack ? plan.pack : plan.monthly;
-              const standard = isPack ? plan.standardPack : plan.standardMonthly;
-              const savings = isPack ? plan.savingPack : plan.savingMonthly;
-              const features = Array.from(
-                { length: plan.featureCount },
-                (_, index) => t(`tarifs.${plan.key}.feature${index + 1}`),
-              );
-
-              return (
-                <article
-                  key={plan.key}
-                  className={`pr-card${plan.key === "onsite" ? " pr-card--highlight" : ""}`}
-                >
-                  {plan.key === "onsite" && <span className="pr-card__badge">{t("tarifs.popularBadge")}</span>}
-                  <div className="pr-card__heading">
-                    <span className={`pr-plan-tag pr-plan-tag--${plan.key}`}>
-                      {plan.key === "online" ? <FiWifi aria-hidden="true" /> : plan.key === "recordings" ? <FiVideo aria-hidden="true" /> : <FiMapPin aria-hidden="true" />}
-                      {t(`tarifs.${plan.key}.tag`)}
-                    </span>
-                    <span className={`pr-discount${plan.key === "recordings" ? " pr-discount--neutral" : ""}`}>
-                      {t(`tarifs.${plan.key}.discount`)}
-                    </span>
-                  </div>
-
-                  <h3 className="pr-card__name">{t(`tarifs.${plan.key}.name`)}</h3>
-                  {plan.key === "recordings" && <p className="pr-recordings-label">{t("tarifs.recordings.replayTitle")}</p>}
-
-                  <div className="pr-card__price">
-                    {standard !== null && (
-                      <del>
-                        <span className="pr-visually-hidden">{t("tarifs.price.standard")}</span>
-                        <PriceAmount amount={standard} currency={currency} period={period} />
-                      </del>
-                    )}
-                    <div className="pr-card__price-current">
-                      <PriceAmount amount={price} currency={currency} period={period} />
-                      {savings !== null && (
-                        <SavingLabel
-                          amount={savings}
-                          currency={currency}
-                          prefix={t("tarifs.savingsPrefix")}
-                          suffix={t(isPack ? "tarifs.savingsPackSuffix" : "tarifs.savingsMonthlySuffix")}
-                        />
-                      )}
-                    </div>
-                  </div>
-
-                  <p className="pr-card__desc">{t(`tarifs.${plan.key}.desc`)}</p>
-
-                  <div className="pr-card__facts">
-                    <div>
-                      <small>{t(`tarifs.${plan.key}.factOneLabel`)}</small>
-                      <strong>{t(`tarifs.${plan.key}.factOne`)}</strong>
-                    </div>
-                    <div>
-                      <small>{t(`tarifs.${plan.key}.factTwoLabel`)}</small>
-                      <strong>{t(`tarifs.${plan.key}.factTwo`)}</strong>
-                    </div>
-                  </div>
-
-                  <ul className="pr-card__features">
-                    {features.map((feature, index) => (
-                      <li key={`${plan.key}-${index}`}>
-                        <FiCheck aria-hidden="true" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <a
-                    href={buildWhatsAppLink(t("tarifs.whatsappReservationPrefill", {
-                      plan: t(`tarifs.${plan.key}.name`),
-                    }))}
-                    className={`pr-card__cta${plan.key === "onsite" ? " is-primary" : ""}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t("tarifs.reserveOnWhatsapp")} <FiMessageCircle aria-hidden="true" />
-                  </a>
-                </article>
-              );
-            })}
-          </div>
-        </section>
+        <PricingPlansSection />
 
         <section className="pr-weekly" aria-labelledby="pr-weekly-title">
           <div className="pr-weekly__copy">
@@ -289,11 +109,11 @@ export default function PricingPage() {
               <thead>
                 <tr>
                   <th scope="col">{t("tarifs.comparison.featureHeading")}</th>
-                  {PLANS.map((plan) => (
+                  {PRICING_PLANS.map((plan) => (
                     <th scope="col" key={plan.key} className={plan.key === "onsite" ? "is-highlighted" : ""}>
                       <strong>{t(`tarifs.${plan.key}.name`)}</strong>
                       <PriceAmount
-                        amount={billing === "pack" ? plan.pack : plan.monthly}
+                        amount={plan.monthly}
                         currency={currency}
                         period={period}
                       />

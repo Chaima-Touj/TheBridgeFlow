@@ -39,67 +39,13 @@
   gap: 0.75rem;
 }
 
-.pr-billing {
-  display: flex;
-  align-items: stretch;
-  gap: 0.2rem;
-  max-inline-size: 100%;
+.pr-pricing__title {
   margin: 0;
-  padding: 0.35rem;
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  background: var(--bg-card);
-  box-shadow: var(--shadow);
-}
-
-.pr-billing label {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem 0.55rem;
-  min-block-size: 2.5rem;
-  padding: 0.45rem 0.85rem;
-  border-radius: 0.7rem;
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-  font-weight: 700;
+  color: var(--text);
+  font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+  font-weight: 850;
+  line-height: 1.2;
   text-align: center;
-  cursor: pointer;
-  transition: background-color 0.18s ease, color 0.18s ease;
-}
-
-.pr-billing input {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  opacity: 0;
-}
-
-.pr-billing label.is-selected {
-  color: #fff;
-  background: linear-gradient(135deg, var(--primary), #5145e5);
-}
-
-.pr-billing label:focus-within {
-  outline: 3px solid var(--primary);
-  outline-offset: 3px;
-}
-
-.pr-billing small {
-  padding: 0.15rem 0.4rem;
-  border-radius: 999px;
-  color: #087c59;
-  background: #d7f8e9;
-  font-size: 0.67rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-[data-theme="dark"] .pr-billing small {
-  color: #a7f3d0;
-  background: #12392e;
 }
 
 .pr-promo-note {
@@ -200,6 +146,12 @@
   gap: 1.25rem;
   inline-size: 100%;
   margin-block-start: 0.5rem;
+}
+
+.pr-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-inline-size: 900px;
+  margin-inline: auto;
 }
 
 .pr-card {
@@ -845,6 +797,10 @@
     margin-inline: auto;
   }
 
+  .pr-grid--two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .pr-weekly {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -853,17 +809,6 @@
 @media (max-width: 640px) {
   .pr-main {
     padding-block: 1.5rem 3rem;
-  }
-
-  .pr-billing {
-    inline-size: 100%;
-    max-inline-size: 390px;
-  }
-
-  .pr-billing label {
-    flex: 1 1 0;
-    padding-inline: 0.45rem;
-    font-size: 0.74rem;
   }
 
   .pr-countdown {
@@ -921,7 +866,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pr-card,
-  .pr-billing label,
   .pr-card__cta {
     transition: none;
   }
