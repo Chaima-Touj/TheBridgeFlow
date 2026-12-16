@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, BookOpen, Building2, CalendarClock, CheckCircle2, Clock3, Code2, FileText, Gift, GraduationCap, Lightbulb, Mail, MapPin, Monitor, Phone, Trophy, University, UserRound } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, CalendarClock, CheckCircle2, Clock3, Code2, FileText, Gift, GraduationCap, Mail, MapPin, Monitor, Phone, Trophy, University, UserRound } from "lucide-react";
 import Modal from "../components/common/Modal.jsx";
 import SiteNavbar from "../components/common/SiteNavbar.jsx";
 import VideoTestimonialCarousel from "../components/common/VideoTestimonialCarousel.jsx";
+import FormationCurriculumSection from "../components/common/FormationCurriculumSection.jsx";
 import { DEFAULT_PROGRAM, PROGRAM_PAGES } from "../constants/programPages.js";
 import { getFormationImage } from "../constants/formationImages.js";
 import { buildWhatsAppLink } from "../utils/whatsapp.js";
@@ -17,12 +18,6 @@ import { toTestimonialItem } from "../utils/testimonialMedia.js";
 import { useRecaptchaCheckbox } from "../hooks/useRecaptchaCheckbox.jsx";
 import { useDocumentMeta } from "../hooks/useDocumentMeta.js";
 import "./PfePackPage.css";
-
-const STEPS = [
-  { key: "stepOne", Icon: Lightbulb },
-  { key: "stepTwo", Icon: Code2 },
-  { key: "stepThree", Icon: CheckCircle2 },
-];
 
 const FEATURED_TECHNOLOGIES = [
   "Mobile Development (Flutter + Node/Spring Boot)",
@@ -78,6 +73,8 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
   const [appointmentRequested, setAppointmentRequested] = useState(false);
   const [formations, setFormations] = useState([]);
   const [formationsError, setFormationsError] = useState(false);
+  const [formationsLoaded, setFormationsLoaded] = useState(false);
+  const [formationsRetryCount, setFormationsRetryCount] = useState(0);
   // Option « Autre » : l'étudiant écrit lui-même une technologie absente de la liste.
   const [otherTechSelected, setOtherTechSelected] = useState(false);
   const [otherTechnology, setOtherTechnology] = useState("");
@@ -99,14 +96,20 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
     let active = true;
     formationsService.getAll()
       .then(({ data }) => {
-        if (active) setFormations(Array.isArray(data) ? data : []);
+        if (active) {
+          setFormations(Array.isArray(data) ? data : []);
+          setFormationsLoaded(true);
+        }
       })
       .catch((error) => {
         console.error(`Failed to load trainings for the ${programId} page`, error);
-        if (active) setFormationsError(true);
+        if (active) {
+          setFormationsError(true);
+          setFormationsLoaded(true);
+        }
       });
     return () => { active = false; };
-  }, [programId]);
+  }, [programId, formationsRetryCount]);
 
   // Même source que la page d'accueil (vidéos gérées depuis le dashboard admin) ;
   // les vidéos fixes de constants/testimonials.js ne servent qu'en cas d'échec de la requête.
@@ -268,24 +271,17 @@ export default function PfePackPage({ program = DEFAULT_PROGRAM }) {
         </div>
       </section>
 
-      <section className="pfe-section pfe-about">
-        <div className="pfe-container">
-          <div className="pfe-section__heading">
-            <h2>{pt("aboutTitle")}</h2>
-            <p>{pt("aboutDescription")}</p>
-          </div>
-          <div className="pfe-steps">
-            {STEPS.map(({ key, Icon }, index) => (
-              <article className="pfe-step" key={key}>
-                <span className="pfe-step__number">0{index + 1}</span>
-                <span className="pfe-step__icon"><Icon size={22} aria-hidden="true" /></span>
-                <h3>{pt(`${key}Title`)}</h3>
-                <p>{pt(`${key}Description`)}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <FormationCurriculumSection
+        formations={formations}
+        loadState={!formationsLoaded ? "loading" : formationsError ? "error" : "ready"}
+        onRetry={() => {
+          setFormationsError(false);
+          setFormationsLoaded(false);
+          setFormationsRetryCount((count) => count + 1);
+        }}
+        className="pfe-section"
+        contentClassName="pfe-container"
+      />
 
       {hasTestimonials && <section className="pfe-section pfe-testimonials" id={config.testimonialsId} aria-busy={testimonialsLoading}>
         <div className="pfe-container">

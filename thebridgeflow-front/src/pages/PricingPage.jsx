@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   FiArrowUpRight,
-  FiBookOpen,
   FiCheck,
   FiClock,
   FiMail,
@@ -16,12 +15,9 @@ import {
 import SiteNavbar from "../components/common/SiteNavbar.jsx";
 import { useDocumentMeta } from "../hooks/useDocumentMeta.js";
 import { BRAND_NAME } from "../constants/brand.js";
-import { getCategoryForSlug, FORMATION_CATEGORIES } from "../constants/formationCategories.js";
-import { formationsService } from "../services/formations.service.js";
 import { PHONE_NUMBER } from "../utils/phoneDisplay.jsx";
 import { getPricingCountdown } from "../utils/pricingCountdown.js";
 import { buildWhatsAppLink } from "../utils/whatsapp.js";
-import { buildCurriculumMonths } from "../utils/pricingCurriculum.js";
 import "./FormationsPage.css";
 import "./PricingPage.css";
 
@@ -59,53 +55,6 @@ function SavingLabel({ amount, currency, prefix, suffix }) {
   );
 }
 
-function CurriculumPanel({ formation, t }) {
-  const categoryKey = getCategoryForSlug(formation.slug);
-  const category = FORMATION_CATEGORIES.find((item) => item.key === categoryKey);
-  const months = buildCurriculumMonths(formation.weeks);
-
-  return (
-    <section className="pr-curriculum-card" aria-label={formation.title}>
-      <header className="pr-curriculum-card__header">
-        <div className="pr-curriculum-card__title">
-          {category && <span className="pr-category">{t(category.labelKey)}</span>}
-          <h3>{formation.title}</h3>
-          <span className="pr-program-pill"><FiBookOpen aria-hidden="true" /> {t("tarifs.curriculum.programPill")}</span>
-        </div>
-        <div className="pr-curriculum-card__meta">
-          <span><FiClock aria-hidden="true" /> {formation.duration}</span>
-          <Link to={`/formations/${encodeURIComponent(formation.slug)}`}>
-            {t("tarifs.curriculum.fullProgram")} <FiArrowUpRight aria-hidden="true" />
-          </Link>
-        </div>
-      </header>
-
-      {months.length ? (
-        <div className="pr-month-grid">
-          {months.map(({ month, phase, weeks }) => (
-            <section className="pr-month" key={month} aria-label={t("tarifs.curriculum.month", { number: month })}>
-              <h4>
-                {phase
-                  ? t("tarifs.curriculum.monthWithPhase", { number: month, phase })
-                  : t("tarifs.curriculum.month", { number: month })}
-              </h4>
-              <ul>
-                {weeks.map((week) => (
-                  <li key={week.week}>
-                    {week.content || <span className="pr-visually-hidden">{t("tarifs.curriculum.contentUnavailable")}</span>}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      ) : (
-        <p className="pr-curriculum-empty">{t("tarifs.curriculum.noWeeks")}</p>
-      )}
-    </section>
-  );
-}
-
 function ComparisonValue({ value, t }) {
   if (value === "notIncluded") {
     return <span className="pr-comparison-dash" aria-label={t("tarifs.comparison.notIncluded")}>—</span>;
@@ -120,12 +69,8 @@ function ComparisonValue({ value, t }) {
 }
 
 export default function PricingPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [billing, setBilling] = useState("monthly");
-  const [formations, setFormations] = useState([]);
-  const [selectedSlug, setSelectedSlug] = useState("");
-  const [loadState, setLoadState] = useState("loading");
-  const [retryCount, setRetryCount] = useState(0);
   const [promoCountdown, setPromoCountdown] = useState(getPricingCountdown);
 
   useEffect(() => {
@@ -140,52 +85,9 @@ export default function PricingPage() {
     description: "Découvrez nos formules de formation : présentiel, en ligne ou accès aux enregistrements. Choisissez celle qui vous correspond.",
   });
 
-  useEffect(() => {
-    let active = true;
-    formationsService.getAll()
-      .then(({ data }) => {
-        if (!Array.isArray(data)) {
-          throw new TypeError("La réponse des formations doit être une liste.");
-        }
-        if (!active) return;
-        setFormations(data);
-        setSelectedSlug((current) => (
-          data.some((formation) => formation.slug === current) ? current : data[0]?.slug || ""
-        ));
-        setLoadState("ready");
-      })
-      .catch((error) => {
-        console.error("Erreur lors du chargement du programme des formations.", error);
-        if (active) setLoadState("error");
-      });
-
-    return () => { active = false; };
-  }, [retryCount]);
-
-  const selectedFormation = formations.find((formation) => formation.slug === selectedSlug);
   const currency = t("tarifs.currency");
   const period = billing === "monthly" ? t("tarifs.perMonth") : t("tarifs.perTwoMonths");
-  const isRtl = i18n.dir(i18n.resolvedLanguage || i18n.language) === "rtl";
   const phoneHref = `tel:${PHONE_NUMBER.replace(/\s/g, "")}`;
-
-  const handleFormationTabKeyDown = (event, index) => {
-    const direction = isRtl ? -1 : 1;
-    const nextIndex = event.key === "Home"
-      ? 0
-      : event.key === "End"
-        ? formations.length - 1
-        : event.key === "ArrowRight"
-          ? (index + direction + formations.length) % formations.length
-          : event.key === "ArrowLeft"
-            ? (index - direction + formations.length) % formations.length
-            : null;
-    if (nextIndex === null) return;
-
-    event.preventDefault();
-    const formation = formations[nextIndex];
-    setSelectedSlug(formation.slug);
-    event.currentTarget.parentElement?.querySelectorAll('[role="tab"]')[nextIndex]?.focus();
-  };
 
   return (
     <div className="fp-page pr-page">
@@ -375,69 +277,6 @@ export default function PricingPage() {
               {HUB_KEYS.map((key) => <li key={key}>{t(`landing.${key}`)}</li>)}
             </ul>
           </div>
-        </section>
-
-        <section className="pr-curriculum" aria-labelledby="pr-curriculum-title">
-          <div className="pr-section-heading">
-            <span className="pr-eyebrow">
-              {t("tarifs.curriculum.available", { count: formations.length })}
-            </span>
-            <h2 id="pr-curriculum-title">{t("tarifs.curriculum.title")}</h2>
-            <p>{t("tarifs.curriculum.description")}</p>
-          </div>
-
-          {formations.length > 0 && (
-            <div className="pr-formation-tabs" role="tablist" aria-label={t("tarifs.curriculum.selectFormation")}>
-              {formations.map((formation, index) => (
-                <button
-                  key={formation._id || formation.slug}
-                  id={`pr-tab-${formation.slug}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={formation.slug === selectedSlug}
-                  aria-controls={`pr-panel-${formation.slug}`}
-                  tabIndex={formation.slug === selectedSlug ? 0 : -1}
-                  onClick={() => setSelectedSlug(formation.slug)}
-                  onKeyDown={(event) => handleFormationTabKeyDown(event, index)}
-                >
-                  {formation.title}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {loadState === "loading" && (
-            <div className="pr-curriculum-skeleton" aria-busy="true" aria-label={t("tarifs.curriculum.loading")}>
-              <span /><span /><span />
-            </div>
-          )}
-          {loadState === "error" && (
-            <div className="pr-curriculum-error" role="alert">
-              <p>{t("tarifs.curriculum.loadError")}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setLoadState("loading");
-                  setRetryCount((count) => count + 1);
-                }}
-              >
-                {t("tarifs.curriculum.retry")}
-              </button>
-            </div>
-          )}
-          {loadState === "ready" && formations.length === 0 && (
-            <p className="pr-curriculum-empty">{t("tarifs.curriculum.empty")}</p>
-          )}
-          {loadState === "ready" && selectedFormation && (
-            <div
-              id={`pr-panel-${selectedFormation.slug}`}
-              role="tabpanel"
-              aria-labelledby={`pr-tab-${selectedFormation.slug}`}
-              tabIndex="0"
-            >
-              <CurriculumPanel formation={selectedFormation} t={t} />
-            </div>
-          )}
         </section>
 
         <section className="pr-comparison" aria-labelledby="pr-comparison-title">
