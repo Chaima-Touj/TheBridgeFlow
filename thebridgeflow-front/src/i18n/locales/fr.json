@@ -2127,6 +2127,43 @@
     "detailFieldUniversity": "Université",
     "detailFieldSpecialty": "Spécialité",
     "detailFieldJoined": "Inscrit le",
+    "activity": {
+      "title": "Activité de l’étudiant",
+      "count": "{{count}} activité(s) enregistrée(s)",
+      "empty": "Aucune activité enregistrée pour cet étudiant.",
+      "scheduledFor": "Prévu le {{date}}",
+      "callbackFor": "Rappel prévu le {{date}}",
+      "followUpDue": "Échéance : {{date}}",
+      "progress": "Progression : {{completed}} / {{total}} semaines terminées",
+      "modes": {
+        "onsite": "Présentiel",
+        "online": "En ligne"
+      },
+      "types": {
+        "application": "Candidature",
+        "trainingRequest": "Demande d’inscription en formation",
+        "enrollment": "Inscription en formation",
+        "pfePack": "Demande Pack PFE",
+        "summerCamp": "Demande Summer Camp",
+        "eventRequest": "Demande de participation à un événement",
+        "contactMessage": "Message de contact",
+        "eventRegistration": "Inscription à un événement",
+        "interview": "Entretien",
+        "followUp": "Suivi de l’équipe"
+      },
+      "status": {
+        "pending": "En attente",
+        "accepted": "Acceptée",
+        "rejected": "Refusée",
+        "inProgress": "En cours",
+        "notStarted": "Pas encore commencé",
+        "completed": "Terminé",
+        "registered": "Inscrit",
+        "cancelled": "Annulé",
+        "proposed": "Proposé",
+        "confirmed": "Confirmé"
+      }
+    },
     "verifiedYes": "Email vérifié",
     "verifiedNo": "Email non vérifié",
     "changeRoleModalTitle": "Changer le rôle",

@@ -2135,6 +2135,43 @@
     "detailFieldUniversity": "University",
     "detailFieldSpecialty": "Specialty",
     "detailFieldJoined": "Joined on",
+    "activity": {
+      "title": "Student activity",
+      "count": "{{count}} recorded activity(ies)",
+      "empty": "No activity has been recorded for this student.",
+      "scheduledFor": "Scheduled for {{date}}",
+      "callbackFor": "Callback scheduled for {{date}}",
+      "followUpDue": "Due {{date}}",
+      "progress": "Progress: {{completed}} / {{total}} weeks completed",
+      "modes": {
+        "onsite": "On-site",
+        "online": "Online"
+      },
+      "types": {
+        "application": "Job application",
+        "trainingRequest": "Training enrollment request",
+        "enrollment": "Training enrollment",
+        "pfePack": "Pack PFE request",
+        "summerCamp": "Summer Camp request",
+        "eventRequest": "Event participation request",
+        "contactMessage": "Contact message",
+        "eventRegistration": "Event registration",
+        "interview": "Interview",
+        "followUp": "Team follow-up"
+      },
+      "status": {
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "rejected": "Rejected",
+        "inProgress": "In progress",
+        "notStarted": "Not started",
+        "completed": "Completed",
+        "registered": "Registered",
+        "cancelled": "Cancelled",
+        "proposed": "Proposed",
+        "confirmed": "Confirmed"
+      }
+    },
     "verifiedYes": "Email verified",
     "verifiedNo": "Email not verified",
     "changeRoleModalTitle": "Change role",

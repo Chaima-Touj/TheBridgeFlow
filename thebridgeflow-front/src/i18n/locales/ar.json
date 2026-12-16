@@ -2153,6 +2153,43 @@
     "detailFieldUniversity": "الجامعة",
     "detailFieldSpecialty": "التخصص",
     "detailFieldJoined": "تاريخ التسجيل",
+    "activity": {
+      "title": "نشاط الطالب",
+      "count": "{{count}} نشاط مسجل",
+      "empty": "لا توجد أنشطة مسجلة لهذا الطالب.",
+      "scheduledFor": "موعده {{date}}",
+      "callbackFor": "موعد إعادة الاتصال {{date}}",
+      "followUpDue": "موعد المتابعة {{date}}",
+      "progress": "التقدم: إتمام {{completed}} من {{total}} أسابيع",
+      "modes": {
+        "onsite": "حضوري",
+        "online": "عن بُعد"
+      },
+      "types": {
+        "application": "ترشح لوظيفة",
+        "trainingRequest": "طلب تسجيل في دورة",
+        "enrollment": "تسجيل في دورة",
+        "pfePack": "طلب Pack PFE",
+        "summerCamp": "طلب Summer Camp",
+        "eventRequest": "طلب المشاركة في فعالية",
+        "contactMessage": "رسالة تواصل",
+        "eventRegistration": "تسجيل في فعالية",
+        "interview": "مقابلة",
+        "followUp": "متابعة الفريق"
+      },
+      "status": {
+        "pending": "قيد الانتظار",
+        "accepted": "مقبول",
+        "rejected": "مرفوض",
+        "inProgress": "قيد التنفيذ",
+        "notStarted": "لم يبدأ بعد",
+        "completed": "مكتمل",
+        "registered": "مسجل",
+        "cancelled": "ملغى",
+        "proposed": "مقترح",
+        "confirmed": "مؤكد"
+      }
+    },
     "verifiedYes": "البريد الإلكتروني موثّق",
     "verifiedNo": "البريد الإلكتروني غير موثّق",
     "changeRoleModalTitle": "تغيير الدور",
