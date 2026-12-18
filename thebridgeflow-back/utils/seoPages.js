@@ -679,6 +679,21 @@ ${p(description)}
   });
 }
 
+function openDoorRegistrationPage(ctx) {
+  const title = fr("eventRegistration.openDoorSeoTitle");
+  const description = fr("eventRegistration.openDoorSeoDescription");
+  return makePage({
+    ...ctx,
+    title: titles.dash(title),
+    description: pageDescription(description),
+    robots: NOINDEX_FOLLOW,
+    main: `<section>
+${h(1, title)}
+${p(description)}
+</section>`,
+  });
+}
+
 function legalNoticePage(ctx) {
   const title = fr("mentionsLegales.title");
   const main = `<section>
@@ -1285,6 +1300,7 @@ const BUILDERS = {
   summerCamp: (ctx) => programPage(ctx, "summerCamp"),
   offers: offersPage,
   events: eventsPage,
+  openDoorRegistration: openDoorRegistrationPage,
   blog: blogPage,
   pricing: pricingPage,
   about: aboutPage,

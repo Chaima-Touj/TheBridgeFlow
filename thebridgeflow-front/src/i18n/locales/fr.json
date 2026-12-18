@@ -3549,6 +3549,9 @@
     "replyEmail": "Répondre par e-mail"
   },
   "eventRegistration": {
+    "openDoorSeoTitle": "Inscription à la journée portes ouvertes Open Door",
+    "openDoorSeoDescription": "Inscrivez-vous à la journée portes ouvertes 9antra.tn à Tunis ou à Sousse.",
+    "openDoorPosterAlt": "Affiche de la journée Open Door à Tunis et Sousse",
     "eyebrow": "Inscription à l’événement",
     "title": "Inscrivez-vous",
     "description": "Remplissez le formulaire pour nous indiquer votre participation.",

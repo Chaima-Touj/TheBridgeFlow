@@ -52,6 +52,7 @@ const eventParticipationRequestSchema = new mongoose.Schema({
 eventParticipationRequestSchema.index({ createdAt: -1, _id: -1 });
 eventParticipationRequestSchema.index({ status: 1, createdAt: -1, _id: -1 });
 eventParticipationRequestSchema.index({ eventId: 1, createdAt: -1, _id: -1 });
+eventParticipationRequestSchema.index({ interestKey: 1, createdAt: -1, _id: -1 });
 eventParticipationRequestSchema.index(
   { dedupKey: 1 },
   { unique: true, partialFilterExpression: { dedupKey: { $type: "string" } } },

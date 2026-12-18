@@ -3557,6 +3557,9 @@
     "replyEmail": "Reply by email"
   },
   "eventRegistration": {
+    "openDoorSeoTitle": "Open Door registration",
+    "openDoorSeoDescription": "Register for the 9antra.tn Open Door event in Tunis or Sousse.",
+    "openDoorPosterAlt": "Open Door event poster for Tunis and Sousse",
     "eyebrow": "Event registration",
     "title": "Register for this event",
     "description": "Fill in the form to let us know you plan to attend.",

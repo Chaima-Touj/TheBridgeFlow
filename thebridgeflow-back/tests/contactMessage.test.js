@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { validateContactMessage, contactDedupKey } from "../utils/validateContactMessage.js";
 import {
-  buildFilters, buildStatusUpdate, contactMessageDocument, openDoorRegistrationDocument,
+  buildFilters, buildOpenDoorFilters, buildStatusUpdate, contactMessageDocument, openDoorRegistrationDocument,
 } from "../controllers/eventParticipationRequests.controller.js";
 import { splitFullName } from "../services/legacyContactMigration.service.js";
 import EventParticipationRequest from "../models/eventParticipationRequest.model.js";
@@ -163,6 +163,10 @@ test("list filter by type", () => {
   assert.deepEqual(buildFilters({ event: "participation" }).base, { source: notContact });
   assert.deepEqual(buildFilters({ event: "upcoming" }).base, { notifyUpcoming: true });
   assert.deepEqual(buildFilters({ event: "opendoor" }).base, { interestKey: "opendoor" });
+  assert.deepEqual(buildOpenDoorFilters({ event: "contact", status: "new" }), {
+    base: { interestKey: "opendoor" },
+    withStatus: { interestKey: "opendoor", status: "new" },
+  });
   assert.deepEqual(buildFilters({ event: "none" }).base, { eventId: null, notifyUpcoming: false, source: notContact });
   const eventId = "0123456789abcdef01234567";
   assert.equal(String(buildFilters({ event: eventId }).base.eventId), eventId);

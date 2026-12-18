@@ -5,6 +5,8 @@ import { CalendarDays, MapPin, School, Send } from "lucide-react";
 import SiteNavbar from "../components/common/SiteNavbar.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useRecaptchaCheckbox } from "../hooks/useRecaptchaCheckbox.jsx";
+import { useDocumentMeta, NOINDEX_FOLLOW } from "../hooks/useDocumentMeta.js";
+import { BRAND_NAME } from "../constants/brand.js";
 import { eventsService } from "../services/events.service.js";
 import "./EventRegistration.css";
 
@@ -21,6 +23,11 @@ export default function EventRegistrationPage({ alias }) {
   const { t, i18n } = useTranslation();
   const { user, loading: authLoading } = useAuth();
   const captcha = useRecaptchaCheckbox();
+  useDocumentMeta(alias === "opendoor" ? {
+    title: `${t("eventRegistration.openDoorSeoTitle")} — ${BRAND_NAME}`,
+    description: t("eventRegistration.openDoorSeoDescription"),
+    robots: NOINDEX_FOLLOW,
+  } : {});
   const [event, setEvent] = useState(alias === "opendoor" ? { title: "Open Door" } : null);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(alias !== "opendoor");
@@ -104,6 +111,13 @@ export default function EventRegistrationPage({ alias }) {
           </section>
         ) : (
           <section className="event-registration__card">
+            {alias === "opendoor" && (
+              <img
+                className="event-registration__poster"
+                src="/images/opendoor-poster.webp"
+                alt={t("eventRegistration.openDoorPosterAlt")}
+              />
+            )}
             <span className="event-registration__eyebrow">{t("eventRegistration.eyebrow")}</span>
             <h1>{submitted ? t("eventRegistration.successTitle") : t("eventRegistration.title")}</h1>
             <p className="event-registration__intro">

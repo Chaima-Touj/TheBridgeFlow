@@ -45,6 +45,7 @@ function serialize(request) {
     eventId: request.eventId || null,
     eventTitle: request.eventTitle || "",
     eventStartsAt: request.eventStartsAt || null,
+    interestKey: request.interestKey || "",
     notifyUpcoming: Boolean(request.notifyUpcoming),
     status: request.status,
     statusUpdatedAt: request.statusUpdatedAt || null,
@@ -229,9 +230,16 @@ export function buildFilters(query) {
   return { base, withStatus };
 }
 
+export function buildOpenDoorFilters(query) {
+  return buildFilters({ ...query, event: OPEN_DOOR_INTEREST_KEY });
+}
+
 // GET /api/event-participation-requests?search=&status=&event=&page=&limit=
-export const listParticipationRequests = asyncHandler(async (req, res) => {
-  const { base, withStatus } = buildFilters(req.query);
+async function sendParticipationRequests(req, res, eventOverride) {
+  const filters = eventOverride === OPEN_DOOR_INTEREST_KEY
+    ? buildOpenDoorFilters(req.query)
+    : buildFilters(req.query);
+  const { base, withStatus } = filters;
   const limitValue = Number.parseInt(queryString(req.query.limit), 10);
   const limit = [10, 25, 50, 100].includes(limitValue) ? limitValue : 25;
   const pageValue = Number.parseInt(queryString(req.query.page), 10);
@@ -263,7 +271,12 @@ export const listParticipationRequests = asyncHandler(async (req, res) => {
     counts,
     events: events.map((row) => ({ _id: row._id, title: row.title || "", startsAt: row.startsAt || null, count: row.count })),
   });
-});
+}
+
+export const listParticipationRequests = asyncHandler((req, res) => sendParticipationRequests(req, res));
+export const listOpenDoorParticipationRequests = asyncHandler((req, res) => (
+  sendParticipationRequests(req, res, OPEN_DOOR_INTEREST_KEY)
+));
 
 // GET /api/event-participation-requests/:id
 export const getParticipationRequest = asyncHandler(async (req, res) => {

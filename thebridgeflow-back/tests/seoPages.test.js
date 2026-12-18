@@ -383,6 +383,15 @@ test("hackathon registration: useful share metadata, noindex, and no canonical U
   }
 });
 
+test("Open Door registration: branded title and noindex metadata", () => {
+  const page = build("/opendoor");
+  assert.equal(page.title, "Inscription à la journée portes ouvertes Open Door — 9antra.tn");
+  assert.equal(page.description, "Inscrivez-vous à la journée portes ouvertes 9antra.tn à Tunis ou à Sousse.");
+  assert.equal(page.robots, "noindex, follow");
+  assert.equal(page.canonicalPath, null);
+  assert.match(page.main, /journée portes ouvertes Open Door/);
+});
+
 test("/index.html: site defaults, no canonical, organization only", () => {
   const page = build("/index.html");
   assert.equal(page.title, "9antra.tn | Formations, Stages et Encadrement PFE");

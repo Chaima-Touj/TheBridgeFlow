@@ -198,6 +198,9 @@ export const FR_TEXTS = deepFreeze({
   "hackathon.formKicker": "Célébrons vos réussites",
   "hackathon.formTitle": "Partage ta participation au hackathon",
   "hackathon.formHelp": "Renseigne tes coordonnées et, si tu le souhaites, les informations sur l’événement et le prix remporté.",
+  // eventRegistration.*
+  "eventRegistration.openDoorSeoTitle": "Inscription à la journée portes ouvertes Open Door",
+  "eventRegistration.openDoorSeoDescription": "Inscrivez-vous à la journée portes ouvertes 9antra.tn à Tunis ou à Sousse.",
   // news.*
   "news.title": "Nos Dernières Actualités",
   "news.seoTitle": "Actualités 9antra.tn — Nos dernières nouvelles",

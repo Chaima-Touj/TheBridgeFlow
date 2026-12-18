@@ -40,6 +40,7 @@ const clientErrorMessage = (error) => {
 
 export default function AdminParticipationRequests({ initialEventFilter = "all" }) {
   const { t, i18n } = useTranslation();
+  const openDoorOnly = initialEventFilter === "opendoor";
   const ta = (key, options) => t(`adminParticipation.${key}`, options);
   const locale = LOCALES[(i18n.resolvedLanguage || i18n.language || "fr").slice(0, 2)] || "fr-FR";
   const formatDate = (value, withTime = true) => (value
@@ -81,13 +82,19 @@ export default function AdminParticipationRequests({ initialEventFilter = "all" 
 
   useEffect(() => {
     const controller = new AbortController();
-    eventParticipationService.list({
+    const params = {
       search: search || undefined,
       status: status === "all" ? undefined : status,
-      event: typeFilter === "all" ? undefined : typeFilter,
       page,
       limit: 25,
-    }, { signal: controller.signal })
+    };
+    const request = openDoorOnly
+      ? eventParticipationService.listOpenDoor(params, { signal: controller.signal })
+      : eventParticipationService.list({
+        ...params,
+        event: typeFilter === "all" ? undefined : typeFilter,
+      }, { signal: controller.signal });
+    request
       .then(({ data }) => {
         setResult({ key: requestKey, filterKey, data, error: "" });
         setKnownEvents(Array.isArray(data?.events) ? data.events : []);
@@ -126,7 +133,6 @@ export default function AdminParticipationRequests({ initialEventFilter = "all" 
   const from = pagination.total ? (pagination.page - 1) * pagination.limit + 1 : 0;
   const to = Math.min(pagination.total, pagination.page * pagination.limit);
   const openDoorUrl = `${window.location.origin}/opendoor`;
-  const openDoorOnly = initialEventFilter === "opendoor";
 
   // Demande de participation : événement choisi, prochains événements ou aucun.
   const interestLabel = (item) => {

@@ -3598,6 +3598,9 @@
     "replyEmail": "الرد عبر البريد الإلكتروني"
   },
   "eventRegistration": {
+    "openDoorSeoTitle": "التسجيل في فعالية Open Door",
+    "openDoorSeoDescription": "سجّل في فعالية Open Door من 9antra.tn في تونس أو سوسة.",
+    "openDoorPosterAlt": "ملصق فعالية Open Door في تونس وسوسة",
     "eyebrow": "التسجيل في الفعالية",
     "title": "سجّل في الفعالية",
     "description": "املأ الاستمارة لإبلاغنا برغبتك في الحضور.",

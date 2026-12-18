@@ -2,6 +2,7 @@ import express from "express";
 import { authorize, protect, validateObjectId } from "../middleware/auth.middleware.js";
 import {
   listParticipationRequests,
+  listOpenDoorParticipationRequests,
   getParticipationRequest,
   updateParticipationStatus,
 } from "../controllers/eventParticipationRequests.controller.js";
@@ -12,6 +13,7 @@ import {
 const router = express.Router();
 
 router.get("/", protect, authorize("admin"), listParticipationRequests);
+router.get("/opendoor", protect, authorize("admin"), listOpenDoorParticipationRequests);
 router.get("/:id", protect, authorize("admin"), validateObjectId(), getParticipationRequest);
 router.patch("/:id/status", protect, authorize("admin"), validateObjectId(), updateParticipationStatus);
 
