@@ -297,6 +297,7 @@ export default function App() {
       <Route path="/offers"            element={<OffersPage />} />
       <Route path="/offers/:id"        element={<PublicOfferDetail />} />
       <Route path="/events"            element={<EventsPage />} />
+      <Route path="/formulaire-event" element={<EventRegistrationPage />} />
       <Route path="/formulaire-event/:id" element={<EventRegistrationPage />} />
       <Route path="/hackathon" element={<HackathonRegister />} />
       <Route path="/hackathon/register" element={<HackathonRegister />} />

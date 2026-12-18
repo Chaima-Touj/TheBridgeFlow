@@ -22,6 +22,7 @@ export default function EventRegistrationPage() {
   const { user, loading: authLoading } = useAuth();
   const captcha = useRecaptchaCheckbox();
   const [event, setEvent] = useState(null);
+  const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -30,8 +31,8 @@ export default function EventRegistrationPage() {
 
   useEffect(() => {
     let active = true;
-    eventsService.getOne(id)
-      .then(({ data }) => {
+    const request = id
+      ? eventsService.getOne(id).then(({ data }) => {
         if (active) {
           if (data.event.status !== "published" || new Date(data.event.startsAt) <= new Date()) {
             setLoadError(t("eventRegistration.closed"));
@@ -41,9 +42,16 @@ export default function EventRegistrationPage() {
           }
         }
       })
-      .catch((requestError) => {
-        if (active) setLoadError(requestError.response?.data?.message || t("eventRegistration.loadError"));
-      })
+      : eventsService.getPublic("upcoming").then(({ data }) => {
+        if (active) {
+          const availableEvents = (data.events || []).filter((item) => new Date(item.startsAt) > new Date());
+          setEvents(availableEvents);
+          setLoadError(availableEvents.length ? "" : t("eventRegistration.noUpcomingEvents"));
+        }
+      });
+    request.catch((requestError) => {
+      if (active) setLoadError(requestError.response?.data?.message || t("eventRegistration.loadError"));
+    })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [id, t]);
@@ -55,11 +63,17 @@ export default function EventRegistrationPage() {
       return;
     }
 
+    const registrationEventId = id || event?._id;
+    if (!registrationEventId) {
+      setError(t("eventRegistration.eventRequired"));
+      return;
+    }
+
     setSubmitting(true);
     setError("");
     try {
       const formData = new FormData(submitEvent.currentTarget);
-      await eventsService.submitPublicRegistration(id, Object.fromEntries(formData.entries()), captcha.requestConfig);
+      await eventsService.submitPublicRegistration(registrationEventId, Object.fromEntries(formData.entries()), captcha.requestConfig);
       setSubmitted(true);
     } catch (requestError) {
       setError(requestError.response?.data?.message || t("eventRegistration.submitError"));
@@ -73,9 +87,9 @@ export default function EventRegistrationPage() {
     <div className="event-registration-page">
       <SiteNavbar />
       <main className="event-registration">
-        {loading || authLoading ? (
+        {loading || authLoading || (id && event && event._id !== id) ? (
           <p className="event-registration__state" role="status">{t("eventRegistration.loading")}</p>
-        ) : loadError || !event ? (
+        ) : loadError || (id && !event) ? (
           <section className="event-registration__card">
             <h1>{t("eventRegistration.unavailableTitle")}</h1>
             <p role="alert">{loadError || t("eventRegistration.loadError")}</p>
@@ -89,16 +103,34 @@ export default function EventRegistrationPage() {
               {submitted ? t("eventRegistration.successDescription") : t("eventRegistration.description")}
             </p>
 
-            <div className="event-registration__event">
-              <h2>{event.title}</h2>
-              <p><CalendarDays size={17} aria-hidden="true" />{formatEventDate(event.startsAt, event.timezone, i18n.language)}</p>
-              {event.location && <p><MapPin size={17} aria-hidden="true" />{event.location}</p>}
-            </div>
-
             {submitted ? (
               <Link className="event-registration__back" to="/events">{t("events.back")}</Link>
             ) : (
               <form className="event-registration__form" onSubmit={submit}>
+                {!id && (
+                  <label>
+                    <span>{t("eventRegistration.eventLabel")}</span>
+                    <select
+                      required
+                      value={event?._id || ""}
+                      onChange={(change) => setEvent(events.find((item) => item._id === change.target.value) || null)}
+                    >
+                      <option value="">{t("eventRegistration.chooseEvent")}</option>
+                      {events.map((item) => (
+                        <option key={item._id} value={item._id}>
+                          {item.title} — {formatEventDate(item.startsAt, item.timezone, i18n.language)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {event && (
+                  <div className="event-registration__event">
+                    <h2>{event.title}</h2>
+                    <p><CalendarDays size={17} aria-hidden="true" />{formatEventDate(event.startsAt, event.timezone, i18n.language)}</p>
+                    {event.location && <p><MapPin size={17} aria-hidden="true" />{event.location}</p>}
+                  </div>
+                )}
                 <label>
                   <span>{t("eventRegistration.fullName")}</span>
                   <input required name="fullName" maxLength={241} autoComplete="name" defaultValue={user?.name || ""} />
