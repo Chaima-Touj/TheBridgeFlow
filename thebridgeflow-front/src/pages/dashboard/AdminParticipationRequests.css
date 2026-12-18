@@ -7,6 +7,23 @@
 @keyframes apr-spin { to { transform: rotate(360deg); } }
 [dir="rtl"] .apr-flip { transform: scaleX(-1); }
 
+.apr-share {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow);
+}
+.apr-share__qr { flex: 0 0 auto; padding: .5rem; border-radius: 10px; background: #fff; }
+.apr-share__content { min-width: 0; }
+.apr-share__content > strong { display: block; margin-bottom: .35rem; }
+.apr-share__content > p { margin: 0 0 .4rem; color: var(--text-muted); font-size: .9rem; }
+.apr-share__content > a { display: inline-block; max-width: 100%; overflow-wrap: anywhere; color: var(--primary); }
+.apr-share__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+
 /* Barre d'outils */
 .apr-toolbar {
   display: grid;
@@ -144,9 +161,13 @@
 .apr-detail__status { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 
 @media (max-width: 760px) {
+  .apr-share { align-items: flex-start; }
   .apr-filters { justify-content: stretch; }
   .apr-search, .apr-select { flex: 1 1 100%; max-width: none; }
   .apr-refresh { flex: 1 1 100%; justify-content: center; }
+}
+@media (max-width: 480px) {
+  .apr-share { flex-direction: column; }
 }
 /* Lignes sur deux niveaux quand la liste est étroite (selon sa largeur réelle). */
 @container apr-panel (max-width: 620px) {

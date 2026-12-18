@@ -12,6 +12,7 @@ export const eventsService = {
   getWhatsAppRecipients: (id) => api.get(`/events/${id}/whatsapp-recipients`),
   register: (id) => api.post(`/events/${id}/registrations`),
   submitPublicRegistration: (id, payload, config) => api.post(`/events/${id}/registration-requests`, payload, config),
+  submitOpenDoorRegistration: (payload, config) => api.post("/events/opendoor/registration-requests", payload, config),
   getMyRegistrations: () => api.get("/events/my-registrations"),
   cancelRegistration: (id) => api.delete(`/events/${id}/registrations`),
   getPublishedFeedbacks: (id) => api.get(`/events/${id}/feedbacks`),

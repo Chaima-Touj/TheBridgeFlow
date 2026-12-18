@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { validateContactMessage, contactDedupKey } from "../utils/validateContactMessage.js";
 import {
-  buildFilters, buildStatusUpdate, contactMessageDocument,
+  buildFilters, buildStatusUpdate, contactMessageDocument, openDoorRegistrationDocument,
 } from "../controllers/eventParticipationRequests.controller.js";
 import { splitFullName } from "../services/legacyContactMigration.service.js";
 import EventParticipationRequest from "../models/eventParticipationRequest.model.js";
+import { validateEventRegistrationRequest } from "../utils/validateEventRegistrationRequest.js";
 
 const valid = {
   name: "  Sarra   Ben  Ali ",
@@ -129,12 +130,39 @@ test("a long full name is split without truncation", () => {
   assert.equal(lastName.length, 59);
 });
 
+test("Open Door registration is stored as a standalone participation request", async () => {
+  const data = validateEventRegistrationRequest({
+    fullName: "Sarra Ben Ali",
+    email: "SARRA@example.com",
+    phone: "+216 20 123 456",
+    eventCity: "Sousse",
+    university: "",
+  });
+  const document = openDoorRegistrationDocument(data);
+
+  assert.deepEqual(document, {
+    source: "form",
+    firstName: "Sarra",
+    lastName: "Ben Ali",
+    email: "sarra@example.com",
+    phone: "+216 20 123 456",
+    university: "",
+    eventCity: "Sousse",
+    eventTitle: "Open Door",
+    subject: "Inscription — Open Door",
+    interestKey: "opendoor",
+    status: "new",
+  });
+  await new EventParticipationRequest(document).validate();
+});
+
 test("list filter by type", () => {
   const notContact = { $ne: "contact" };
   assert.deepEqual(buildFilters({}).base, {});
   assert.deepEqual(buildFilters({ event: "contact" }).base, { source: "contact" });
   assert.deepEqual(buildFilters({ event: "participation" }).base, { source: notContact });
   assert.deepEqual(buildFilters({ event: "upcoming" }).base, { notifyUpcoming: true });
+  assert.deepEqual(buildFilters({ event: "opendoor" }).base, { interestKey: "opendoor" });
   assert.deepEqual(buildFilters({ event: "none" }).base, { eventId: null, notifyUpcoming: false, source: notContact });
   const eventId = "0123456789abcdef01234567";
   assert.equal(String(buildFilters({ event: eventId }).base.eventId), eventId);

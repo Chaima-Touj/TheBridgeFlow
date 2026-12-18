@@ -6,7 +6,6 @@ import SiteNavbar from "../components/common/SiteNavbar.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useRecaptchaCheckbox } from "../hooks/useRecaptchaCheckbox.jsx";
 import { eventsService } from "../services/events.service.js";
-import { isOpenDoorEvent } from "../utils/eventRegistrationLink.js";
 import "./EventRegistration.css";
 
 function formatEventDate(value, timezone, language) {
@@ -22,9 +21,9 @@ export default function EventRegistrationPage({ alias }) {
   const { t, i18n } = useTranslation();
   const { user, loading: authLoading } = useAuth();
   const captcha = useRecaptchaCheckbox();
-  const [event, setEvent] = useState(null);
+  const [event, setEvent] = useState(alias === "opendoor" ? { title: "Open Door" } : null);
   const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(alias !== "opendoor");
   const [loadError, setLoadError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -32,6 +31,8 @@ export default function EventRegistrationPage({ alias }) {
 
   useEffect(() => {
     let active = true;
+    if (alias === "opendoor") return () => { active = false; };
+
     const request = id
       ? eventsService.getOne(id).then(({ data }) => {
         if (active) {
@@ -45,17 +46,9 @@ export default function EventRegistrationPage({ alias }) {
       })
       : eventsService.getPublic("upcoming").then(({ data }) => {
         if (active) {
-          const upcomingEvents = (data.events || []).filter((item) => new Date(item.startsAt) > new Date());
-          const availableEvents = alias === "opendoor" ? upcomingEvents.filter(isOpenDoorEvent) : upcomingEvents;
+          const availableEvents = (data.events || []).filter((item) => new Date(item.startsAt) > new Date());
           setEvents(availableEvents);
-          if (alias === "opendoor" && availableEvents.length === 1) {
-            setEvent(availableEvents[0]);
-            setLoadError("");
-          } else if (availableEvents.length) {
-            setLoadError("");
-          } else {
-            setLoadError(t(alias === "opendoor" ? "eventRegistration.openDoorUnavailable" : "eventRegistration.noUpcomingEvents"));
-          }
+          setLoadError(availableEvents.length ? "" : t("eventRegistration.noUpcomingEvents"));
         }
       });
     request.catch((requestError) => {
@@ -73,7 +66,7 @@ export default function EventRegistrationPage({ alias }) {
     }
 
     const registrationEventId = id || event?._id;
-    if (!registrationEventId) {
+    if (alias !== "opendoor" && !registrationEventId) {
       setError(t("eventRegistration.eventRequired"));
       return;
     }
@@ -82,7 +75,12 @@ export default function EventRegistrationPage({ alias }) {
     setError("");
     try {
       const formData = new FormData(submitEvent.currentTarget);
-      await eventsService.submitPublicRegistration(registrationEventId, Object.fromEntries(formData.entries()), captcha.requestConfig);
+      const payload = Object.fromEntries(formData.entries());
+      if (alias === "opendoor") {
+        await eventsService.submitOpenDoorRegistration(payload, captcha.requestConfig);
+      } else {
+        await eventsService.submitPublicRegistration(registrationEventId, payload, captcha.requestConfig);
+      }
       setSubmitted(true);
     } catch (requestError) {
       setError(requestError.response?.data?.message || t("eventRegistration.submitError"));
@@ -136,7 +134,7 @@ export default function EventRegistrationPage({ alias }) {
                 {event && (
                   <div className="event-registration__event">
                     <h2>{event.title}</h2>
-                    <p><CalendarDays size={17} aria-hidden="true" />{formatEventDate(event.startsAt, event.timezone, i18n.language)}</p>
+                    {event.startsAt && <p><CalendarDays size={17} aria-hidden="true" />{formatEventDate(event.startsAt, event.timezone, i18n.language)}</p>}
                     {event.location && <p><MapPin size={17} aria-hidden="true" />{event.location}</p>}
                   </div>
                 )}

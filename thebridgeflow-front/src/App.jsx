@@ -245,6 +245,9 @@ export default function App() {
       <Route path="/dashboard/admin/messages" element={
         <ProtectedRoute role="admin"><MessagingPage/></ProtectedRoute>
       }/>
+      <Route path="/dashboard/admin/opendoor-inscriptions" element={
+        <ProtectedRoute role="admin"><AdminParticipationRequests key="opendoor" initialEventFilter="opendoor" /></ProtectedRoute>
+      }/>
       {/* Messages du site : formulaire de contact + demandes de participation. */}
       <Route path="/dashboard/admin/contact-messages" element={
         <ProtectedRoute role="admin"><AdminParticipationRequests/></ProtectedRoute>

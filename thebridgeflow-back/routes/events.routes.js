@@ -22,7 +22,10 @@ import {
   setEventFeedbackPublication,
   updateEvent,
 } from "../controllers/events.controller.js";
-import { createPublicEventRegistrationRequest } from "../controllers/eventParticipationRequests.controller.js";
+import {
+  createPublicEventRegistrationRequest,
+  createPublicOpenDoorRegistrationRequest,
+} from "../controllers/eventParticipationRequests.controller.js";
 
 const router = express.Router();
 const publicRegistrationLimiter = rateLimit({
@@ -35,6 +38,7 @@ const publicRegistrationLimiter = rateLimit({
 });
 
 router.get("/", getPublicEvents);
+router.post("/opendoor/registration-requests", publicRegistrationLimiter, verifyRecaptcha, createPublicOpenDoorRegistrationRequest);
 router.get("/my-registrations", protect, authorize("étudiant"), getMyEventRegistrations);
 router.get("/feedbacks/admin", protect, authorize("admin"), getAdminEventFeedbacks);
 router.patch("/feedbacks/:feedbackId/publication", protect, authorize("admin"), setEventFeedbackPublication);

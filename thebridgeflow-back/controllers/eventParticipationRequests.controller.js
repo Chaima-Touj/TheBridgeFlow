@@ -23,6 +23,7 @@ function fail(message, statusCode) {
 }
 
 const OPEN_STATUSES = ["new", "contacted"];
+export const OPEN_DOOR_INTEREST_KEY = "opendoor";
 const isDedupConflict = (error) => error?.code === 11000 && Boolean(error.keyPattern?.dedupKey);
 // Message envoyé par le formulaire de contact actuel (pas un ancien message repris par la migration).
 const isContactFormMessage = (doc) => doc?.source === "contact" && !doc.legacyContactId;
@@ -143,6 +144,43 @@ export const createPublicEventRegistrationRequest = asyncHandler(async (req, res
   res.status(201).json({ message: "Votre inscription a été envoyée." });
 });
 
+export function openDoorRegistrationDocument(data) {
+  return {
+    source: "form",
+    firstName: data.firstName,
+    lastName: data.lastName,
+    email: data.email,
+    phone: data.phone,
+    university: data.university,
+    eventCity: data.eventCity,
+    eventTitle: "Open Door",
+    subject: "Inscription — Open Door",
+    interestKey: OPEN_DOOR_INTEREST_KEY,
+    status: "new",
+  };
+}
+
+/* ── POST /api/events/opendoor/registration-requests (public, reCAPTCHA) ── */
+export const createPublicOpenDoorRegistrationRequest = asyncHandler(async (req, res) => {
+  const data = validateEventRegistrationRequest(req.body);
+  await EventParticipationRequest.create(openDoorRegistrationDocument(data));
+
+  await notifyAdmins(() => ({
+    notification: {
+      title: "Nouvelle inscription Open Door",
+      message: `${data.fullName} — ${data.eventCity}`,
+      type: "info",
+      link: "/dashboard/admin/opendoor-inscriptions",
+      i18n: notificationI18n("eventRegistrationNew", {
+        studentName: data.fullName,
+        eventTitle: "Open Door",
+      }),
+    },
+  }));
+
+  res.status(201).json({ message: "Votre inscription a été envoyée." });
+});
+
 /* ── Admin ───────────────────────────────────────────────────────────────── */
 // req.query n'est pas nettoyé par mongoSanitize : chaque valeur est forcée en chaîne.
 const queryString = (value) => (typeof value === "string" ? value : "");
@@ -169,7 +207,8 @@ function buildSearchFilter(search) {
 }
 
 /* Filtres de la liste. event = "contact" (messages du formulaire de contact),
-   "participation" (toutes les demandes de participation), <id d'événement>,
+   "participation" (toutes les demandes de participation), "opendoor",
+   <id d'événement>,
    "upcoming" (prochains événements) ou "none" (sans événement précis). */
 export function buildFilters(query) {
   const base = {};
@@ -181,6 +220,7 @@ export function buildFilters(query) {
   if (event === UPCOMING_INTEREST) base.notifyUpcoming = true;
   else if (event === "contact") base.source = "contact";
   else if (event === "participation") Object.assign(base, participation);
+  else if (event === OPEN_DOOR_INTEREST_KEY) base.interestKey = OPEN_DOOR_INTEREST_KEY;
   else if (event === "none") Object.assign(base, { eventId: null, notifyUpcoming: false, ...participation });
   else if (mongoose.Types.ObjectId.isValid(event) && /^[a-f\d]{24}$/i.test(event)) base.eventId = new mongoose.Types.ObjectId(event);
 

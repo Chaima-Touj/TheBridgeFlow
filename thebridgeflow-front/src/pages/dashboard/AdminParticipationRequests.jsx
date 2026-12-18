@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Search, X, RefreshCw, Mail, Phone, CalendarDays, CalendarClock, CalendarOff, GraduationCap, School, MapPin, Inbox, SearchX,
+  Search, X, RefreshCw, Mail, Phone, CalendarDays, CalendarClock, CalendarOff, GraduationCap, School, MapPin, Inbox, SearchX, Copy, Download,
   CircleAlert, CircleCheck, ChevronLeft, ChevronRight, LoaderCircle, UserRound, Sparkles, MessageSquareText,
   ListFilter, Reply,
 } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import BreakableEmail from "../../components/common/BreakableEmail.jsx";
 import { RequestStatusBadge, RequestStatusFilter, RequestStatusPicker } from "../../components/common/RequestStatus.jsx";
@@ -37,7 +38,7 @@ const clientErrorMessage = (error) => {
   return status >= 400 && status < 500 ? error.response.data?.message || "" : "";
 };
 
-export default function AdminParticipationRequests() {
+export default function AdminParticipationRequests({ initialEventFilter = "all" }) {
   const { t, i18n } = useTranslation();
   const ta = (key, options) => t(`adminParticipation.${key}`, options);
   const locale = LOCALES[(i18n.resolvedLanguage || i18n.language || "fr").slice(0, 2)] || "fr-FR";
@@ -51,7 +52,7 @@ export default function AdminParticipationRequests() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   // Type : all | contact | participation | <id d'événement> | upcoming | none.
-  const [typeFilter, setTypeFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState(initialEventFilter);
   const [page, setPage] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
   const filterKey = JSON.stringify([search, status, typeFilter, page]);
@@ -65,8 +66,10 @@ export default function AdminParticipationRequests() {
   const [selectedItem, setSelectedItem] = useState(null);
   const [statusBusy, setStatusBusy] = useState("");
   const [feedback, setFeedback] = useState(null);
+  const [shareCopyState, setShareCopyState] = useState("");
   const detailRef = useRef(null);
   const listPanelRef = useRef(null);
+  const shareQrRef = useRef(null);
 
   // Recherche avec anti-rebond.
   useEffect(() => {
@@ -119,9 +122,11 @@ export default function AdminParticipationRequests() {
   const pagination = data?.pagination || { page: 1, limit: 25, total: 0, totalPages: 1 };
   const selected = requests.find((item) => item._id === selectedId)
     || (selectedItem?._id === selectedId ? selectedItem : null);
-  const hasFilters = Boolean(search) || status !== "all" || typeFilter !== "all";
+  const hasFilters = Boolean(search) || status !== "all" || typeFilter !== initialEventFilter;
   const from = pagination.total ? (pagination.page - 1) * pagination.limit + 1 : 0;
   const to = Math.min(pagination.total, pagination.page * pagination.limit);
+  const openDoorUrl = `${window.location.origin}/opendoor`;
+  const openDoorOnly = initialEventFilter === "opendoor";
 
   // Demande de participation : événement choisi, prochains événements ou aucun.
   const interestLabel = (item) => {
@@ -156,8 +161,29 @@ export default function AdminParticipationRequests() {
     setSearchInput("");
     setSearch("");
     setStatus("all");
-    setTypeFilter("all");
+    setTypeFilter(initialEventFilter);
     setPage(1);
+  };
+
+  const copyOpenDoorUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(openDoorUrl);
+      setShareCopyState("copied");
+    } catch {
+      setShareCopyState("copyError");
+    }
+  };
+
+  const downloadOpenDoorQr = () => {
+    const svg = shareQrRef.current?.querySelector("svg");
+    if (!svg) return;
+    const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "inscription-opendoor.svg";
+    anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const changeStatus = async (item, nextStatus) => {
@@ -328,8 +354,31 @@ export default function AdminParticipationRequests() {
   };
 
   return (
-    <DashboardLayout title={ta("title")} subtitle={ta("subtitle")}>
+    <DashboardLayout
+      title={openDoorOnly ? ta("openDoorTitle") : ta("title")}
+      subtitle={openDoorOnly ? ta("openDoorSubtitle") : ta("subtitle")}
+    >
       <div className="apr-page">
+        {openDoorOnly && (
+          <section className="apr-share">
+            <div className="apr-share__qr" ref={shareQrRef}>
+              <QRCodeSVG value={openDoorUrl} size={132} level="M" title={t("eventRegistration.qrTitle")} />
+            </div>
+            <div className="apr-share__content">
+              <strong>{t("eventRegistration.shareTitle")}</strong>
+              <p>{t("eventRegistration.shareDescription")}</p>
+              <a href={openDoorUrl} dir="ltr">{openDoorUrl}</a>
+              <div className="apr-share__actions">
+                <button type="button" className="btn btn-ghost" onClick={copyOpenDoorUrl}>
+                  <Copy size={15} aria-hidden="true" />{t(`eventRegistration.${shareCopyState || "copyLink"}`)}
+                </button>
+                <button type="button" className="btn btn-primary" onClick={downloadOpenDoorQr}>
+                  <Download size={15} aria-hidden="true" />{t("eventRegistration.downloadQr")}
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
         <section className="apr-toolbar" aria-label={ta("filtersLabel")}>
           <RequestStatusFilter value={status} counts={counts} onChange={(key) => { setStatus(key); setPage(1); }} />
           <div className="apr-filters">
@@ -346,24 +395,27 @@ export default function AdminParticipationRequests() {
                 <button type="button" onClick={() => setSearchInput("")} aria-label={t("common.clearSearch")}><X size={14} aria-hidden="true" /></button>
               )}
             </label>
-            <label className="apr-select">
-              <span className="apr-sr-only">{ta("typeFilter")}</span>
-              <ListFilter size={16} aria-hidden="true" />
-              <select value={typeFilter} onChange={(event) => { setTypeFilter(event.target.value); setPage(1); }}>
-                <option value="all">{ta("typeAll")}</option>
-                <option value="contact">{ta("typeContact")}</option>
-                <option value="participation">{ta("typeParticipation")}</option>
-                {knownEvents.length > 0 && (
-                  <optgroup label={ta("typeEvents")}>
-                    {knownEvents.map((item) => (
-                      <option key={item._id} value={item._id}>{item.title || "—"} ({item.count})</option>
-                    ))}
-                  </optgroup>
-                )}
-                <option value="upcoming">{ta("typeUpcoming")}</option>
-                <option value="none">{ta("typeNone")}</option>
-              </select>
-            </label>
+            {!openDoorOnly && (
+              <label className="apr-select">
+                <span className="apr-sr-only">{ta("typeFilter")}</span>
+                <ListFilter size={16} aria-hidden="true" />
+                <select value={typeFilter} onChange={(event) => { setTypeFilter(event.target.value); setPage(1); }}>
+                  <option value="all">{ta("typeAll")}</option>
+                  <option value="contact">{ta("typeContact")}</option>
+                  <option value="participation">{ta("typeParticipation")}</option>
+                  <option value="opendoor">{ta("typeOpenDoor")}</option>
+                  {knownEvents.length > 0 && (
+                    <optgroup label={ta("typeEvents")}>
+                      {knownEvents.map((item) => (
+                        <option key={item._id} value={item._id}>{item.title || "—"} ({item.count})</option>
+                      ))}
+                    </optgroup>
+                  )}
+                  <option value="upcoming">{ta("typeUpcoming")}</option>
+                  <option value="none">{ta("typeNone")}</option>
+                </select>
+              </label>
+            )}
             <button type="button" className="btn btn-ghost apr-refresh" onClick={() => setReloadKey((value) => value + 1)} disabled={loading}>
               <RefreshCw size={16} className={loading && data ? "apr-spin" : ""} aria-hidden="true" />
               {ta("refresh")}
