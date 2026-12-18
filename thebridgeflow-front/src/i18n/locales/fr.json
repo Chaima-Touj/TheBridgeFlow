@@ -2135,6 +2135,13 @@
       "callbackFor": "Rappel prévu le {{date}}",
       "followUpDue": "Échéance : {{date}}",
       "progress": "Progression : {{completed}} / {{total}} semaines terminées",
+      "pagination": {
+        "label": "Pagination de l’activité",
+        "range": "Affichage de {{start}} à {{end}} sur {{count}} activités",
+        "previous": "Précédent",
+        "next": "Suivant",
+        "page": "Page {{current}} sur {{total}}"
+      },
       "modes": {
         "onsite": "Présentiel",
         "online": "En ligne"

@@ -2161,6 +2161,13 @@
       "callbackFor": "موعد إعادة الاتصال {{date}}",
       "followUpDue": "موعد المتابعة {{date}}",
       "progress": "التقدم: إتمام {{completed}} من {{total}} أسابيع",
+      "pagination": {
+        "label": "التنقل بين صفحات النشاط",
+        "range": "عرض {{start}} إلى {{end}} من أصل {{count}} نشاط",
+        "previous": "السابق",
+        "next": "التالي",
+        "page": "الصفحة {{current}} من {{total}}"
+      },
       "modes": {
         "onsite": "حضوري",
         "online": "عن بُعد"

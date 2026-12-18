@@ -2143,6 +2143,13 @@
       "callbackFor": "Callback scheduled for {{date}}",
       "followUpDue": "Due {{date}}",
       "progress": "Progress: {{completed}} / {{total}} weeks completed",
+      "pagination": {
+        "label": "Student activity pagination",
+        "range": "Showing {{start}}–{{end}} of {{count}} activities",
+        "previous": "Previous",
+        "next": "Next",
+        "page": "Page {{current}} of {{total}}"
+      },
       "modes": {
         "onsite": "On-site",
         "online": "Online"
