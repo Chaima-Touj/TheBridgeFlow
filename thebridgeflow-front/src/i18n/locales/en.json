@@ -3566,6 +3566,7 @@
     "chooseEvent": "Choose an event",
     "noUpcomingEvents": "There are no upcoming events currently open for registration.",
     "eventRequired": "Please choose an event.",
+    "openDoorUnavailable": "Open Door registration is not currently open.",
     "fullName": "Full name",
     "email": "Email address",
     "phone": "Phone number",

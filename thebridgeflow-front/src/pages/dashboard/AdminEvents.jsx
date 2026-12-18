@@ -8,6 +8,7 @@ import DestructiveActionModal from "../../components/common/DestructiveActionMod
 import AdminRowActions from "../../components/common/AdminRowActions.jsx";
 import WhatsAppRecipientsModal from "../../components/common/WhatsAppRecipientsModal.jsx";
 import { eventsService } from "../../services/events.service.js";
+import { getEventRegistrationPath } from "../../utils/eventRegistrationLink.js";
 import { formationsService } from "../../services/formations.service.js";
 import { buildEventParticipantEmailsPdf } from "../../utils/exportEventParticipantEmails.js";
 import { buildEventDuplicateDraft } from "../../utils/eventDuplication.js";
@@ -131,7 +132,7 @@ export default function AdminEvents() {
   const shareQrRef = useRef(null);
   const toastTimer = useRef(null);
   const registrationUrl = shareEvent
-    ? new URL(`/formulaire-event/${shareEvent._id}`, window.location.origin).toString()
+    ? new URL(getEventRegistrationPath(shareEvent), window.location.origin).toString()
     : "";
 
   const showToast = useCallback((type, message) => {

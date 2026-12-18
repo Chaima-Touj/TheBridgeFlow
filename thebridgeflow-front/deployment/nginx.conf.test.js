@@ -43,6 +43,7 @@ test("unknown paths get a real 404", () => {
     "/newsletter/unsubscribe",
     "/events/abc/other",
     "/formulaire-event/abc/extra",
+    "/opendoor/extra",
     "/ceremonie/archives/2025/extra",
     "/dashboard",
     "/dashboard/other",

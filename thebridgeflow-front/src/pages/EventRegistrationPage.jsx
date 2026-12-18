@@ -6,6 +6,7 @@ import SiteNavbar from "../components/common/SiteNavbar.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useRecaptchaCheckbox } from "../hooks/useRecaptchaCheckbox.jsx";
 import { eventsService } from "../services/events.service.js";
+import { isOpenDoorEvent } from "../utils/eventRegistrationLink.js";
 import "./EventRegistration.css";
 
 function formatEventDate(value, timezone, language) {
@@ -16,7 +17,7 @@ function formatEventDate(value, timezone, language) {
   }).format(new Date(value));
 }
 
-export default function EventRegistrationPage() {
+export default function EventRegistrationPage({ alias }) {
   const { id } = useParams();
   const { t, i18n } = useTranslation();
   const { user, loading: authLoading } = useAuth();
@@ -44,9 +45,17 @@ export default function EventRegistrationPage() {
       })
       : eventsService.getPublic("upcoming").then(({ data }) => {
         if (active) {
-          const availableEvents = (data.events || []).filter((item) => new Date(item.startsAt) > new Date());
+          const upcomingEvents = (data.events || []).filter((item) => new Date(item.startsAt) > new Date());
+          const availableEvents = alias === "opendoor" ? upcomingEvents.filter(isOpenDoorEvent) : upcomingEvents;
           setEvents(availableEvents);
-          setLoadError(availableEvents.length ? "" : t("eventRegistration.noUpcomingEvents"));
+          if (alias === "opendoor" && availableEvents.length === 1) {
+            setEvent(availableEvents[0]);
+            setLoadError("");
+          } else if (availableEvents.length) {
+            setLoadError("");
+          } else {
+            setLoadError(t(alias === "opendoor" ? "eventRegistration.openDoorUnavailable" : "eventRegistration.noUpcomingEvents"));
+          }
         }
       });
     request.catch((requestError) => {
@@ -54,7 +63,7 @@ export default function EventRegistrationPage() {
     })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [id, t]);
+  }, [alias, id, t]);
 
   const submit = async (submitEvent) => {
     submitEvent.preventDefault();
@@ -107,7 +116,7 @@ export default function EventRegistrationPage() {
               <Link className="event-registration__back" to="/events">{t("events.back")}</Link>
             ) : (
               <form className="event-registration__form" onSubmit={submit}>
-                {!id && (
+                {!id && (!alias || events.length > 1) && (
                   <label>
                     <span>{t("eventRegistration.eventLabel")}</span>
                     <select
