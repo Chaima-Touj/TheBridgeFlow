@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, MapPin, School, Send } from "lucide-react";
+import { CalendarDays, CheckCircle2, MapPin, School, Send } from "lucide-react";
 import SiteNavbar from "../components/common/SiteNavbar.jsx";
+import Modal from "../components/common/Modal.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useRecaptchaCheckbox } from "../hooks/useRecaptchaCheckbox.jsx";
 import { useDocumentMeta, NOINDEX_FOLLOW } from "../hooks/useDocumentMeta.js";
@@ -28,13 +29,14 @@ export default function EventRegistrationPage({ alias }) {
     description: t("eventRegistration.openDoorSeoDescription"),
     robots: NOINDEX_FOLLOW,
   } : {});
-  const [event, setEvent] = useState(alias === "opendoor" ? { title: "Open Door" } : null);
+  const [event, setEvent] = useState(null);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(alias !== "opendoor");
   const [loadError, setLoadError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [successModalOpen, setSuccessModalOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -89,6 +91,7 @@ export default function EventRegistrationPage({ alias }) {
         await eventsService.submitPublicRegistration(registrationEventId, payload, captcha.requestConfig);
       }
       setSubmitted(true);
+      if (alias === "opendoor") setSuccessModalOpen(true);
     } catch (requestError) {
       setError(requestError.response?.data?.message || t("eventRegistration.submitError"));
     } finally {
@@ -190,6 +193,34 @@ export default function EventRegistrationPage({ alias }) {
           </section>
         )}
       </main>
+      {successModalOpen && (
+        <Modal
+          title={t("eventRegistration.successTitle")}
+          onClose={() => setSuccessModalOpen(false)}
+          maxWidth={460}
+          className="event-registration__success-modal"
+          overlayClassName="event-registration__success-overlay"
+          footer={(
+            <Link
+              className="event-registration__success-action"
+              to="/events"
+              onClick={() => setSuccessModalOpen(false)}
+            >
+              {t("events.back")}
+            </Link>
+          )}
+        >
+          <div className="event-registration__success" role="status" aria-live="polite">
+            <div className="event-registration__success-art" aria-hidden="true">
+              <CheckCircle2 size={48} strokeWidth={2.2} />
+              <div className="event-registration__success-confetti">
+                <span /><span /><span /><span /><span /><span /><span /><span />
+              </div>
+            </div>
+            <p>{t("eventRegistration.successDescription")}</p>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
