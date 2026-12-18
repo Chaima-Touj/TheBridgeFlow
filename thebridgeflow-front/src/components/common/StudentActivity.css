@@ -20,18 +20,10 @@
 .student-activity__status--rejected, .student-activity__status--cancelled { color: #b91c1c; background: #fee2e2; }
 .student-activity__status--notStarted { color: #475569; background: #e2e8f0; }
 .student-activity__empty { margin: 0; color: var(--text-muted); font-size: .86rem; }
-.student-activity__pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--border); }
-.student-activity__range, .student-activity__pagination-controls { color: var(--text-muted); font-size: .78rem; }
-.student-activity__pagination-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
-.student-activity__pagination-controls button { min-height: 2rem; padding: .35rem .7rem; border: 1px solid var(--border); border-radius: .55rem; color: var(--text); background: var(--bg-card); font: inherit; cursor: pointer; }
-.student-activity__pagination-controls button:hover:not(:disabled) { color: var(--primary); border-color: var(--primary); }
-.student-activity__pagination-controls button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.student-activity__pagination-controls button:disabled { color: var(--text-muted); cursor: not-allowed; opacity: .55; }
 
 @media (max-width: 560px) {
   .student-activity { padding: 1rem; }
   .student-activity__item { grid-template-columns: 1fr; }
-  .student-activity__pagination { align-items: flex-start; flex-direction: column; }
   .student-activity__request-status,
   .student-activity__status { justify-self: start; }
 }
