@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import {
-  FiActivity, FiArrowLeft, FiAward, FiBookOpen, FiBriefcase, FiCalendar, FiCheckCircle,
+  FiArrowLeft, FiAward, FiBookOpen, FiBriefcase, FiCalendar, FiCheckCircle,
   FiCode, FiDownload, FiExternalLink, FiGithub, FiGlobe, FiLinkedin, FiMail,
   FiMapPin, FiPhone, FiUser, FiXCircle,
 } from "react-icons/fi";
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import Loader from "../../components/common/Loader.jsx";
-import { RequestStatusBadge } from "../../components/common/RequestStatus.jsx";
+import StudentActivity from "../../components/common/StudentActivity.jsx";
 import { adminService } from "../../services/admin.service.js";
 import { resolveLocale } from "./candidatures/candidatesUtils.js";
 import "./AdminUserDetail.css";
@@ -17,36 +17,6 @@ function formatDate(value, locale) {
   if (!value) return "—";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString(locale);
-}
-
-function formatDateTime(value, locale) {
-  if (!value) return "";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? ""
-    : date.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
-}
-
-const ACTIVITY_STATUS_KEYS = {
-  "en attente": "pending",
-  en_attente: "pending",
-  "en cours": "inProgress",
-  "acceptée": "accepted",
-  "refusée": "rejected",
-  not_started: "notStarted",
-  in_progress: "inProgress",
-  completed: "completed",
-  registered: "registered",
-  cancelled: "cancelled",
-  "proposé": "proposed",
-  "confirmé": "confirmed",
-  "annulé": "cancelled",
-  "terminé": "completed",
-  pending: "pending",
-};
-
-function activityStatusKey(status) {
-  return typeof status === "string" ? ACTIVITY_STATUS_KEYS[status.toLowerCase()] || "" : "";
 }
 
 function safeExternalUrl(value) {
@@ -152,36 +122,6 @@ export default function AdminUserDetail() {
   ].map((item) => ({ ...item, href: safeExternalUrl(item.href) }))
     .filter((item) => item.href);
   const cvUrl = safeExternalUrl(user.cv?.fileUrl);
-  const activityDetails = (item) => {
-    const details = [];
-    if (item.mode) {
-      const modeKey = ["en ligne", "online"].includes(item.mode.toLowerCase()) ? "online" : "onsite";
-      details.push(t(`adminUsers.activity.modes.${modeKey}`));
-    }
-    if (item.scheduledAt) {
-      details.push(t("adminUsers.activity.scheduledFor", { date: formatDateTime(item.scheduledAt, locale) }));
-    }
-    if (item.callbackAt) {
-      details.push(t("adminUsers.activity.callbackFor", { date: formatDateTime(item.callbackAt, locale) }));
-    }
-    if (item.dueDate) {
-      details.push(t("adminUsers.activity.followUpDue", { date: formatDateTime(item.dueDate, locale) }));
-    }
-    if (item.totalWeeks > 0) {
-      details.push(t("adminUsers.activity.progress", {
-        completed: item.completedWeeks,
-        total: item.totalWeeks,
-      }));
-    }
-    if (item.description) details.push(item.description);
-    return details.filter(Boolean);
-  };
-  const usesRequestStatus = (type) => (
-    type === "pfePack"
-    || type === "summerCamp"
-    || type === "eventRequest"
-    || type === "contactMessage"
-  );
 
   return (
     <DashboardLayout title={t("adminUsers.detailModalTitle")} subtitle={user.name}>
@@ -237,52 +177,7 @@ export default function AdminUserDetail() {
         </section>
 
         {user.role === "étudiant" && (
-          <DetailCard
-            icon={FiActivity}
-            title={t("adminUsers.activity.title")}
-            className="aud-activity-card"
-          >
-            <p className="aud-activity-count">
-              {t("adminUsers.activity.count", { count: activities.length })}
-            </p>
-            {activities.length ? (
-              <ol className="aud-activity-list">
-                {activities.map((item) => {
-                  const statusKey = activityStatusKey(item.status);
-                  const details = activityDetails(item);
-                  return (
-                    <li className="aud-activity-item" key={item.id}>
-                      <div className="aud-activity-item__main">
-                        <span className="aud-activity-item__type">
-                          {t(`adminUsers.activity.types.${item.type}`)}
-                        </span>
-                        <h3>{item.title || t(`adminUsers.activity.types.${item.type}`)}</h3>
-                        {details.length > 0 && (
-                          <p className="aud-activity-item__details">{details.join(" · ")}</p>
-                        )}
-                        <time className="aud-activity-item__date" dateTime={item.date || undefined}>
-                          {formatDateTime(item.date, locale) || "—"}
-                        </time>
-                      </div>
-                      {item.status && (
-                        usesRequestStatus(item.type)
-                          ? <RequestStatusBadge status={item.status} className="aud-activity-request-status" />
-                          : (
-                            <span className={`aud-activity-status${statusKey ? ` aud-activity-status--${statusKey}` : ""}`}>
-                              {statusKey
-                                ? t(`adminUsers.activity.status.${statusKey}`)
-                                : item.status}
-                            </span>
-                          )
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
-            ) : (
-              <p className="aud-empty">{t("adminUsers.activity.empty")}</p>
-            )}
-          </DetailCard>
+          <StudentActivity activities={activities} locale={locale} />
         )}
 
         <div className="aud-grid">

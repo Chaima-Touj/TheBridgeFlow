@@ -8,6 +8,7 @@ import {
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import Modal from "../../components/common/Modal.jsx";
 import DestructiveActionModal from "../../components/common/DestructiveActionModal.jsx";
+import StudentActivity from "../../components/common/StudentActivity.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { candidatesService } from "../../services/candidates.service.js";
 import { applicationsService } from "../../services/applications.service.js";
@@ -288,7 +289,7 @@ function DossierPage({ studentId }) {
     );
   }
 
-  const { student, applications, documents, systemEvents, globalStatus } = dossier;
+  const { student, applications, documents, systemEvents, globalStatus, activities = [] } = dossier;
   const openCount = (liveSummary.pending || 0) + (liveSummary.in_progress || 0);
   const tabCounts = { suivi: openCount, candidatures: applications.length, profil: null, documents: documents.length };
 
@@ -308,6 +309,8 @@ function DossierPage({ studentId }) {
         onAddTask={() => setTaskModal({ mode: "create", preset: {} })}
         onContact={(type) => setContactBanner(type)}
       />
+
+      <StudentActivity activities={activities} locale={locale} />
 
       <AnimatePresence>
         {contactBanner && (

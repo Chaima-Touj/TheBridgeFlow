@@ -8,6 +8,7 @@ import User from "../models/users.model.js";
 import FollowUpTask from "../models/followUpTask.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { autoCompletePastInterviews } from "../utils/interviewStatus.js";
+import { getStudentActivity } from "../services/studentActivity.service.js";
 import {
   OPEN_TASK_STATUSES, UPCOMING_INTERVIEW_STATUSES, buildGlobalStatusSwitch, computeGlobalStatus,
   isTaskOverdue, summarizeTasks, validateTaskInput, parseListQuery, parseTaskQuery, escapeRegex,
@@ -496,10 +497,11 @@ export const getCandidateDossier = asyncHandler(async (req, res) => {
 
   await autoCompletePastInterviews({ studentId: student._id });
   const now = new Date();
-  const [applications, interviews, tasks] = await Promise.all([
+  const [applications, interviews, tasks, activities] = await Promise.all([
     Application.find({ studentId }).populate("offerId", OFFER_FIELDS).sort({ createdAt: -1 }).lean(),
     Interview.find({ studentId }).populate("companyId", "name").sort({ scheduledAt: 1 }).lean(),
     FollowUpTask.find({ studentId }).select("applicationId status dueDate updatedAt").lean(),
+    getStudentActivity(student),
   ]);
   if (!applications.length) throw httpError(404, "Dossier étudiant introuvable.");
 
@@ -578,6 +580,7 @@ export const getCandidateDossier = asyncHandler(async (req, res) => {
     documents,
     systemEvents: buildSystemEvents(applications, interviewsByApp),
     taskSummary: summarizeTasks(tasks, now),
+    activities,
   });
 });
 
