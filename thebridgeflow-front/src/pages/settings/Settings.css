@@ -217,6 +217,35 @@
   grid-column: 1 / -1;
 }
 
+.stg-whatsapp-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: .7rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.stg-whatsapp-consent input {
+  flex: 0 0 auto;
+  margin-top: .2rem;
+  accent-color: var(--primary);
+}
+
+.stg-whatsapp-consent span {
+  display: grid;
+  gap: .25rem;
+}
+
+.stg-whatsapp-consent strong {
+  font-size: .85rem;
+}
+
+.stg-whatsapp-consent small {
+  color: var(--text-muted);
+  font-size: .75rem;
+  line-height: 1.5;
+}
+
 .stg-field {
   display:        flex;
   flex-direction: column;

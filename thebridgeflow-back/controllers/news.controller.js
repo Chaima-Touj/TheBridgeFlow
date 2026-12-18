@@ -1,8 +1,11 @@
+import mongoose from "mongoose";
 import News from "../models/news.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { normalizeDriveUrl, isBase64Image } from "../utils/driveHelper.js";
 import { containsRawHtml } from "../utils/markdownContent.js";
 import { processNewsletterJobs } from "../services/newsletter.service.js";
+import { getWhatsAppAnnouncementRecipients } from "../services/whatsappAnnouncement.service.js";
+import { getActiveStudents, notificationI18n, notifyUsers } from "../services/notification.service.js";
 import { forgetStoredImage, resolveStoredImageInput } from "../services/storedImage.service.js";
 import { publicNews } from "../utils/storedImage.js";
 
@@ -31,6 +34,82 @@ const NEWS_FIELD_LABELS = {
   category: "catégorie",
   image: "image",
 };
+
+async function announcePublishedNews(article) {
+  const now = new Date();
+  const staleClaimBefore = new Date(now.getTime() - 10 * 60 * 1000);
+  let claim;
+  try {
+    claim = await News.findOneAndUpdate(
+      {
+        _id: article._id,
+        status: "published",
+        publishedAnnouncementSentAt: null,
+        $or: [
+          { publishedAnnouncementClaimedAt: null },
+          { publishedAnnouncementClaimedAt: { $lt: staleClaimBefore } },
+        ],
+      },
+      { $set: { publishedAnnouncementClaimedAt: now } },
+      { new: true },
+    ).select("_id");
+  } catch (error) {
+    console.error("[news] Failed to claim publication announcement", {
+      articleId: String(article._id),
+      message: error.message,
+    });
+    return;
+  }
+  if (!claim) return;
+
+  try {
+    const students = await getActiveStudents();
+    const baseUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/+$/, "");
+    const url = `${baseUrl}/blog/${article._id}`;
+    await notifyUsers(students, (student) => ({
+      notification: {
+        title: "Nouvelle actualité disponible",
+        message: `Une nouvelle actualité vient d'être publiée : "${article.title}".`,
+        type: "info",
+        link: `/blog/${article._id}`,
+        i18n: notificationI18n("newsPublished", { articleTitle: article.title }),
+      },
+      emailMethod: "sendNewsPublished",
+      emailData: {
+        recipientName: student.name,
+        title: article.title,
+        excerpt: article.excerpt,
+        url,
+      },
+    }));
+
+    await News.updateOne(
+      {
+        _id: article._id,
+        status: "published",
+        publishedAnnouncementSentAt: null,
+        publishedAnnouncementClaimedAt: now,
+      },
+      { $set: { publishedAnnouncementSentAt: new Date() }, $unset: { publishedAnnouncementClaimedAt: 1 } },
+    );
+  } catch (error) {
+    console.error("[news] Failed to process publication announcement", {
+      articleId: String(article._id),
+      message: error.message,
+    });
+    try {
+      await News.updateOne(
+        { _id: article._id, publishedAnnouncementClaimedAt: now },
+        { $unset: { publishedAnnouncementClaimedAt: 1 } },
+      );
+    } catch (releaseError) {
+      console.error("[news] Failed to release publication announcement claim", {
+        articleId: String(article._id),
+        message: releaseError.message,
+      });
+    }
+  }
+}
 
 function validateText(value, field, { required = false, maxLength = 100000 } = {}) {
   const label = NEWS_FIELD_LABELS[field] || field;
@@ -149,6 +228,26 @@ export const getAdminNews = asyncHandler(async (req, res) => {
   res.json(news);
 });
 
+// GET /api/news/:id/whatsapp-recipients — admin, manual WhatsApp outreach.
+export const getNewsWhatsAppRecipients = asyncHandler(async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) badRequest("Identifiant d'actualité invalide.");
+  const article = await News.findOne({
+    _id: req.params.id,
+    $or: [{ status: "published" }, { status: { $exists: false } }],
+  }).select("title").lean();
+  if (!article) {
+    const error = new Error("Actualité introuvable.");
+    error.statusCode = 404;
+    throw error;
+  }
+  const baseUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/+$/, "");
+  const recipients = await getWhatsAppAnnouncementRecipients();
+  res.json({
+    announcement: { title: article.title, url: `${baseUrl}/blog/${article._id}` },
+    recipients,
+  });
+});
+
 /* ── POST /api/news ───────────────────────────────────────────────────────────
    Réservé admin. L'image est obligatoire à la création — soit un lien Google
    Drive (normalisé côté serveur), soit une image base64 compressée côté
@@ -172,7 +271,10 @@ export const createNews = asyncHandler(async (req, res) => {
     ...((fields.status || "published") === "published" ? { newsletterCampaignEligibleAt: new Date() } : {}),
   });
 
-  if (article.status === "published") void processNewsletterJobs();
+  if (article.status === "published") {
+    await announcePublishedNews(article);
+    void processNewsletterJobs();
+  }
   res.status(201).json(article);
 });
 
@@ -206,7 +308,10 @@ export const updateNews = asyncHandler(async (req, res) => {
   }
   await article.save();
   forgetStoredImage("news", article._id);
-  if (previousStatus !== "published" && article.status === "published") void processNewsletterJobs();
+  if (previousStatus !== "published" && article.status === "published") {
+    await announcePublishedNews(article);
+    void processNewsletterJobs();
+  }
   res.json(article);
 });
 

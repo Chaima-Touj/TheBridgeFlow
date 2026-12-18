@@ -28,6 +28,8 @@ const newsSchema = new mongoose.Schema({
   newsletterCampaignEligibleAt: { type: Date, default: null },
   newsletterCampaignClaimedAt: { type: Date, default: null },
   newsletterCampaignSentAt: { type: Date, default: null },
+  publishedAnnouncementClaimedAt: { type: Date, default: null },
+  publishedAnnouncementSentAt: { type: Date, default: null },
 }, { timestamps: true });
 
 newsSchema.index({ publishedAt: -1 });

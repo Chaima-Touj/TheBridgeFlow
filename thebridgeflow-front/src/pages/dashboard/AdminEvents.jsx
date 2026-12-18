@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FiCalendar, FiCheck, FiDownload, FiPlus, FiX } from "react-icons/fi";
+import { FiCalendar, FiCheck, FiCopy, FiDownload, FiPlus, FiX } from "react-icons/fi";
+import { QRCodeSVG } from "qrcode.react";
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import Modal from "../../components/common/Modal.jsx";
 import DestructiveActionModal from "../../components/common/DestructiveActionModal.jsx";
 import AdminRowActions from "../../components/common/AdminRowActions.jsx";
+import WhatsAppRecipientsModal from "../../components/common/WhatsAppRecipientsModal.jsx";
 import { eventsService } from "../../services/events.service.js";
 import { formationsService } from "../../services/formations.service.js";
 import { buildEventParticipantEmailsPdf } from "../../utils/exportEventParticipantEmails.js";
@@ -110,6 +112,9 @@ export default function AdminEvents() {
   const [formationCategories, setFormationCategories] = useState([]);
   const [categoryLoadError, setCategoryLoadError] = useState(false);
   const [participants, setParticipants] = useState(null);
+  const [shareEvent, setShareEvent] = useState(null);
+  const [whatsappAnnouncement, setWhatsAppAnnouncement] = useState(null);
+  const [shareCopyState, setShareCopyState] = useState("");
   const [deletingEventId, setDeletingEventId] = useState(null);
   const [pendingDeleteEvent, setPendingDeleteEvent] = useState(null);
   const [deleteError, setDeleteError] = useState("");
@@ -123,7 +128,11 @@ export default function AdminEvents() {
   const cancelLock = useRef(false);
   const cancelConfirmationAccepted = useRef(false);
   const eventFormRef = useRef(null);
+  const shareQrRef = useRef(null);
   const toastTimer = useRef(null);
+  const registrationUrl = shareEvent
+    ? new URL(`/formulaire-event/${shareEvent._id}`, window.location.origin).toString()
+    : "";
 
   const showToast = useCallback((type, message) => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -235,10 +244,16 @@ export default function AdminEvents() {
       capacity: form.capacity === "" ? null : Number(form.capacity),
     };
     try {
-      if (modal === "create") await eventsService.create(payload);
-      else await eventsService.update(modal._id, payload);
+      const shouldOfferWhatsApp = payload.status === "published" &&
+        (modal === "create" || modal.status !== "published");
+      const response = modal === "create"
+        ? await eventsService.create(payload)
+        : await eventsService.update(modal._id, payload);
       setModal(null);
       load();
+      if (shouldOfferWhatsApp && response.data.event) {
+        setWhatsAppAnnouncement({ id: response.data.event._id, type: "event" });
+      }
     } catch (err) {
       setError(err.response?.data?.message || t("events.actionError"));
     } finally {
@@ -285,6 +300,9 @@ export default function AdminEvents() {
     try {
       await eventsService.update(event._id, { status });
       load();
+      if (status === "published" && event.status !== "published") {
+        setWhatsAppAnnouncement({ id: event._id, type: "event" });
+      }
     } catch (err) {
       setError(err.response?.data?.message || t("events.actionError"));
     }
@@ -298,6 +316,28 @@ export default function AdminEvents() {
     } catch (err) {
       setError(err.response?.data?.message || t("events.loadError"));
     }
+  };
+
+  const copyRegistrationUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(registrationUrl);
+      setShareCopyState("copied");
+    } catch {
+      setShareCopyState("copyError");
+    }
+    window.setTimeout(() => setShareCopyState(""), 3000);
+  };
+
+  const downloadRegistrationQr = () => {
+    const svg = shareQrRef.current?.querySelector("svg");
+    if (!svg) return;
+    const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `inscription-${shareEvent._id}.svg`;
+    anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const removeEvent = async () => {
@@ -358,6 +398,8 @@ export default function AdminEvents() {
                         { label: t("events.edit"), onClick: () => openForm(event) },
                         { label: t("events.duplicate"), onClick: () => openForm(event, true) },
                         { label: t("events.viewParticipants"), onClick: () => showParticipants(event) },
+                        ...(event.status === "published" ? [{ label: t("whatsappAnnouncement.adminAction"), onClick: () => setWhatsAppAnnouncement({ id: event._id, type: "event" }) }] : []),
+                        ...(event.status === "published" ? [{ label: t("eventRegistration.shareQr"), onClick: () => { setShareCopyState(""); setShareEvent(event); } }] : []),
                         ...(event.status === "draft" ? [{ label: t("events.publish"), onClick: () => setStatus(event, "published") }] : []),
                         ...(event.status === "published" ? [{ label: t("events.cancelEvent"), onClick: () => setStatus(event, "cancelled") }] : []),
                         ...(event.status !== "archived" && (event.status !== "published" || new Date(event.startsAt) <= new Date()) ? [{ label: t("events.archive"), onClick: () => setStatus(event, "archived") }] : []),
@@ -431,6 +473,31 @@ export default function AdminEvents() {
           <div className="modal-footer"><button type="button" className="btn btn-ghost" onClick={() => setModal(null)} disabled={submitting}>{t("common.cancel")}</button><button type="submit" className="btn btn-primary ev-form-submit" disabled={submitting}>{submitting ? t("events.saving") : t("common.save")}</button></div>
         </form>
       </Modal>}
+
+      {shareEvent && <Modal title={t("eventRegistration.shareTitle")} onClose={() => setShareEvent(null)} maxWidth={480}>
+        <div className="ev-share-registration">
+          <h2>{shareEvent.title}</h2>
+          <p>{t("eventRegistration.shareDescription")}</p>
+          <div className="ev-share-registration__qr" ref={shareQrRef}>
+            <QRCodeSVG value={registrationUrl} size={190} level="M" title={t("eventRegistration.qrTitle")} />
+          </div>
+          <div className="ev-share-registration__url" dir="ltr">{registrationUrl}</div>
+          <div className="ev-share-registration__actions">
+            <button type="button" className="btn btn-ghost" onClick={copyRegistrationUrl}>
+              <FiCopy size={16} />{t(`eventRegistration.${shareCopyState || "copyLink"}`)}
+            </button>
+            <button type="button" className="btn btn-primary" onClick={downloadRegistrationQr}>
+              <FiDownload size={16} />{t("eventRegistration.downloadQr")}
+            </button>
+          </div>
+        </div>
+      </Modal>}
+
+      {whatsappAnnouncement && <WhatsAppRecipientsModal
+        item={whatsappAnnouncement}
+        loadRecipients={eventsService.getWhatsAppRecipients}
+        onClose={() => setWhatsAppAnnouncement(null)}
+      />}
 
       {pendingDeleteEvent && <DestructiveActionModal
         title={t("events.deleteTitle")}

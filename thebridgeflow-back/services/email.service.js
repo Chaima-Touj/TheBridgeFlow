@@ -605,6 +605,32 @@ const eventPublishedTemplate = (data) => ({
   }),
 });
 
+const newsPublishedTemplate = ({ recipientName, title, excerpt, url }) => {
+  const safeTitle = String(title || "").replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, 200);
+  const summary = String(excerpt || "").trim();
+  const shortSummary = summary.length > 600 ? `${summary.slice(0, 600).trimEnd()}…` : summary;
+  return {
+    subject: `Nouvelle actualité — ${safeTitle}`,
+    html: renderEmail({
+      lang: "fr",
+      title: "Une nouvelle actualité sur 9antra.tn",
+      preheader: safeTitle || "Une nouvelle actualité est disponible.",
+      hero: {
+        badge: "Actualité",
+        title: "Une nouvelle actualité est disponible",
+        subtitleHtml: "Découvrez les dernières informations publiées sur 9antra.tn.",
+      },
+      bodyHtml: [
+        greeting(recipientName || "Étudiant", "une nouvelle actualité vient d'être publiée sur 9antra.tn."),
+        kicker("À découvrir"),
+        safeTitle ? sectionTitle(safeTitle) : "",
+        shortSummary ? paragraph(escapeHtml(shortSummary), { size: 14.5 }) : "",
+        ctaButton("Lire l’actualité", url),
+      ].join(""),
+    }),
+  };
+};
+
 const eventRegistrationConfirmedTemplate = (data) => ({
   subject: `Participation confirmée — ${data.event.eventTitle}`,
   html: eventEmailBody({
@@ -1193,6 +1219,7 @@ export const emailTemplates = {
   enrollmentRequestSent: enrollmentRequestSentTemplate,
   enrollmentRequestStatus: enrollmentRequestStatusTemplate,
   eventPublished: eventPublishedTemplate,
+  newsPublished: newsPublishedTemplate,
   eventRegistrationConfirmed: eventRegistrationConfirmedTemplate,
   eventRegistrationReceived: eventRegistrationReceivedTemplate,
   eventRegistrationCancelled: eventRegistrationCancelledTemplate,
@@ -1282,6 +1309,7 @@ const emailService = {
   sendEnrollmentRequestSent: (to, data) => sendEmail({ to, ...enrollmentRequestSentTemplate(data) }),
   sendEnrollmentRequestStatus:   (to, data) => sendEmail({ to, ...enrollmentRequestStatusTemplate(data) }),
   sendEventPublished:      (to, data) => sendEmail({ to, ...eventPublishedTemplate(data) }),
+  sendNewsPublished:       (to, data) => sendEmail({ to, ...newsPublishedTemplate(data) }),
   sendEventRegistrationConfirmed: (to, data) => sendEmail({ to, ...eventRegistrationConfirmedTemplate(data) }),
   sendEventRegistrationReceived: (to, data) => sendEmail({ to, ...eventRegistrationReceivedTemplate(data) }),
   sendEventRegistrationCancelled: (to, data) => sendEmail({ to, ...eventRegistrationCancelledTemplate(data) }),

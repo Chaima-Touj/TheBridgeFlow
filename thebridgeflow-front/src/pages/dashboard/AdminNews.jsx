@@ -1,13 +1,16 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  FiPlus, FiFileText, FiAlertTriangle, FiMoreVertical, FiImage, FiUpload,
+  FiPlus, FiFileText, FiAlertTriangle, FiMoreVertical, FiImage, FiUpload, FiCalendar,
 } from "react-icons/fi";
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import Modal from "../../components/common/Modal.jsx";
 import DestructiveActionModal from "../../components/common/DestructiveActionModal.jsx";
 import NewsArticleBody from "../../components/common/NewsArticleBody.jsx";
+import WhatsAppRecipientsModal from "../../components/common/WhatsAppRecipientsModal.jsx";
 import { newsService } from "../../services/news.service.js";
+import { eventsService } from "../../services/events.service.js";
 import { compressImageToBase64 } from "../../utils/imageCompression.js";
 import { isSafeContentUrl } from "../../utils/safeContentUrl.js";
 import { buildNewsDuplicateDraft } from "../../utils/newsDuplication.js";
@@ -73,7 +76,7 @@ function formatDate(iso, locale = "fr-FR") {
 }
 
 /* ─── Menu d'actions par ligne ("•••" → Modifier / Supprimer) ────────────── */
-function RowActionsMenu({ onEdit, onDuplicate, onDelete }) {
+function RowActionsMenu({ onEdit, onDuplicate, onDelete, onWhatsApp, onManageEvent }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -91,15 +94,31 @@ function RowActionsMenu({ onEdit, onDuplicate, onDelete }) {
       </button>
       {open && (
         <div className="af-row-menu-dropdown" role="menu">
-          <button type="button" role="menuitem" onClick={() => { setOpen(false); onEdit(); }}>
-            {t("adminFormations.editAction")}
-          </button>
-          <button type="button" role="menuitem" onClick={() => { setOpen(false); onDuplicate(); }}>
-            {t("adminNews.duplicate")}
-          </button>
-          <button type="button" role="menuitem" className="af-row-menu-danger" onClick={() => { setOpen(false); onDelete(); }}>
-            {t("notifications.deleteLabel")}
-          </button>
+          {onEdit && (
+            <button type="button" role="menuitem" onClick={() => { setOpen(false); onEdit(); }}>
+              {t("adminFormations.editAction")}
+            </button>
+          )}
+          {onDuplicate && (
+            <button type="button" role="menuitem" onClick={() => { setOpen(false); onDuplicate(); }}>
+              {t("adminNews.duplicate")}
+            </button>
+          )}
+          {onManageEvent && (
+            <button type="button" role="menuitem" onClick={() => { setOpen(false); onManageEvent(); }}>
+              {t("adminNews.manageEvent")}
+            </button>
+          )}
+          {onWhatsApp && (
+            <button type="button" role="menuitem" onClick={() => { setOpen(false); onWhatsApp(); }}>
+              {t("whatsappAnnouncement.adminAction")}
+            </button>
+          )}
+          {onDelete && (
+            <button type="button" role="menuitem" className="af-row-menu-danger" onClick={() => { setOpen(false); onDelete(); }}>
+              {t("notifications.deleteLabel")}
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -461,22 +480,29 @@ function NewsForm({ initial, isEdit, submitting, formError, onSubmit, onCancel }
 /* ─── Page ────────────────────────────────────────────────────────────────── */
 export default function AdminNews() {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const locale = resolveLocale(i18n.resolvedLanguage || i18n.language);
   const [news,    setNews]    = useState([]);
+  const [events,  setEvents]  = useState([]);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState(false);
 
   const [formModal,  setFormModal]  = useState(null); // null | "create" | article object
   const [submitting, setSubmitting] = useState(false);
   const [formError,  setFormError]  = useState("");
+  const [whatsappAnnouncement, setWhatsAppAnnouncement] = useState(null);
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting,     setDeleting]     = useState(false);
   const [deleteError,  setDeleteError]  = useState("");
 
   const loadNews = useCallback(() => {
-    newsService.getAdmin()
-      .then(({ data }) => { setNews(data); setError(false); })
+    Promise.all([newsService.getAdmin(), eventsService.getAdmin()])
+      .then(([{ data: articles }, { data: eventData }]) => {
+        setNews(articles);
+        setEvents((eventData.events || []).filter((event) => event.status === "published"));
+        setError(false);
+      })
       .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, []);
@@ -496,13 +522,20 @@ export default function AdminNews() {
     setSubmitting(true);
     setFormError("");
     try {
+      const wasPublished = formModal !== "create" && Boolean(formModal._id) && formModal.status !== "draft";
+      let savedArticle;
       if (formModal === "create" || !formModal._id) {
-        await newsService.createNews(payload);
+        const { data } = await newsService.createNews(payload);
+        savedArticle = data;
       } else {
-        await newsService.updateNews(formModal._id, payload);
+        const { data } = await newsService.updateNews(formModal._id, payload);
+        savedArticle = data;
       }
       setFormModal(null);
       loadNews();
+      if (payload.status === "published" && !wasPublished) {
+        setWhatsAppAnnouncement({ id: savedArticle._id, type: "news" });
+      }
     } catch (err) {
       setFormError(extractErrorMessage(err, t("adminNews.errors.generic")));
     } finally {
@@ -527,6 +560,11 @@ export default function AdminNews() {
     }
   };
 
+  const announcements = [
+    ...news.map((article) => ({ ...article, itemType: "news", sortDate: article.publishedAt })),
+    ...events.map((event) => ({ ...event, itemType: "event", sortDate: event.startsAt })),
+  ].sort((first, second) => new Date(second.sortDate || 0) - new Date(first.sortDate || 0));
+
   return (
     <DashboardLayout title={t("sidebar.admin.news")} subtitle={t("adminNews.pageSubtitle")}>
       <div className="sd-root">
@@ -550,7 +588,7 @@ export default function AdminNews() {
             <div className="sd-empty-box">
               <p>{t("adminNews.errors.loadFailed")}</p>
             </div>
-          ) : news.length === 0 ? (
+          ) : announcements.length === 0 ? (
             <div className="sd-empty-box">
               <FiFileText size={28} style={{ opacity: .3 }} />
               <p>{t("adminNews.emptyState")}</p>
@@ -563,6 +601,7 @@ export default function AdminNews() {
               <table className="af-table">
                 <thead>
                   <tr>
+                    <th>{t("adminNews.colType")}</th>
                     <th>{t("adminNews.colArticle")}</th>
                     <th>{t("adminNews.colCategory")}</th>
                     <th>{t("adminNews.colDate")}</th>
@@ -572,20 +611,35 @@ export default function AdminNews() {
                   </tr>
                 </thead>
                 <tbody>
-                  {news.map((a) => (
+                  {announcements.map((a) => (
                     <tr key={a._id}>
+                      <td><span className={`badge ${a.itemType === "event" ? "badge-warning" : "badge-primary"}`}>{t(`adminNews.itemTypes.${a.itemType}`)}</span></td>
                       <td className="af-cell-title">
                         <div className="af-formation-cell">
-                          <img src={a.image} alt="" className="an-thumb" />
+                          {a.itemType === "event"
+                            ? <span className="an-event-icon" aria-hidden="true"><FiCalendar size={20} /></span>
+                            : <img src={a.image} alt="" className="an-thumb" />}
                           <span className="af-formation-title-text">{a.title}</span>
                         </div>
                       </td>
                       <td><span className="badge badge-primary">{a.category}</span></td>
-                      <td>{formatDate(a.publishedAt, locale)}</td>
+                      <td>{formatDate(a.itemType === "event" ? a.startsAt : a.publishedAt, locale)}</td>
                       <td><span className={`badge ${a.status === "draft" ? "badge-warning" : "badge-success"}`}>{a.status === "draft" ? t("adminNews.statusDraft") : t("adminNews.statusPublished")}</span></td>
-                      <td>{a.author}</td>
+                      <td>{a.itemType === "event" ? "—" : a.author}</td>
                       <td>
-                        <RowActionsMenu onEdit={() => openEdit(a)} onDuplicate={() => openDuplicate(a)} onDelete={() => openDelete(a)} />
+                        {a.itemType === "event" ? (
+                          <RowActionsMenu
+                            onManageEvent={() => navigate("/dashboard/admin/events")}
+                            onWhatsApp={() => setWhatsAppAnnouncement({ id: a._id, type: "event" })}
+                          />
+                        ) : (
+                          <RowActionsMenu
+                            onEdit={() => openEdit(a)}
+                            onDuplicate={() => openDuplicate(a)}
+                            onDelete={() => openDelete(a)}
+                            {...(a.status !== "draft" ? { onWhatsApp: () => setWhatsAppAnnouncement({ id: a._id, type: "news" }) } : {})}
+                          />
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -612,6 +666,12 @@ export default function AdminNews() {
           />
         </Modal>
       )}
+
+      {whatsappAnnouncement && <WhatsAppRecipientsModal
+        item={whatsappAnnouncement}
+        loadRecipients={whatsappAnnouncement.type === "event" ? eventsService.getWhatsAppRecipients : newsService.getWhatsAppRecipients}
+        onClose={() => setWhatsAppAnnouncement(null)}
+      />}
 
       {deleteTarget && (
         <DestructiveActionModal

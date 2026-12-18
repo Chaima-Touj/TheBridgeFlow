@@ -708,7 +708,7 @@ export const getMe = asyncHandler(async (req, res) => {
 export const updateProfile = asyncHandler(async (req, res) => {
   const {
     name, phone, university, specialty,
-    bio, education, experience, skills, languages, socialLinks, gender,
+    bio, education, experience, skills, languages, socialLinks, gender, whatsappAnnouncementsOptIn,
   } = req.body;
 
   let normalizedPhone;
@@ -738,6 +738,14 @@ export const updateProfile = asyncHandler(async (req, res) => {
     }
   }
   if (normalizedPhone !== undefined) updateData.phone = normalizedPhone;
+  if (whatsappAnnouncementsOptIn !== undefined) {
+    if (typeof whatsappAnnouncementsOptIn !== "boolean") {
+      const err = new Error("La préférence WhatsApp doit être un booléen.");
+      err.statusCode = 400;
+      throw err;
+    }
+    updateData.whatsappAnnouncementsOptIn = whatsappAnnouncementsOptIn;
+  }
 
   if (gender === "homme" || gender === "femme") {
     updateData.gender = gender;

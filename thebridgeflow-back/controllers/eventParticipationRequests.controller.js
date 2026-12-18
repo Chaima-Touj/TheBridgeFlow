@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import EventParticipationRequest from "../models/eventParticipationRequest.model.js";
+import Event from "../models/event.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { notificationI18n, notifyAdmins } from "../services/notification.service.js";
 import { splitFullName } from "../services/legacyContactMigration.service.js";
@@ -9,6 +10,7 @@ import {
 import {
   CONTACT_INTEREST_KEY, contactDedupKey, validateContactMessage,
 } from "../utils/validateContactMessage.js";
+import { validateEventRegistrationRequest } from "../utils/validateEventRegistrationRequest.js";
 
 /* Messages du site (modèle EventParticipationRequest) : messages du
    formulaire de contact (source "contact", nouveaux ou repris par la
@@ -35,6 +37,7 @@ function serialize(request) {
     email: request.email,
     phone: request.phone || "",
     university: request.university || "",
+    eventCity: request.eventCity || "",
     studyLevel: request.studyLevel || "",
     subject: request.subject || "",
     message: request.message || "",
@@ -98,11 +101,53 @@ export const createContactMessage = asyncHandler(async (req, res) => {
   res.status(201).json({ message: "Votre message a été envoyé." });
 });
 
+/* ── POST /api/events/:id/registration-requests (public, reCAPTCHA) ─────── */
+export const createPublicEventRegistrationRequest = asyncHandler(async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) fail("Identifiant d'événement invalide.", 400);
+  const event = await Event.findOne({ _id: req.params.id, status: "published" })
+    .select("title startsAt")
+    .lean();
+  if (!event) fail("Événement introuvable.", 404);
+  if (new Date(event.startsAt) <= new Date()) fail("Les inscriptions à cet événement sont terminées.", 400);
+
+  const data = validateEventRegistrationRequest(req.body);
+  await EventParticipationRequest.create({
+    source: "form",
+    firstName: data.firstName,
+    lastName: data.lastName,
+    email: data.email,
+    phone: data.phone,
+    university: data.university,
+    eventCity: data.eventCity,
+    eventId: event._id,
+    eventTitle: event.title,
+    eventStartsAt: event.startsAt,
+    interestKey: String(event._id),
+    subject: `Inscription — ${event.title}`,
+    status: "new",
+  });
+
+  await notifyAdmins(() => ({
+    notification: {
+      title: "Nouvelle inscription à un événement",
+      message: `${data.fullName} — ${event.title} (${data.eventCity})`,
+      type: "info",
+      link: "/dashboard/admin/contact-messages",
+      i18n: notificationI18n("eventRegistrationNew", {
+        studentName: data.fullName,
+        eventTitle: event.title,
+      }),
+    },
+  }));
+
+  res.status(201).json({ message: "Votre inscription a été envoyée." });
+});
+
 /* ── Admin ───────────────────────────────────────────────────────────────── */
 // req.query n'est pas nettoyé par mongoSanitize : chaque valeur est forcée en chaîne.
 const queryString = (value) => (typeof value === "string" ? value : "");
 
-const SEARCH_FIELDS = ["firstName", "lastName", "email", "phone", "university", "eventTitle", "subject", "message"];
+const SEARCH_FIELDS = ["firstName", "lastName", "email", "phone", "university", "eventCity", "eventTitle", "subject", "message"];
 
 /* Chaque mot doit apparaître dans au moins un champ (« Sarra Haddad » trouve
    prénom + nom). Un numéro saisi sans espaces ou avec l'indicatif

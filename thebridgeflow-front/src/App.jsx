@@ -56,6 +56,7 @@ const CeremonyArchives         = lazyPage(() => import("./pages/CeremonyArchives
 const CeremonyArchiveDetail    = lazyPage(() => import("./pages/CeremonyArchiveDetail.jsx"));
 const EventsPage               = lazyPage(() => import("./pages/EventsPage.jsx"));
 const EventDetailPage          = lazyPage(() => import("./pages/EventDetailPage.jsx"));
+const EventRegistrationPage    = lazyPage(() => import("./pages/EventRegistrationPage.jsx"));
 const EventFeedbackPreviewPage = lazyPage(() => import("./pages/EventFeedbackPreviewPage.jsx"));
 const EventSessionAccessPage   = lazyPage(() => import("./pages/EventSessionAccessPage.jsx"));
 const NewsletterUnsubscribePage = lazyPage(() => import("./pages/NewsletterUnsubscribePage.jsx"));
@@ -296,6 +297,7 @@ export default function App() {
       <Route path="/offers"            element={<OffersPage />} />
       <Route path="/offers/:id"        element={<PublicOfferDetail />} />
       <Route path="/events"            element={<EventsPage />} />
+      <Route path="/formulaire-event/:id" element={<EventRegistrationPage />} />
       <Route path="/hackathon" element={<HackathonRegister />} />
       <Route path="/hackathon/register" element={<HackathonRegister />} />
       <Route path="/preview/event-feedback" element={<EventFeedbackPreviewPage />} />

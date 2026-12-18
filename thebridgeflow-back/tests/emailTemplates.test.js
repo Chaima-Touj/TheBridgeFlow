@@ -49,6 +49,7 @@ const SAMPLES = {
     { studentName: "Amel", formationTitle: "DevOps", status: "annulée", link: "/dashboard/student/formations" },
   ],
   eventPublished: [{ recipientName: "Amel", event }],
+  newsPublished: [{ recipientName: "Amel", title: "Nouvelle formation", excerpt: "Découvrez notre nouvelle actualité.", url: "https://9antra.tn/blog/1" }],
   eventRegistrationConfirmed: [{ recipientName: "Amel", event }],
   eventRegistrationReceived: [{ adminName: "Admin", studentName: "Amel", studentEmail: "amel@example.com", studentPhone: "29324873", event }],
   eventRegistrationCancelled: [{ recipientName: "Amel", event }, { recipientName: "Amel", event, eventCancelled: true }],

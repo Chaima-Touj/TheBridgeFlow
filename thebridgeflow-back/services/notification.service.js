@@ -20,6 +20,7 @@ export const NOTIFICATION_I18N_KEYS = Object.freeze([
   "enrollmentRequestRejected",
   "contactMessageNew",
   "eventPublished",
+  "newsPublished",
   "eventRecordingAvailable",
   "eventCancelled",
   "eventUpdated",

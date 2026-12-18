@@ -7,6 +7,7 @@ import { PARTICIPATION_STATUSES, STUDY_LEVEL_MAX_LENGTH } from "../utils/validat
 // collection par la migration (services/legacyContactMigration.service.js).
 export const PARTICIPATION_SOURCES = ["form", "contact"];
 const fromForm = function () { return this.source !== "contact"; };
+const requiresUniversity = function () { return this.source !== "contact" && !this.eventCity; };
 
 // Messages du site : messages du formulaire de contact et demandes de
 // participation aux événements. La date de réception est createdAt.
@@ -19,7 +20,8 @@ const eventParticipationRequestSchema = new mongoose.Schema({
   lastName: { type: String, required: fromForm, trim: true, maxlength: 120, default: "" },
   email: { type: String, required: true, trim: true, lowercase: true, maxlength: 254 },
   phone: { type: String, required: fromForm, trim: true, maxlength: 32, default: "" },
-  university: { type: String, required: fromForm, trim: true, maxlength: 160, default: "" },
+  university: { type: String, required: requiresUniversity, trim: true, maxlength: 160, default: "" },
+  eventCity: { type: String, trim: true, maxlength: 40, default: "" },
   // Facultatif, saisi librement (ex. « Licence 2 »). Les demandes plus
   // anciennes contiennent un code de l'ancienne liste (bac, bac1…bac5, other).
   studyLevel: { type: String, trim: true, maxlength: STUDY_LEVEL_MAX_LENGTH, default: "" },

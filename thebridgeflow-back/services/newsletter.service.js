@@ -126,6 +126,13 @@ async function sendDelivery(delivery) {
     .select("_id +encryptedUnsubscribeToken +unsubscribeTokenIv +unsubscribeTokenAuthTag")
     .lean();
   if (!subscriber) return null;
+  const activeStudent = await User.exists({
+    email: delivery.recipientEmail,
+    role: "étudiant",
+    isVerified: true,
+    isActive: true,
+  });
+  if (activeStudent) return null;
   const publication = await loadPublication(delivery.sourceType, delivery.sourceId);
   if (!publication) return null;
   const unsubscribeToken = decryptUnsubscribeToken({

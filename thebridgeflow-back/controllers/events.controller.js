@@ -5,6 +5,7 @@ import EventRegistration from "../models/eventRegistration.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { getActiveStudents, notificationI18n, notifyAdmins, notifyUser, notifyUsers } from "../services/notification.service.js";
 import { processNewsletterJobs } from "../services/newsletter.service.js";
+import { getWhatsAppAnnouncementRecipients } from "../services/whatsappAnnouncement.service.js";
 import { isSafeSessionUrl, isSessionLinkAvailable } from "../utils/eventSessionAccess.js";
 import { getEventPeriodFilter } from "../utils/eventPeriodFilter.js";
 import { forgetStoredImage } from "../services/storedImage.service.js";
@@ -358,6 +359,21 @@ export const getPublicEvent = asyncHandler(async (req, res) => {
   event.sessionLinkConfigured = Boolean(event.sessionUrl && isSafeSessionUrl(event.sessionUrl));
   delete event.sessionUrl;
   res.json({ event });
+});
+
+// GET /api/events/:id/whatsapp-recipients — admin, manual WhatsApp outreach.
+export const getEventWhatsAppRecipients = asyncHandler(async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) fail("Identifiant d'événement invalide.", 400);
+  const event = await Event.findOne({ _id: req.params.id, status: "published" })
+    .select("title")
+    .lean();
+  if (!event) fail("Événement introuvable.", 404);
+  const baseUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/+$/, "");
+  const recipients = await getWhatsAppAnnouncementRecipients();
+  res.json({
+    announcement: { title: event.title, url: `${baseUrl}/events/${event._id}` },
+    recipients,
+  });
 });
 
 // GET /api/events/admin

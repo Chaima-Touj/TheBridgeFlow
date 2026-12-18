@@ -4,6 +4,7 @@ import {
   getAllNews,
   getAdminNews,
   getNewsById,
+  getNewsWhatsAppRecipients,
   createNews,
   updateNews,
   deleteNews,
@@ -14,6 +15,7 @@ const router = express.Router();
 // ─── Lecture — publique (Blog + Landing) ────────────────────────────────────
 router.get("/", getAllNews);
 router.get("/admin", protect, authorize("admin"), getAdminNews);
+router.get("/:id/whatsapp-recipients", protect, authorize("admin"), getNewsWhatsAppRecipients);
 router.get("/:id", getNewsById);
 
 // ─── Écriture — réservée à l'admin ──────────────────────────────────────────

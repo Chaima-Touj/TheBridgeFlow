@@ -1,6 +1,8 @@
 import express from "express";
 import { authorize, protect } from "../middleware/auth.middleware.js";
 import { requireStudentPhone } from "../middleware/requireStudentPhone.middleware.js";
+import rateLimit from "express-rate-limit";
+import { verifyRecaptcha } from "../middleware/recaptcha.middleware.js";
 import {
   cancelEventRegistration,
   createEvent,
@@ -8,6 +10,7 @@ import {
   getAdminEvents,
   getAdminEventFeedbacks,
   getEventRegistrations,
+  getEventWhatsAppRecipients,
   getMyEventFeedback,
   getPublishedEventFeedbacks,
   getEventSessionLink,
@@ -19,8 +22,17 @@ import {
   setEventFeedbackPublication,
   updateEvent,
 } from "../controllers/events.controller.js";
+import { createPublicEventRegistrationRequest } from "../controllers/eventParticipationRequests.controller.js";
 
 const router = express.Router();
+const publicRegistrationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  message: { message: "Trop d'inscriptions envoyées. Réessayez dans 15 minutes." },
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV !== "production",
+});
 
 router.get("/", getPublicEvents);
 router.get("/my-registrations", protect, authorize("étudiant"), getMyEventRegistrations);
@@ -29,6 +41,8 @@ router.patch("/feedbacks/:feedbackId/publication", protect, authorize("admin"), 
 router.get("/admin", protect, authorize("admin"), getAdminEvents);
 router.post("/", protect, authorize("admin"), createEvent);
 router.get("/:id/registrations", protect, authorize("admin"), getEventRegistrations);
+router.get("/:id/whatsapp-recipients", protect, authorize("admin"), getEventWhatsAppRecipients);
+router.post("/:id/registration-requests", publicRegistrationLimiter, verifyRecaptcha, createPublicEventRegistrationRequest);
 router.get("/:id/session-link", protect, getEventSessionLink);
 router.get("/:id/feedbacks", getPublishedEventFeedbacks);
 router.get("/:id/my-feedback", protect, authorize("étudiant"), getMyEventFeedback);

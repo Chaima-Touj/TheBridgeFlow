@@ -137,7 +137,9 @@ export default function Settings() {
   const toastTimer                        = useRef(null);
 
   // ── Section: Compte ──
-  const [compteForm, setCompteForm] = useState({ name: "", phone: "", university: "", specialty: "" });
+  const [compteForm, setCompteForm] = useState({
+    name: "", phone: "", university: "", specialty: "", whatsappAnnouncementsOptIn: false,
+  });
 
   // ── Section: Sécurité ──
   const [pwdForm, setPwdForm] = useState({ current: "", nouveau: "", confirm: "" });
@@ -208,6 +210,7 @@ export default function Settings() {
           phone:      p.phone      || "",
           university: p.university || "",
           specialty:  p.specialty  || "",
+          whatsappAnnouncementsOptIn: p.whatsappAnnouncementsOptIn === true,
         });
         if (p.settings?.notifications)
           setNotifs(n  => ({ ...n,  ...p.settings.notifications }));
@@ -362,6 +365,24 @@ export default function Settings() {
             placeholder={t("settings.compte.specialtyPlaceholder")}
           />
         </div>
+        {profile?.role === "étudiant" && (
+          <div className="stg-field stg-field--full">
+            <label className="stg-whatsapp-consent">
+              <input
+                type="checkbox"
+                checked={compteForm.whatsappAnnouncementsOptIn}
+                onChange={(event) => setCompteForm((current) => ({
+                  ...current,
+                  whatsappAnnouncementsOptIn: event.target.checked,
+                }))}
+              />
+              <span>
+                <strong>{t("settings.compte.whatsappAnnouncements")}</strong>
+                <small>{t("settings.compte.whatsappAnnouncementsHelp")}</small>
+              </span>
+            </label>
+          </div>
+        )}
       </div>
 
       <div className="stg-actions">

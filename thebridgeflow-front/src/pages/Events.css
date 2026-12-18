@@ -1819,3 +1819,43 @@
   .ev-feedback-submit,
   .ev-feedback-success__close { transition: none; }
 }
+
+.ev-share-registration {
+  display: grid;
+  justify-items: center;
+  gap: .9rem;
+  text-align: center;
+}
+
+.ev-share-registration h2,
+.ev-share-registration p {
+  margin: 0;
+}
+
+.ev-share-registration p {
+  color: var(--text-muted);
+}
+
+.ev-share-registration__qr {
+  padding: .8rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.ev-share-registration__url {
+  width: 100%;
+  overflow-wrap: anywhere;
+  padding: .7rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text-muted);
+  font-size: .9rem;
+}
+
+.ev-share-registration__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .65rem;
+}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Search, X, RefreshCw, Mail, Phone, CalendarDays, CalendarClock, CalendarOff, GraduationCap, School, Inbox, SearchX,
+  Search, X, RefreshCw, Mail, Phone, CalendarDays, CalendarClock, CalendarOff, GraduationCap, School, MapPin, Inbox, SearchX,
   CircleAlert, CircleCheck, ChevronLeft, ChevronRight, LoaderCircle, UserRound, Sparkles, MessageSquareText,
   ListFilter, Reply,
 } from "lucide-react";
@@ -301,6 +301,7 @@ export default function AdminParticipationRequests() {
             <div><dt><Mail size={14} aria-hidden="true" />{ta("fields.email")}</dt><dd dir="ltr">{selected.email}</dd></div>
             <div><dt><Phone size={14} aria-hidden="true" />{ta("fields.phone")}</dt>{factValue(selected.phone, { dir: "ltr" })}</div>
             <div><dt><School size={14} aria-hidden="true" />{ta("fields.university")}</dt>{factValue(selected.university)}</div>
+            <div><dt><MapPin size={14} aria-hidden="true" />{ta("fields.eventCity")}</dt>{factValue(selected.eventCity)}</div>
             <div><dt><GraduationCap size={14} aria-hidden="true" />{ta("fields.studyLevel")}</dt>{factValue(studyLevelLabel(selected.studyLevel, t))}</div>
             <div className="apr-facts__wide">
               <dt><CalendarDays size={14} aria-hidden="true" />{ta("fields.event")}</dt>
