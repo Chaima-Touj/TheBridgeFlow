@@ -598,7 +598,7 @@ export default function AdminNews() {
             </div>
           ) : (
             <div className="af-table-wrap">
-              <table className="af-table">
+              <table className="af-table an-table">
                 <thead>
                   <tr>
                     <th>{t("adminNews.colType")}</th>

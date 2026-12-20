@@ -25,11 +25,35 @@
 }
 
 .af-cell-title {
-  max-width: 520px;
+  width: 30%;
+  min-width: 260px;
   white-space: normal !important;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   word-break: normal;
   line-height: 1.35;
+}
+
+.an-table {
+  min-width: 1000px;
+  table-layout: fixed;
+}
+
+.an-table th:nth-child(1),
+.an-table td:nth-child(1) { width: 12%; min-width: 0; }
+.an-table th:nth-child(3),
+.an-table td:nth-child(3) { width: 18%; }
+.an-table th:nth-child(4),
+.an-table td:nth-child(4) { width: 14%; }
+.an-table th:nth-child(5),
+.an-table td:nth-child(5) { width: 13%; }
+.an-table th:nth-child(6),
+.an-table td:nth-child(6) { width: 8%; }
+.an-table th:nth-child(7),
+.an-table td:nth-child(7) { width: 5%; }
+
+.an-table .af-formation-title-text {
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 /* ── Zone d'upload d'image (formulaire) ──────────────────────────────────── */
