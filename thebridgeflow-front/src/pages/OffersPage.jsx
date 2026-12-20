@@ -16,7 +16,6 @@ import { offerTypeLabel } from "../constants/offerTypes.js";
 import { formatLocalDate } from "../utils/dateLocale.js";
 import "./OffersPage.css";
 
-const OFFER_TYPES = ["stage", "PFE", "alternance", "formation", "vidéo"];
 const SORT_OPTIONS = ["recent", "oldest", "relevance"];
 const PAGE_SIZE = 9;
 
@@ -113,7 +112,7 @@ const OffersPage = () => {
   const searchTimer = useRef(null);
 
   const [apiQuery, setApiQuery] = useState({
-    search: "", domain: "", type: "", location: "", sort: "recent", page: 1,
+    search: "", domain: "", sort: "recent", page: 1,
   });
 
   const [offers,   setOffers]   = useState([]);
@@ -126,7 +125,11 @@ const OffersPage = () => {
   // Load distinct domains once
   useEffect(() => {
     offersService.getDomains()
-      .then(res => setDomains(Array.isArray(res.data) ? res.data : []))
+      .then(res => setDomains(
+        Array.isArray(res.data?.domains)
+          ? res.data.domains
+          : (Array.isArray(res.data) ? res.data : [])
+      ))
       .catch(() => {});
   }, []);
 
@@ -142,8 +145,6 @@ const OffersPage = () => {
       sort:  apiQuery.sort,
       ...(apiQuery.search   && { search:   apiQuery.search }),
       ...(apiQuery.domain   && { domain:   apiQuery.domain }),
-      ...(apiQuery.type     && { type:     apiQuery.type }),
-      ...(apiQuery.location && { location: apiQuery.location }),
     }).then(res => {
       if (!active) return;
       const data = res.data;
@@ -179,7 +180,7 @@ const OffersPage = () => {
   const handleReset = () => {
     clearTimeout(searchTimer.current);
     setSearchInput("");
-    setApiQuery({ search: "", domain: "", type: "", location: "", sort: "recent", page: 1 });
+    setApiQuery({ search: "", domain: "", sort: "recent", page: 1 });
   };
 
   const handleApply = (offerId) => {
@@ -193,7 +194,7 @@ const OffersPage = () => {
     }
   };
 
-  const hasActiveFilters = searchInput || apiQuery.domain || apiQuery.type || apiQuery.location;
+  const hasActiveFilters = searchInput || apiQuery.domain;
 
   return (
     <div className="op-page">
@@ -255,28 +256,6 @@ const OffersPage = () => {
             <option value="">{t("offers.allDomains")}</option>
             {domains.map(d => <option key={d} value={d}>{d}</option>)}
           </select>
-
-          <select
-            className="op-select"
-            value={apiQuery.type}
-            onChange={e => handleFilterChange("type", e.target.value)}
-          >
-            <option value="">{t("offers.allTypes")}</option>
-            {OFFER_TYPES.map(tp => (
-              <option key={tp} value={tp}>{offerTypeLabel(tp, t)}</option>
-            ))}
-          </select>
-
-          <div className="op-location">
-            <FiMapPin className="op-location__icon" size={14} />
-            <input
-              type="text"
-              className="op-location__input"
-              placeholder={t("offers.cityPlaceholder")}
-              value={apiQuery.location}
-              onChange={e => handleFilterChange("location", e.target.value)}
-            />
-          </div>
 
           <select
             className="op-select op-select--sort"
@@ -342,7 +321,7 @@ const OffersPage = () => {
                       style={{ background: ls.bg, color: ls.color }}
                       aria-label={`${t("offers.viewDetails")}: ${offer.title}`}
                     >
-                      {(offer.companyName ?? "?")[0].toUpperCase()}
+                      <FiBriefcase size={20} aria-hidden="true" />
                     </Link>
                     <div className="op-card__company-block">
                       {offer.type && <span className="op-card__type">{offerTypeLabel(offer.type, t)}</span>}

@@ -2,7 +2,7 @@ import Offer from "../models/offers.model.js";
 import Application from "../models/applications.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import {
-  offerSearchRegex, parseOfferPagination, publicOfferFilter, resolveOfferSort,
+  offerSearchFields, offerSearchRegex, parseOfferPagination, publicOfferFilter, resolveOfferSort,
 } from "../utils/offerQuery.js";
 
 // Requête publique plafonnée : une recherche lente ne bloque jamais la base.
@@ -73,13 +73,7 @@ export const getOffers = asyncHandler(async (req, res) => {
     filter.$and = [
       publicOfferFilter(),
       {
-        $or: [
-          { title:       regex },
-          { description: regex },
-          { companyName: regex },
-          { domain:      regex },
-          { skills:      regex },
-        ],
+        $or: offerSearchFields(search, regex),
       },
     ];
     delete filter.$or;
@@ -169,6 +163,7 @@ export const deleteOffer = asyncHandler(async (req, res) => {
 // GET /api/offers/meta/domains
 export const getDomains = asyncHandler(async (req, res) => {
   const domains = await Offer.distinct("domain", { domain: { $ne: "" } });
+  domains.sort((a, b) => String(a).localeCompare(String(b), "fr", { sensitivity: "base" }));
   res.json({ domains });
 });
 

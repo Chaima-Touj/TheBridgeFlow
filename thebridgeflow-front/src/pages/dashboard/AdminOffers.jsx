@@ -337,7 +337,6 @@ export default function AdminOffers() {
   // Filtres
   const [search,       setSearch]       = useState("");
   const [domainFilter, setDomainFilter] = useState("all");
-  const [typeFilter,   setTypeFilter]   = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
 
   // Tri
@@ -405,7 +404,6 @@ export default function AdminOffers() {
       );
     }
     if (domainFilter !== "all") rows = rows.filter((o) => o.domain === domainFilter);
-    if (typeFilter !== "all")   rows = rows.filter((o) => o.type === typeFilter);
     if (statusFilter !== "all") {
       rows = rows.filter((o) => (statusFilter === "active" ? o.isActive !== false : o.isActive === false));
     }
@@ -421,7 +419,7 @@ export default function AdminOffers() {
       });
     }
     return rows;
-  }, [offers, search, domainFilter, typeFilter, statusFilter, sortKey, sortDir]);
+  }, [offers, search, domainFilter, statusFilter, sortKey, sortDir]);
 
   const totalPages  = Math.max(1, Math.ceil(filteredSorted.length / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -507,16 +505,6 @@ export default function AdminOffers() {
               >
                 <option value="all">{t("adminOffers.filterDomainAll")}</option>
                 {domainOptions.map((d) => <option key={d} value={d}>{d}</option>)}
-              </select>
-
-              <select
-                className="af-select"
-                value={typeFilter}
-                onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }}
-                aria-label={t("adminOffers.filterTypeAll")}
-              >
-                <option value="all">{t("adminOffers.filterTypeAll")}</option>
-                {TYPES.map((tpe) => <option key={tpe} value={tpe}>{t(TYPE_LABEL_KEY[tpe])}</option>)}
               </select>
 
               <select

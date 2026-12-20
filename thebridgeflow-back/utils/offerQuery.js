@@ -41,6 +41,19 @@ export function offerSearchRegex(value) {
   return text ? { $regex: escapeRegex(text), $options: "i" } : null;
 }
 
+// Court terme (BI, AI, UI…) : recherche uniquement dans le domaine pour
+// éviter que les lettres soient trouvées par hasard dans une description.
+export function offerSearchFields(search, regex) {
+  if (offerSearchText(search).length <= 2) return [{ domain: regex }];
+  return [
+    { title: regex },
+    { description: regex },
+    { companyName: regex },
+    { domain: regex },
+    { skills: regex },
+  ];
+}
+
 // Tri en liste blanche : toute autre valeur retombe sur « plus récent ».
 export function resolveOfferSort(value) {
   return typeof value === "string" && Object.hasOwn(OFFER_SORTS, value)

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   DEFAULT_OFFER_SORT, OFFER_SEARCH_MAX_LENGTH, OFFER_SORTS,
-  offerSearchRegex, offerSearchText, parseOfferPagination, publicOfferFilter, resolveOfferSort,
+  offerSearchFields, offerSearchRegex, offerSearchText, parseOfferPagination, publicOfferFilter, resolveOfferSort,
 } from "../utils/offerQuery.js";
 import { escapeRegex } from "../utils/escapeRegex.js";
 import { escapeRegex as candidateEscapeRegex } from "../utils/candidateFollowUp.js";
@@ -34,6 +34,13 @@ test("search regex is escaped and case-insensitive", () => {
   const evil = offerSearchRegex("(a+)+$");
   assert.equal(new RegExp(evil.$regex, "i").test("aaaa"), false);
   assert.equal(new RegExp(evil.$regex, "i").test("(a+)+$"), true);
+});
+
+test("short domain searches stay scoped to the domain", () => {
+  const regex = offerSearchRegex("ai");
+  assert.deepEqual(offerSearchFields("ai", regex), [{ domain: regex }]);
+  assert.deepEqual(offerSearchFields("bi", regex), [{ domain: regex }]);
+  assert.equal(offerSearchFields("business", regex).some((field) => field.description), true);
 });
 
 test("sort is whitelisted to the values sent by the front", () => {
