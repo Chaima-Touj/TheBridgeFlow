@@ -40,6 +40,7 @@ export default function Register() {
     password: "",
     confirmPassword: "",
     acceptedTerms: false,
+    whatsappOptIn: false,
   });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
@@ -101,6 +102,7 @@ export default function Register() {
       email: values.email.trim().toLowerCase(),
       password: values.password,
       acceptedTerms: values.acceptedTerms,
+      whatsappOptIn: values.whatsappOptIn,
     };
 
     try {
@@ -283,6 +285,18 @@ export default function Register() {
               {errors.acceptedTerms && (
                 <p className="register-field-error" id="register-terms-error">{errors.acceptedTerms}</p>
               )}
+            </div>
+
+            <div className="register-terms-field">
+              <label className="register-terms" htmlFor="register-whatsapp-opt-in">
+                <input
+                  id="register-whatsapp-opt-in"
+                  type="checkbox"
+                  checked={values.whatsappOptIn}
+                  onChange={(event) => updateValue("whatsappOptIn", event.target.checked)}
+                />
+                <span>{t("register.whatsappConsent")}</span>
+              </label>
             </div>
 
             {captcha.widget}

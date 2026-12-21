@@ -30,6 +30,9 @@ const newsSchema = new mongoose.Schema({
   newsletterCampaignSentAt: { type: Date, default: null },
   publishedAnnouncementClaimedAt: { type: Date, default: null },
   publishedAnnouncementSentAt: { type: Date, default: null },
+  whatsappCampaignRequested: { type: Boolean, default: false },
+  whatsappCampaignClaimedAt: { type: Date, default: null },
+  whatsappCampaignQueuedAt: { type: Date, default: null },
 }, { timestamps: true });
 
 newsSchema.index({ publishedAt: -1 });

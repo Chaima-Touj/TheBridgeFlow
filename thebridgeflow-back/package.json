@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
+    "migrate:whatsapp-consent": "node scripts/migrateWhatsAppConsent.js",
     "test": "node --test \"tests/**/*.test.js\" \"utils/**/*.test.js\" \"models/**/*.test.js\""
   },
   "keywords": [],

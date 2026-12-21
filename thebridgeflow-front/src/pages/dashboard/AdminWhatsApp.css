@@ -1,0 +1,44 @@
+.admin-whatsapp .af-toolbar p {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.admin-whatsapp__section {
+  padding: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.admin-whatsapp__section h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 14px;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.admin-whatsapp__section h2 svg {
+  color: var(--primary);
+}
+
+.admin-whatsapp__empty,
+.admin-whatsapp__error {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.admin-whatsapp__error { padding: 0 20px 16px; color: var(--danger, #b91c1c); }
+
+.admin-whatsapp__table { min-width: 760px; }
+.admin-whatsapp__article { white-space: normal !important; min-width: 220px; }
+.admin-whatsapp__message {
+  min-width: 240px;
+  max-width: 480px;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .admin-whatsapp__section { padding: 16px 12px; }
+}

@@ -7,6 +7,7 @@ import asyncHandler from "../utils/asyncHandler.js";
 import { signToken } from "../utils/jwt.js";
 import emailService from "../services/email.service.js";
 import { normalizeTunisianPhone } from "../utils/tunisianPhone.js";
+import { buildWhatsAppConsentUpdate } from "../utils/whatsappConsent.js";
 import {
   generateVerificationCode, isVerifyAttemptLimitReached, MAX_VERIFY_CODE_ATTEMPTS, TOO_MANY_VERIFY_ATTEMPTS_MESSAGE,
 } from "../utils/verificationCode.js";
@@ -104,7 +105,7 @@ const sendVerificationSuccessEmails = async (user) => {
 
 // POST /api/auth/register
 export const register = asyncHandler(async (req, res) => {
-  const { firstName, lastName, email, password, acceptedTerms } = req.body;
+  const { firstName, lastName, email, password, acceptedTerms, whatsappOptIn = false } = req.body;
   const normalizedFirstName = typeof firstName === "string" ? firstName.trim() : "";
   const normalizedLastName = typeof lastName === "string" ? lastName.trim() : "";
   const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
@@ -138,6 +139,12 @@ export const register = asyncHandler(async (req, res) => {
     throw err;
   }
 
+  if (typeof whatsappOptIn !== "boolean") {
+    const err = new Error("La préférence WhatsApp est invalide.");
+    err.statusCode = 400;
+    throw err;
+  }
+
   const existing = await User.findOne({ email: normalizedEmail });
   if (existing) {
     const err = new Error("Email déjà utilisé");
@@ -156,6 +163,8 @@ export const register = asyncHandler(async (req, res) => {
       email: normalizedEmail,
       password,
       role: "étudiant",
+      whatsappOptIn,
+      whatsappOptInAt: whatsappOptIn ? new Date() : null,
       termsAcceptedAt: new Date(),
       isVerified: false,
       isActive: false,
@@ -708,7 +717,7 @@ export const getMe = asyncHandler(async (req, res) => {
 export const updateProfile = asyncHandler(async (req, res) => {
   const {
     name, phone, university, specialty,
-    bio, education, experience, skills, languages, socialLinks, gender, whatsappAnnouncementsOptIn,
+    bio, education, experience, skills, languages, socialLinks, gender, whatsappOptIn,
   } = req.body;
 
   let normalizedPhone;
@@ -738,13 +747,18 @@ export const updateProfile = asyncHandler(async (req, res) => {
     }
   }
   if (normalizedPhone !== undefined) updateData.phone = normalizedPhone;
-  if (whatsappAnnouncementsOptIn !== undefined) {
-    if (typeof whatsappAnnouncementsOptIn !== "boolean") {
+  if (whatsappOptIn !== undefined) {
+    if (typeof whatsappOptIn !== "boolean") {
       const err = new Error("La préférence WhatsApp doit être un booléen.");
       err.statusCode = 400;
       throw err;
     }
-    updateData.whatsappAnnouncementsOptIn = whatsappAnnouncementsOptIn;
+    Object.assign(updateData, buildWhatsAppConsentUpdate({
+      optIn: whatsappOptIn,
+      wasOptedIn: req.user.whatsappOptIn === true,
+      optedInAt: req.user.whatsappOptInAt || null,
+      optedOutAt: req.user.whatsappOptOutAt || null,
+    }));
   }
 
   if (gender === "homme" || gender === "femme") {

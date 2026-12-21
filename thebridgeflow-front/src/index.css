@@ -165,7 +165,7 @@
      un seul endroit à modifier pour resserrer/aérer tout le site public.
      --public-nav-h doit rester égal à la hauteur de .lp-nav (SiteNavbar.css) :
      c'est le décalage appliqué sous la navbar fixe par les heros. */
-  --public-nav-h:          64px;
+  --public-nav-h:          72px;
   --section-pad-y:         clamp(2.25rem, 4vw, 3.5rem);  /* padding haut/bas d'une section */
   --section-pad-y-compact: clamp(1.75rem, 3vw, 2.5rem);  /* bandeaux légers (logos, catégories, newsletter) */
   --section-pad-x:         2rem;                         /* gouttière latérale */

@@ -42,6 +42,16 @@ test("every copied text equals fr.json", { skip }, () => {
   }
 });
 
+test("the landing hero no longer renders its removed brand suffix or paragraph", { skip }, () => {
+  const fr = JSON.parse(read("src/i18n/locales/fr.json"));
+  const landing = page("src/pages/LandingPage.jsx");
+  const seoPages = readFileSync(new URL("../utils/seoPages.js", import.meta.url), "utf8");
+  assert.equal(FR_TEXTS["landing.heroTitle2"], fr.landing.heroTitle2);
+  assert.equal(fr.landing.heroDesc, undefined);
+  assert.doesNotMatch(landing, /landing\.heroDesc|avec 9antra\.tn/);
+  assert.doesNotMatch(seoPages, /fr\("landing\.heroDesc"\)/);
+});
+
 test("formation illustrations and technology labels equal the front constants", { skip }, () => {
   const images = read("src/constants/formationImages.js");
   const slugs = [...images.slice(images.indexOf("new Set([")).matchAll(/"([a-z0-9-]+)"/g)].map((match) => match[1]);

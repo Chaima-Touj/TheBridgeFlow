@@ -61,6 +61,7 @@ const EventFeedbackPreviewPage = lazyPage(() => import("./pages/EventFeedbackPre
 const EventSessionAccessPage   = lazyPage(() => import("./pages/EventSessionAccessPage.jsx"));
 const NewsletterUnsubscribePage = lazyPage(() => import("./pages/NewsletterUnsubscribePage.jsx"));
 const AdminNewsletter = lazyPage(() => import("./pages/dashboard/AdminNewsletter.jsx"));
+const AdminWhatsApp = lazyPage(() => import("./pages/dashboard/AdminWhatsApp.jsx"));
 const PfePackPage = lazyPage(() => import("./pages/PfePackPage.jsx"));
 const AdminPfePack = lazyPage(() => import("./pages/dashboard/AdminPfePack.jsx"));
 const AdminHackathon = lazyPage(() => import("./pages/dashboard/AdminHackathon.jsx"));
@@ -229,6 +230,9 @@ export default function App() {
       }/>
       <Route path="/dashboard/admin/newsletter" element={
         <ProtectedRoute role="admin"><AdminNewsletter/></ProtectedRoute>
+      }/>
+      <Route path="/dashboard/admin/whatsapp" element={
+        <ProtectedRoute role="admin"><AdminWhatsApp/></ProtectedRoute>
       }/>
       <Route path="/dashboard/admin/events" element={
         <ProtectedRoute role="admin"><AdminEvents/></ProtectedRoute>

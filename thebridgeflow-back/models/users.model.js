@@ -53,7 +53,11 @@ const userSchema = new mongoose.Schema(
     facebookId: { type: String, unique: true, sparse: true, select: false },
 
     phone:          { type: String, default: "" },
-    whatsappAnnouncementsOptIn: { type: Boolean, default: false },
+    whatsappOptIn:       { type: Boolean, default: false },
+    whatsappOptInAt:     { type: Date, default: null },
+    whatsappOptOutAt:    { type: Date, default: null },
+    // Kept hidden only so the migration can remove the former manual-send preference.
+    whatsappAnnouncementsOptIn: { type: Boolean, select: false },
     university:     { type: String, default: "" },
     specialty:      { type: String, default: "" },
     supervisorId:   { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },

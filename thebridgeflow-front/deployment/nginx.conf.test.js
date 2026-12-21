@@ -113,7 +113,7 @@ const headersOf = (block) => Object.fromEntries(directives(block, "add_header").
 test("nginx.conf parses into one server with the expected locations", () => {
   assert.equal(parsed.filter((d) => d.name === "server").length, 1);
   for (const key of [
-    "= /", "/", "@spa", "~* ^/faq/?$", "~* ^/conditions/?$", "= /__link_preview", "= /__seo_head",
+    "= /", "/", "= /webhooks/whatsapp", "@spa", "~* ^/faq/?$", "~* ^/conditions/?$", "= /__link_preview", "= /__seo_head",
     "@seo_head_fallback", "= /llms.txt", "= /llms-full.txt", "@seo_text_unavailable", "= /index.html", "^~ /assets/",
   ]) assert.ok(location(key), `location ${key}`);
   // Une location définie deux fois serait refusée par nginx -t.
@@ -254,6 +254,15 @@ test("the bot document keeps its fallback to index.html", () => {
   assert.deepEqual(directive(preview, "error_page").args, ["400", "403", "404", "429", "500", "502", "503", "504", "=", "/index.html"]);
 });
 
+test("the public WhatsApp webhook proxies its raw body to the backend", () => {
+  const webhook = location("= /webhooks/whatsapp");
+  assert.deepEqual(directive(webhook, "set").args, ["$whatsapp_upstream", "backend:5000"]);
+  assert.deepEqual(directive(webhook, "proxy_pass").args, ["http://$whatsapp_upstream$request_uri"]);
+  assert.deepEqual(directive(webhook, "proxy_pass_request_body").args, ["on"]);
+  assert.equal(directive(webhook, "proxy_intercept_errors"), undefined);
+  assert.equal(isKnownRoute("/webhooks/whatsapp"), false, "webhook bypasses SPA fallback");
+});
+
 test("llms.txt and llms-full.txt are proxied to the backend, 503 with Retry-After when it is unavailable", () => {
   for (const [path, upstream] of [["= /llms.txt", "/api/seo/llms.txt"], ["= /llms-full.txt", "/api/seo/llms-full.txt"]]) {
     const block = location(path);
@@ -288,7 +297,7 @@ test("every backend proxy uses a variable and the Docker resolver", () => {
   for (const d of locations) {
     const pass = directive(d.block, "proxy_pass");
     if (!pass) continue;
-    assert.match(pass.args[0], /^http:\/\/\$[a-z_]+\//, locationKey(d));
+    assert.match(pass.args[0], /^http:\/\/\$[a-z_]+(?:\/|\$request_uri$)/, locationKey(d));
     assert.deepEqual(directive(d.block, "resolver").args[0], "127.0.0.11", locationKey(d));
   }
 });

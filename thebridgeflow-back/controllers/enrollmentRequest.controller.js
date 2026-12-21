@@ -105,7 +105,7 @@ export const getAllRequests = asyncHandler(async (req, res) => {
   if (["en_attente", "acceptée", "refusée"].includes(status)) filter.status = status;
 
   const requests = await EnrollmentRequest.find(filter)
-    .populate("student", "name email university specialty")
+    .populate("student", "name email phone university specialty")
     .populate("formation", "title slug duration level")
     .sort("-createdAt")
     .lean();

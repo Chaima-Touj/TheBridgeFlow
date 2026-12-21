@@ -109,7 +109,7 @@ function summary(siteUrl) {
 
 ${mdLine(fr("landing.aboutSub"))}
 
-${mdLine(fr("landing.heroDesc"))}
+${mdLine(fr("landing.seoDescription"))}
 
 - ${mdLine(fr("landing.missionLabel"))} : ${mdLine(fr("landing.missionText"))}
 - ${mdLine(fr("landing.visionLabel"))} : ${mdLine(fr("landing.visionText"))}

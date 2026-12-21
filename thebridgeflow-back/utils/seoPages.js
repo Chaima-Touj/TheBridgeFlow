@@ -169,7 +169,6 @@ function homePage(ctx) {
   const main = `<section id="hero">
 ${p(fr("landing.heroBadge"))}
 <h1>${esc(fr("landing.heroTitle1"))} ${esc(fr("landing.heroTitle2"))}</h1>
-${p(fr("landing.heroDesc"))}
 <p>${link(siteUrl, "/formations", fr("landing.ctaFormations"))} · ${link(siteUrl, "/offers", fr("landing.ctaStart"))}</p>
 </section>
 <section>

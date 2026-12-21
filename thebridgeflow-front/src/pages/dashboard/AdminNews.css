@@ -56,6 +56,43 @@
   word-break: normal;
 }
 
+.an-whatsapp-campaign {
+  margin: 0 0 1rem;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.an-whatsapp-campaign__label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.45;
+}
+.an-whatsapp-campaign__label input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  accent-color: var(--primary);
+}
+.an-whatsapp-campaign__label span {
+  display: grid;
+  gap: 4px;
+}
+.an-whatsapp-campaign__label small,
+.an-whatsapp-campaign__estimate {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+.an-whatsapp-campaign__estimate,
+.an-whatsapp-campaign__error {
+  margin: 8px 0 0 26px;
+}
+.an-whatsapp-campaign__error { color: var(--danger, #b91c1c); }
+
 /* ── Zone d'upload d'image (formulaire) ──────────────────────────────────── */
 .an-image-upload {
   position: relative;

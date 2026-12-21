@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   FiHome, FiBriefcase, FiBookOpen, FiCpu, FiFileText, FiMail,
-  FiCalendar, FiMessageSquare, FiBell, FiUser,
+  FiCalendar, FiMessageSquare, FiMessageCircle, FiBell, FiUser,
   FiSettings, FiLogOut,
   FiUsers, FiPieChart, FiCheckSquare, FiChevronLeft, FiMenu, FiX,
   FiClipboard, FiRss, FiStar, FiAward, FiCode,
@@ -34,6 +34,7 @@ const MENUS = {
     { to: "/dashboard/admin/formations",   Icon: FiBookOpen,      labelKey: "sidebar.admin.formations" },
     { to: "/dashboard/admin/offers",       Icon: FiBriefcase,     labelKey: "sidebar.admin.offers" },
     { to: "/dashboard/admin/news",         Icon: FiRss,           labelKey: "sidebar.admin.news" },
+    { to: "/dashboard/admin/whatsapp",     Icon: FiMessageCircle, labelKey: "sidebar.admin.whatsapp" },
     { to: "/dashboard/admin/newsletter",   Icon: FiUsers,         labelKey: "sidebar.admin.newsletter" },
     { to: "/dashboard/admin/events",       Icon: FiCalendar,      labelKey: "sidebar.admin.events" },
     { to: "/dashboard/admin/opendoor-inscriptions", Icon: FiCalendar, labelKey: "sidebar.admin.openDoorRegistrations" },

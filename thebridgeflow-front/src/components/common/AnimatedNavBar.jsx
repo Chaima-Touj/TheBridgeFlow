@@ -51,7 +51,7 @@ export default function AnimatedNavBar({ items, activeKey, onAnchorClick }) {
                 />
               </motion.span>
             )}
-            <span className="anb-item__icon"><Icon size={15} strokeWidth={2.25} /></span>
+            <span className="anb-item__icon"><Icon size={18} strokeWidth={2.25} /></span>
             <span className="anb-item__label">{item.label}</span>
           </Link>
         );
@@ -73,7 +73,7 @@ export function AnimatedNavBarProbe({ items }) {
         const Icon = item.icon;
         return (
           <span key={item.key} className="anb-item">
-            <span className="anb-item__icon"><Icon size={15} strokeWidth={2.25} /></span>
+            <span className="anb-item__icon"><Icon size={18} strokeWidth={2.25} /></span>
             <span className="anb-item__label">{item.label}</span>
           </span>
         );

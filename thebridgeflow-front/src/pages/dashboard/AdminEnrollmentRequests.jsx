@@ -7,6 +7,7 @@ import {
 import DashboardLayout from "../../components/layout/DashboardLayout.jsx";
 import ExportMenu from "../../components/common/ExportMenu.jsx";
 import AdminRowActions from "../../components/common/AdminRowActions.jsx";
+import Modal from "../../components/common/Modal.jsx";
 import { downloadCSV, exportSingleTablePDF } from "../../utils/exportTable.js";
 import { enrollmentRequestsService } from "../../services/enrollmentRequests.service.js";
 import { pdfExportContext, resolveLocale } from "./candidatures/candidatesUtils.js";
@@ -114,6 +115,7 @@ export default function AdminEnrollmentRequests() {
 
   const [actionId, setActionId] = useState(null);
   const [rowActionError, setRowActionError] = useState("");
+  const [detailRequest, setDetailRequest] = useState(null);
 
   const loadRequests = useCallback(() => {
     enrollmentRequestsService.getAllAdmin(statusFilter)
@@ -244,7 +246,13 @@ export default function AdminEnrollmentRequests() {
                                 {req.student?.name?.[0]?.toUpperCase() || "?"}
                               </div>
                               <div className="au-user-cell">
-                                <span className="af-formation-title-text">{req.student?.name || "—"}</span>
+                                <button
+                                  type="button"
+                                  className="au-user-link af-formation-title-text"
+                                  onClick={() => setDetailRequest(req)}
+                                >
+                                  {req.student?.name || "—"}
+                                </button>
                                 <span className="au-user-email">{req.student?.email || ""}</span>
                               </div>
                             </div>
@@ -264,10 +272,13 @@ export default function AdminEnrollmentRequests() {
                           </td>
                           <td><AdminRowActions
                             ariaLabel={t("adminFormations.actionsAriaLabel")}
-                            actions={isPending ? [
-                              { label: t("adminDemandes.acceptAction"), onClick: () => handleDecision(req, "accept"), disabled: isUpdating },
-                              { label: t("adminDemandes.rejectAction"), onClick: () => handleDecision(req, "reject"), disabled: isUpdating, danger: true },
-                            ] : []}
+                            actions={[
+                              { label: t("adminDemandes.viewDetails"), onClick: () => setDetailRequest(req) },
+                              ...(isPending ? [
+                                { label: t("adminDemandes.acceptAction"), onClick: () => handleDecision(req, "accept"), disabled: isUpdating },
+                                { label: t("adminDemandes.rejectAction"), onClick: () => handleDecision(req, "reject"), disabled: isUpdating, danger: true },
+                              ] : []),
+                            ]}
                           /></td>
                         </tr>
                       );
@@ -317,6 +328,52 @@ export default function AdminEnrollmentRequests() {
           )}
         </div>
       </div>
+
+      {detailRequest && (
+        <Modal
+          title={t("adminDemandes.detailTitle")}
+          onClose={() => setDetailRequest(null)}
+          maxWidth={640}
+        >
+          <div className="au-detail">
+            <div className="au-detail-head">
+              <div
+                className="af-avatar af-avatar--placeholder au-detail-avatar"
+                style={{ background: avatarColor(detailRequest.student?.name) }}
+              >
+                {detailRequest.student?.name?.[0]?.toUpperCase() || "?"}
+              </div>
+              <div>
+                <div className="au-detail-name">{detailRequest.student?.name || "—"}</div>
+                <div className="au-user-email">{detailRequest.student?.email || "—"}</div>
+              </div>
+            </div>
+            <div className="au-detail-badges">
+              <span className={`badge ${STATUS_BADGE[detailRequest.status] || "badge-warning"}`}>
+                {t(STATUS_LABEL_KEY[detailRequest.status] || "mesDemandes.statusPending")}
+              </span>
+            </div>
+            <dl className="au-detail-list">
+              {[
+                [t("adminDemandes.detailPhone"), detailRequest.student?.phone],
+                [t("adminDemandes.detailUniversity"), detailRequest.student?.university],
+                [t("adminDemandes.detailSpecialty"), detailRequest.student?.specialty],
+                [t("adminDemandes.colFormation"), detailRequest.formation?.title],
+                [t("adminDemandes.detailLevel"), detailRequest.formation?.level],
+                [t("adminDemandes.detailDuration"), detailRequest.formation?.duration],
+                [t("adminDemandes.colMode"), modeLabel(detailRequest.mode, t)],
+                [t("adminDemandes.colDate"), formatDate(detailRequest.createdAt, locale)],
+                [t("adminDemandes.detailMessage"), detailRequest.message],
+              ].map(([label, value]) => (
+                <div className="au-detail-row" key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value || "—"}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </Modal>
+      )}
     </DashboardLayout>
   );
 }

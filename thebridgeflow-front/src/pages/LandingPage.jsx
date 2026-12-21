@@ -650,7 +650,6 @@ export default function LandingPage() {
               <span>{t("landing.heroTitle1")}</span><br />
               <span className="lp-accent">{t("landing.heroTitle2")}</span>
             </h1>
-            <p className="lp-hero__desc">{t("landing.heroDesc")}</p>
             <div className="lp-hero__ctas">
               <Link to="/formations" className="btn btn-primary btn-lg">
                 {t("landing.ctaFormations")} <FiArrowRight />

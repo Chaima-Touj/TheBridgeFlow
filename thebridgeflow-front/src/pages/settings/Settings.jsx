@@ -138,7 +138,7 @@ export default function Settings() {
 
   // ── Section: Compte ──
   const [compteForm, setCompteForm] = useState({
-    name: "", phone: "", university: "", specialty: "", whatsappAnnouncementsOptIn: false,
+    name: "", phone: "", university: "", specialty: "", whatsappOptIn: false,
   });
 
   // ── Section: Sécurité ──
@@ -210,7 +210,7 @@ export default function Settings() {
           phone:      p.phone      || "",
           university: p.university || "",
           specialty:  p.specialty  || "",
-          whatsappAnnouncementsOptIn: p.whatsappAnnouncementsOptIn === true,
+          whatsappOptIn: p.whatsappOptIn === true,
         });
         if (p.settings?.notifications)
           setNotifs(n  => ({ ...n,  ...p.settings.notifications }));
@@ -370,10 +370,10 @@ export default function Settings() {
             <label className="stg-whatsapp-consent">
               <input
                 type="checkbox"
-                checked={compteForm.whatsappAnnouncementsOptIn}
+                checked={compteForm.whatsappOptIn}
                 onChange={(event) => setCompteForm((current) => ({
                   ...current,
-                  whatsappAnnouncementsOptIn: event.target.checked,
+                  whatsappOptIn: event.target.checked,
                 }))}
               />
               <span>

@@ -44,6 +44,8 @@ const EMPTY_FORM = {
   category: "",
   publishedAt: new Date().toISOString().slice(0, 10),
   status: "draft",
+  sendWhatsApp: false,
+  whatsappCampaignQueuedAt: null,
   image: "",
 };
 
@@ -62,6 +64,8 @@ function articleToForm(article) {
     category:    article.category || "",
     publishedAt: article.publishedAt ? new Date(article.publishedAt).toISOString().slice(0, 10) : "",
     status: article.status || "published",
+    sendWhatsApp: article.whatsappCampaignRequested === true,
+    whatsappCampaignQueuedAt: article.whatsappCampaignQueuedAt || null,
     image:       article.image || "",
   };
 }
@@ -134,7 +138,17 @@ function NewsForm({ initial, isEdit, submitting, formError, onSubmit, onCancel }
   const [imageMode, setImageMode] = useState(initial.image?.startsWith("data:image/") ? "upload" : "drive");
   const [compressing, setCompressing] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [whatsappPreview, setWhatsAppPreview] = useState(null);
+  const [whatsappPreviewError, setWhatsAppPreviewError] = useState(false);
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    newsService.getWhatsAppCampaignPreview()
+      .then(({ data }) => { if (active) setWhatsAppPreview(data); })
+      .catch(() => { if (active) setWhatsAppPreviewError(true); });
+    return () => { active = false; };
+  }, []);
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const setFaq = (index, key, value) => setForm((current) => ({
@@ -195,6 +209,7 @@ function NewsForm({ initial, isEdit, submitting, formError, onSubmit, onCancel }
       category:    form.category.trim(),
       publishedAt: form.publishedAt,
       status: form.status,
+      sendWhatsApp: form.sendWhatsApp,
       image:       form.image.trim(),
     });
   };
@@ -334,6 +349,36 @@ function NewsForm({ initial, isEdit, submitting, formError, onSubmit, onCancel }
               <option value="published">{t("adminNews.statusPublished")}</option>
             </select>
           </div>
+        </div>
+
+        <div className="an-whatsapp-campaign">
+          <label className="an-whatsapp-campaign__label" htmlFor="an-whatsapp-campaign">
+            <input
+              id="an-whatsapp-campaign"
+              type="checkbox"
+              checked={form.sendWhatsApp}
+              disabled={Boolean(form.whatsappCampaignQueuedAt)}
+              onChange={(event) => setForm((current) => ({ ...current, sendWhatsApp: event.target.checked }))}
+            />
+            <span>
+              <strong>{t("adminNews.sendWhatsApp")}</strong>
+              <small>{t("adminNews.sendWhatsAppHelp")}</small>
+            </span>
+          </label>
+          {whatsappPreview && (
+            <p className="an-whatsapp-campaign__estimate">
+              {t("adminNews.whatsappEstimate", {
+                count: whatsappPreview.recipients,
+                cost: whatsappPreview.estimatedCostUsd.toFixed(4),
+              })}
+            </p>
+          )}
+          {whatsappPreviewError && (
+            <p className="an-whatsapp-campaign__error" role="alert">{t("adminNews.whatsappPreviewError")}</p>
+          )}
+          {form.whatsappCampaignQueuedAt && (
+            <p className="an-whatsapp-campaign__estimate">{t("adminNews.whatsappAlreadyQueued")}</p>
+          )}
         </div>
 
         <div className="af-form-row">
@@ -533,7 +578,7 @@ export default function AdminNews() {
       }
       setFormModal(null);
       loadNews();
-      if (payload.status === "published" && !wasPublished) {
+      if (payload.status === "published" && !wasPublished && !payload.sendWhatsApp) {
         setWhatsAppAnnouncement({ id: savedArticle._id, type: "news" });
       }
     } catch (err) {

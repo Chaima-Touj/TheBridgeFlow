@@ -1,16 +1,17 @@
 import User from "../models/users.model.js";
-import { normalizeTunisianPhone } from "../utils/tunisianPhone.js";
+import { normalizeWhatsAppPhone } from "../utils/whatsappPhone.js";
 
 export async function getWhatsAppAnnouncementRecipients() {
   const students = await User.find({
     role: "étudiant",
     isVerified: true,
     isActive: true,
-    whatsappAnnouncementsOptIn: true,
+    whatsappOptIn: true,
+    $or: [{ whatsappOptOutAt: null }, { whatsappOptOutAt: { $exists: false } }],
   }).select("name phone").sort({ name: 1 }).lean();
 
   return students.flatMap((student) => {
-    const phone = normalizeTunisianPhone(student.phone || "");
+    const phone = normalizeWhatsAppPhone(student.phone || "");
     return phone ? [{ _id: student._id, name: student.name, phone }] : [];
   });
 }

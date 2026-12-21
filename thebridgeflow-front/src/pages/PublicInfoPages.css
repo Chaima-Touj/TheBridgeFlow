@@ -1,5 +1,5 @@
 /* +64px : compense la navbar fixe (SiteNavbar) — sinon le titre du hero passe dessous sur mobile. */
-.public-info-page { padding-top: 64px; }
+.public-info-page { padding-top: 72px; }
 .public-info-hero { padding: clamp(3rem, 8vw, 6rem) 1.25rem 2.5rem; text-align: center; background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 10%, var(--bg)), var(--bg)); }
 .public-info-hero--testimonials { padding-bottom: 1rem; }
 .public-info-hero > span { color: var(--primary); font-weight: 750; letter-spacing: .04em; }

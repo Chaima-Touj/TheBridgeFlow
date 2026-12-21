@@ -56,6 +56,8 @@ import linkPreviewRoutes          from "./routes/linkPreview.routes.js";
 import seoRoutes                  from "./routes/seo.routes.js";
 import storedImageRoutes          from "./routes/storedImage.routes.js";
 import studentWorkRoutes          from "./routes/studentWork.routes.js";
+import whatsappRoutes             from "./routes/whatsapp.routes.js";
+import whatsappWebhookRoutes      from "./routes/whatsappWebhook.routes.js";
 import { cleanupUnusedUploads }   from "./controllers/siteSettings.controller.js";
 import { startNewsletterWorker } from "./services/newsletter.service.js";
 import { startEventReminderWorker } from "./services/eventReminder.service.js";
@@ -64,6 +66,7 @@ import { startIndexNowJob } from "./services/indexNow.service.js";
 import { migrateLegacyContactMessages } from "./services/legacyContactMigration.service.js";
 import { redactStoredPageVisitPaths } from "./services/pageVisitRedaction.service.js";
 import { isPrivateUploadPath } from "./utils/privateUploads.js";
+import { startWhatsAppWorker, startWhatsAppWebhookWorker } from "./services/whatsappCloud.service.js";
 
 const app = express();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -185,6 +188,10 @@ const imageLimiter = rateLimit({
 });
 
 // ─── Parsers ──────────────────────────────────────────────────────────────────
+// Le webhook WhatsApp doit conserver les octets exacts du corps pour vérifier
+// X-Hub-Signature-256 avant tout parsing JSON.
+app.use("/webhooks/whatsapp", express.raw({ type: "application/json", limit: "1mb" }), whatsappWebhookRoutes);
+
 // Suivi des visites : quelques champs de 200 caractères au plus, corps JSON
 // limité à 4 ko (déclaré avant le parseur global, qui ignore ensuite un corps
 // déjà lu). Au-delà : 413.
@@ -276,6 +283,7 @@ app.use("/api/enrollment-requests", apiLimiter, enrollmentRequestRoutes);
 app.use("/api/admin",               apiLimiter, adminRoutes);
 app.use("/api/stats",               apiLimiter, statsRoutes);
 app.use("/api/news",                apiLimiter, newsRoutes);
+app.use("/api/whatsapp",            apiLimiter, whatsappRoutes);
 app.use("/api/track",               apiLimiter, trackRoutes);
 app.use("/api/settings",            apiLimiter, settingsRoutes);
 app.use("/api/testimonial-screenshots", apiLimiter, testimonialScreenshotRoutes);
@@ -309,6 +317,8 @@ const PORT = process.env.PORT || 5000;
 
 connectDB().then(() => {
   startNewsletterWorker();
+  startWhatsAppWorker();
+  startWhatsAppWebhookWorker();
   startEventReminderWorker();
   startPfePackCallbackWorker();
   // IndexNow : pages publiques modifiées signalées aux moteurs (production seulement).

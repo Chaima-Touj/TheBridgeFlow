@@ -4,6 +4,7 @@ import asyncHandler from "../utils/asyncHandler.js";
 import { normalizeDriveUrl, isBase64Image } from "../utils/driveHelper.js";
 import { containsRawHtml } from "../utils/markdownContent.js";
 import { processNewsletterJobs } from "../services/newsletter.service.js";
+import { processWhatsAppJobs } from "../services/whatsappCloud.service.js";
 import { getWhatsAppAnnouncementRecipients } from "../services/whatsappAnnouncement.service.js";
 import { getActiveStudents, notificationI18n, notifyUsers } from "../services/notification.service.js";
 import { forgetStoredImage, resolveStoredImageInput } from "../services/storedImage.service.js";
@@ -200,6 +201,14 @@ function validateNewsFields(body, { partial = false } = {}) {
   return payload;
 }
 
+function validateWhatsAppCampaignFlag(body) {
+  if (body.sendWhatsApp === undefined) return false;
+  if (typeof body.sendWhatsApp !== "boolean") {
+    badRequest("L'option d'envoi WhatsApp doit être un booléen.");
+  }
+  return body.sendWhatsApp;
+}
+
 // GET /api/news?limit=3 — public, triée par date de publication décroissante.
 // Image base64 remplacée par son adresse /api/images (voir utils/storedImage.js) ;
 // documents Mongoose (pas lean) : les valeurs par défaut restent appliquées.
@@ -256,6 +265,7 @@ export const getNewsWhatsAppRecipients = asyncHandler(async (req, res) => {
 export const createNews = asyncHandler(async (req, res) => {
   const body = req.body || {};
   const fields = validateNewsFields(body);
+  const sendWhatsApp = validateWhatsAppCampaignFlag(body);
   validateCta(fields.ctaLabel, fields.ctaUrl);
   const image = await resolveStoredImageInput(
     validateText(body.image, "image", { required: true, maxLength: 5_000_000 }),
@@ -268,12 +278,14 @@ export const createNews = asyncHandler(async (req, res) => {
     author: req.user?.name || "admin",
     publishedAt: fields.publishedAt || Date.now(),
     status: fields.status || "published",
+    whatsappCampaignRequested: sendWhatsApp,
     ...((fields.status || "published") === "published" ? { newsletterCampaignEligibleAt: new Date() } : {}),
   });
 
   if (article.status === "published") {
     await announcePublishedNews(article);
     void processNewsletterJobs();
+    void processWhatsAppJobs();
   }
   res.status(201).json(article);
 });
@@ -291,8 +303,12 @@ export const updateNews = asyncHandler(async (req, res) => {
 
   const body = req.body || {};
   const fields = validateNewsFields(body, { partial: true });
+  const sendWhatsApp = validateWhatsAppCampaignFlag(body);
   const previousStatus = article.status || "published";
   Object.assign(article, fields);
+  if (body.sendWhatsApp !== undefined && !article.whatsappCampaignQueuedAt) {
+    article.whatsappCampaignRequested = sendWhatsApp;
+  }
   validateCta(article.ctaLabel, article.ctaUrl);
   if (body.image !== undefined) {
     const image = await resolveStoredImageInput(
@@ -311,6 +327,9 @@ export const updateNews = asyncHandler(async (req, res) => {
   if (previousStatus !== "published" && article.status === "published") {
     await announcePublishedNews(article);
     void processNewsletterJobs();
+  }
+  if (article.status === "published" && article.whatsappCampaignRequested) {
+    void processWhatsAppJobs();
   }
   res.json(article);
 });

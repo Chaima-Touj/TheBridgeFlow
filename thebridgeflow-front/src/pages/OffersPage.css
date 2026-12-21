@@ -14,7 +14,7 @@
 
 /* ─── Hero ───────────────────────────────────────────────────────────────── */
 .op-hero {
-  padding-top: 64px;
+  padding-top: 72px;
   background: linear-gradient(160deg, #eff6ff 0%, #f0f4ff 50%, #faf5ff 100%);
 }
 [data-theme="dark"] .op-hero {

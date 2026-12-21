@@ -14,26 +14,21 @@
   backdrop-filter: blur(8px);
 }
 .lp-nav__inner {
-  /* Revenu à 1280px (valeur d'origine) : avec le 7e lien ("Cérémonie"), le
-     contenu tient maintenant dans cette largeur grâce à l'espacement/police
-     resserrés ci-dessous (logo, .anb-item, LangFlags, boutons) — plus besoin
-     d'agrandir le conteneur. Objectif : plus aucun hamburger ≥1024px, voir
-     mesures dans le rapport. */
-  max-width: 1280px;
+  max-width: 1500px;
   margin: 0 auto;
-  padding: 0 1.5rem;
-  height: 64px;
+  padding: 0 1.25rem;
+  height: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
+  gap: 0.8rem;
 }
 .lp-nav__logo {
   display: flex;
   align-items: center;
   gap: 0.3rem;
   font-weight: 800;
-  font-size: 0.95rem;
+  font-size: 1.2rem;
   /* Jamais de retour à la ligne dans le logo « 9antra.tn ». */
   white-space: nowrap;
   color: var(--text);
@@ -41,8 +36,8 @@
   flex-shrink: 0;
 }
 .lp-nav__logo-icon {
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
@@ -56,11 +51,15 @@
   flex: 1;
   justify-content: center;
 }
+.lp-nav__inner .anb-pill {
+  width: 100%;
+  justify-content: space-between;
+}
 
 .lp-nav__actions {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.5rem;
   flex-shrink: 0;
 }
 
@@ -194,10 +193,10 @@
    block, so they sidestep the problem entirely. */
 .fp-mobile-menu {
   position: fixed;
-  top: 64px;
+  top: 72px;
   left: 0;
   right: 0;
-  height: calc(100vh - 64px);
+  height: calc(100vh - 72px);
   display: flex;
   flex-direction: column;
   background: var(--bg-card);
@@ -208,11 +207,11 @@
   z-index: 999;
 }
 .fp-mobile-link {
-  padding: 0.8rem 0.875rem;
+  padding: 0.85rem 1rem;
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
   text-decoration: none;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 500;
   transition: var(--transition);
 }
@@ -271,7 +270,7 @@
      shrink the least essential controls instead of letting anything clip off. */
   .lp-nav__inner { padding: 0 1rem; gap: 0.5rem; }
   .lp-nav__logo { gap: 0.35rem; font-size: 1.05rem; }
-  .lp-nav__logo-icon { width: 42px; height: 42px; }
+  .lp-nav__logo-icon { width: 40px; height: 40px; }
   .lf-btn { width: 26px; height: 26px; }
   .lf-flag-img { width: 17px; height: 17px; }
   .lf-flags { gap: 4px; }

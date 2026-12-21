@@ -1,6 +1,8 @@
+import Formation from "../models/formation.model.js";
 import Offer from "../models/offers.model.js";
 import Application from "../models/applications.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import { getAvailableOfferDomains, getOfferDomainAliases } from "../utils/offerDomains.js";
 import {
   offerSearchFields, offerSearchRegex, parseOfferPagination, publicOfferFilter, resolveOfferSort,
 } from "../utils/offerQuery.js";
@@ -60,7 +62,9 @@ export const getOffers = asyncHandler(async (req, res) => {
 
   const filter = publicOfferFilter();
 
-  if (domain)   filter.domain = domain;
+  if (typeof domain === "string" && domain.trim()) {
+    filter.domain = { $in: getOfferDomainAliases(domain.trim()) };
+  }
   if (type)     filter.type   = normalizeType(type);
   // search/location : texte seul, 100 caractères max, échappé (recherche
   // littérale, pas d'expression régulière arbitraire venant du client).
@@ -162,8 +166,8 @@ export const deleteOffer = asyncHandler(async (req, res) => {
 
 // GET /api/offers/meta/domains
 export const getDomains = asyncHandler(async (req, res) => {
-  const domains = await Offer.distinct("domain", { domain: { $ne: "" } });
-  domains.sort((a, b) => String(a).localeCompare(String(b), "fr", { sensitivity: "base" }));
+  const formations = await Formation.find().select("slug title").lean();
+  const domains = getAvailableOfferDomains(formations);
   res.json({ domains });
 });
 
