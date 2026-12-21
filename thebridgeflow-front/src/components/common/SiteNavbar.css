@@ -264,6 +264,13 @@
 .lp-nav__probe .lp-nav__links { display: flex; }
 
 /* ─── Responsive ────────────────────────────────────────────────────────── */
+@media (min-width: 1200px) and (max-width: 1450px) {
+  .lp-nav__inner,
+  .lp-nav__probe {
+    gap: 0.5rem;
+  }
+}
+
 @media (max-width: 400px) {
   /* At very narrow widths the navbar's own content (logo + language flags +
      theme toggle + hamburger) no longer fits on one row — tighten spacing and

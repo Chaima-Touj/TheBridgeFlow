@@ -18,7 +18,7 @@ import { useState, useLayoutEffect } from "react";
  *   hamburger/mobile menu should be shown instead
  */
 export function useAdaptiveNav(containerRef, probeRef, deps = []) {
-  const [collapsed, setCollapsed] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
 
   useLayoutEffect(() => {
     const container = containerRef.current;

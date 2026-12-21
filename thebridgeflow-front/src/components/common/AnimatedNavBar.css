@@ -86,3 +86,20 @@
   background:    linear-gradient(135deg, #2793db, #164ff9);
   box-shadow:    0 2px 16px rgba(17, 38, 220, 0.45);
 }
+
+@media (min-width: 1200px) and (max-width: 1450px) {
+  .anb-pill {
+    gap: 0;
+    padding: 0.2rem;
+  }
+
+  .anb-item {
+    gap: 0.3rem;
+    padding: 0.45rem 0.25rem;
+    font-size: 0.95rem;
+  }
+
+  .anb-item__icon {
+    display: none;
+  }
+}
