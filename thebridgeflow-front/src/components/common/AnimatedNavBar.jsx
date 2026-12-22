@@ -66,13 +66,16 @@ export default function AnimatedNavBar({ items, activeKey, onAnchorClick }) {
  * que le reste de la sonde .lp-nav__probe (spans inertes, pas de vrais
  * Link ni de calques motion dupliqués).
  */
-export function AnimatedNavBarProbe({ items }) {
+export function AnimatedNavBarProbe({ items, activeKey }) {
   return (
     <div className="anb-pill">
       {items.map((item) => {
         const Icon = item.icon;
         return (
-          <span key={item.key} className="anb-item">
+          <span
+            key={item.key}
+            className={`anb-item ${item.key === activeKey ? "anb-item--active" : ""}`}
+          >
             <span className="anb-item__icon"><Icon size={18} strokeWidth={2.25} /></span>
             <span className="anb-item__label">{item.label}</span>
           </span>

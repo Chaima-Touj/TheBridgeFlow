@@ -89,14 +89,18 @@
 
 @media (min-width: 1200px) and (max-width: 1550px) {
   .anb-pill {
-    gap: 0;
+    gap: 0.05rem;
     padding: 0.2rem;
   }
 
   .anb-item {
     gap: 0.3rem;
-    padding: 0.45rem 0.25rem;
+    padding: 0.45rem 0.18rem;
     font-size: 1rem;
+  }
+
+  .anb-item--active {
+    padding: 0.52rem 0.45rem;
   }
 
   .anb-item__icon {

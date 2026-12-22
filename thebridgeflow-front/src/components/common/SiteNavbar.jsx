@@ -222,7 +222,7 @@ export default function SiteNavbar() {
           <BrandName accentClassName="lp-accent" />
         </span>
         <div className="lp-nav__links">
-          <AnimatedNavBarProbe items={navItems} />
+          <AnimatedNavBarProbe items={navItems} activeKey={activeKey} />
         </div>
         <div className="lp-nav__actions">
           <LangFlags/>
