@@ -91,6 +91,7 @@ app.use(compression({
 // ─── CORS ─────────────────────────────────────────────────────────────────────
 const allowedOrigins = [
   "http://localhost:5173",
+  "http://127.0.0.1:5173",
   // Domaine Render réel du frontend déployé.
   "https://the-bridge-flow.onrender.com",
   // Anciens noms du service Render — à retirer une fois confirmé que plus rien

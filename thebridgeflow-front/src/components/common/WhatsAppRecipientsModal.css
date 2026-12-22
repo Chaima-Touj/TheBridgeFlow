@@ -21,6 +21,23 @@
   color: var(--danger, #b42318);
 }
 
+.wa-recipients__warning,
+.wa-recipients__success {
+  padding: .7rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.wa-recipients__warning {
+  color: var(--text-muted);
+  background: var(--bg);
+}
+
+.wa-recipients__success {
+  color: #067647;
+  background: #ecfdf3;
+}
+
 .wa-recipients__empty {
   padding: 1rem;
   border: 1px solid var(--border);
@@ -38,6 +55,22 @@
   list-style: none;
 }
 
+.wa-recipients__select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.wa-recipients__select-all input,
+.wa-recipients__student input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  accent-color: #128c7e;
+}
+
 .wa-recipients__list li {
   display: flex;
   align-items: center;
@@ -46,6 +79,61 @@
   padding: .7rem;
   border: 1px solid var(--border);
   border-radius: 11px;
+}
+
+.wa-recipients__list li.wa-recipients__item--disabled {
+  background: var(--bg);
+}
+
+.wa-recipients__student {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  cursor: pointer;
+}
+
+.wa-recipients__item--disabled .wa-recipients__student {
+  cursor: not-allowed;
+}
+
+.wa-recipients__student-info {
+  display: grid;
+  min-width: 0;
+  gap: .2rem;
+}
+
+.wa-recipients__student-info strong {
+  overflow-wrap: anywhere;
+}
+
+.wa-recipients__student-info small {
+  color: var(--text-muted);
+  direction: ltr;
+  text-align: start;
+}
+
+.wa-recipients__status {
+  color: var(--text-muted);
+  font-size: .82rem;
+  text-align: end;
+}
+
+.wa-recipients__status--eligible {
+  color: #067647;
+}
+
+.wa-recipients__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.wa-recipients__footer > span {
+  color: var(--text-muted);
+  font-size: .9rem;
 }
 
 .wa-recipients__list li > div {
@@ -81,6 +169,20 @@
 @media (max-width: 500px) {
   .wa-recipients__list li {
     align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .wa-recipients__student {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .wa-recipients__status {
+    grid-column: 2;
+    text-align: start;
+  }
+
+  .wa-recipients__footer {
+    align-items: stretch;
     flex-direction: column;
   }
 }

@@ -8,6 +8,8 @@ Set `WA_PHONE_NUMBER_ID`, `WA_WABA_ID`, `WA_TOKEN`, `WA_VERIFY_TOKEN`, `WA_APP_S
 
 The approved French message template must be named `actualite_9antra` and contain two body text parameters (article title and absolute URL). Add the quick-reply opt-out button **« Arreter les messages »** in Meta; button replies and STOP/ARRET/ARRÊT text replies opt the sender out.
 
+In the admin news list, staff can select specific recipients for an article. Only verified, active students with a valid Tunisian number and current WhatsApp consent can be selected; opted-out students and students who already have a message for that article are excluded. This uses the same Cloud API template and queue as automatic campaigns.
+
 ## Meta webhook
 
 Set the callback URL to `https://9antra.tn/webhooks/whatsapp`, subscribe to the `messages` field, and enter the same `WA_VERIFY_TOKEN`. The frontend nginx proxies this endpoint to the backend without parsing the request body; the backend validates `X-Hub-Signature-256` with `WA_APP_SECRET`.

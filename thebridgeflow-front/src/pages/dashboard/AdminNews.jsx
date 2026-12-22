@@ -713,8 +713,10 @@ export default function AdminNews() {
       )}
 
       {whatsappAnnouncement && <WhatsAppRecipientsModal
+        key={`${whatsappAnnouncement.type}-${whatsappAnnouncement.id}`}
         item={whatsappAnnouncement}
         loadRecipients={whatsappAnnouncement.type === "event" ? eventsService.getWhatsAppRecipients : newsService.getWhatsAppRecipients}
+        sendRecipients={whatsappAnnouncement.type === "news" ? newsService.sendWhatsAppToRecipients : undefined}
         onClose={() => setWhatsAppAnnouncement(null)}
       />}
 

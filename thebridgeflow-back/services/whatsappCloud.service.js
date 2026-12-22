@@ -53,6 +53,11 @@ function apiConfig() {
   };
 }
 
+export function isWhatsAppCloudSendingEnabled() {
+  const { token, phoneNumberId } = apiConfig();
+  return process.env.WA_SEND_ENABLED === "true" && Boolean(token && phoneNumberId);
+}
+
 export async function getOptedInWhatsAppRecipients() {
   const students = await User.find(eligibleStudentFilter).select("_id name phone").sort({ name: 1 }).lean();
   return students.flatMap((student) => {

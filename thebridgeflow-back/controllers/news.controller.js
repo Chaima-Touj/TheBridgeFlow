@@ -4,8 +4,14 @@ import asyncHandler from "../utils/asyncHandler.js";
 import { normalizeDriveUrl, isBase64Image } from "../utils/driveHelper.js";
 import { containsRawHtml } from "../utils/markdownContent.js";
 import { processNewsletterJobs } from "../services/newsletter.service.js";
-import { processWhatsAppJobs } from "../services/whatsappCloud.service.js";
-import { getWhatsAppAnnouncementRecipients } from "../services/whatsappAnnouncement.service.js";
+import {
+  isWhatsAppCloudSendingEnabled,
+  processWhatsAppJobs,
+} from "../services/whatsappCloud.service.js";
+import {
+  getWhatsAppNewsRecipients,
+  queueWhatsAppAnnouncementForStudents,
+} from "../services/whatsappAnnouncement.service.js";
 import { getActiveStudents, notificationI18n, notifyUsers } from "../services/notification.service.js";
 import { forgetStoredImage, resolveStoredImageInput } from "../services/storedImage.service.js";
 import { publicNews } from "../utils/storedImage.js";
@@ -243,18 +249,63 @@ export const getNewsWhatsAppRecipients = asyncHandler(async (req, res) => {
   const article = await News.findOne({
     _id: req.params.id,
     $or: [{ status: "published" }, { status: { $exists: false } }],
-  }).select("title").lean();
+  }).select("title whatsappCampaignRequested whatsappCampaignQueuedAt").lean();
   if (!article) {
     const error = new Error("Actualité introuvable.");
     error.statusCode = 404;
     throw error;
   }
   const baseUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/+$/, "");
-  const recipients = await getWhatsAppAnnouncementRecipients();
+  const recipients = await getWhatsAppNewsRecipients(article._id);
   res.json({
     announcement: { title: article.title, url: `${baseUrl}/blog/${article._id}` },
     recipients,
+    sendingEnabled: isWhatsAppCloudSendingEnabled(),
+    automaticCampaignPending: article.whatsappCampaignRequested && !article.whatsappCampaignQueuedAt,
   });
+});
+
+export const sendNewsWhatsAppToSelected = asyncHandler(async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) badRequest("Identifiant d'actualité invalide.");
+  const studentIds = req.body?.studentIds;
+  if (!Array.isArray(studentIds) || studentIds.length === 0) {
+    badRequest("Sélectionnez au moins un étudiant.");
+  }
+  if (studentIds.some((id) => typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id))) {
+    badRequest("La sélection d'étudiants est invalide.");
+  }
+  const uniqueStudentIds = [...new Set(studentIds)];
+  if (uniqueStudentIds.length > 5000) badRequest("La sélection dépasse le nombre autorisé.");
+
+  const article = await News.findOne({
+    _id: req.params.id,
+    $or: [{ status: "published" }, { status: { $exists: false } }],
+  }).select("_id whatsappCampaignRequested whatsappCampaignQueuedAt");
+  if (!article) {
+    const error = new Error("Actualité introuvable.");
+    error.statusCode = 404;
+    throw error;
+  }
+  if (article.whatsappCampaignRequested && !article.whatsappCampaignQueuedAt) {
+    const error = new Error("L'envoi automatique de cette actualité est déjà en cours de préparation.");
+    error.statusCode = 409;
+    throw error;
+  }
+  if (!isWhatsAppCloudSendingEnabled()) {
+    const error = new Error("L'envoi WhatsApp Cloud n'est pas activé ou configuré.");
+    error.statusCode = 503;
+    throw error;
+  }
+
+  const result = await queueWhatsAppAnnouncementForStudents(article._id, uniqueStudentIds);
+  if (result.queued > 0 && !article.whatsappCampaignQueuedAt) {
+    await News.updateOne(
+      { _id: article._id, whatsappCampaignRequested: { $ne: true } },
+      { $set: { whatsappCampaignRequested: true, whatsappCampaignQueuedAt: new Date() } },
+    );
+  }
+  void processWhatsAppJobs();
+  res.status(202).json(result);
 });
 
 /* ── POST /api/news ───────────────────────────────────────────────────────────
