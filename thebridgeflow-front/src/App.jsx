@@ -7,8 +7,10 @@ import { useAuth } from "./context/AuthContext.jsx";
 import SiteFooter from "./components/common/SiteFooter.jsx";
 import ScrollToTop from "./components/common/ScrollToTop.jsx";
 import CookieBanner from "./components/common/CookieBanner.jsx";
+import WhatsAppOptInPrompt from "./components/common/WhatsAppOptInPrompt.jsx";
 import Loader from "./components/common/Loader.jsx";
 import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
+import { shouldShowWhatsAppOptInPrompt } from "./utils/whatsappConsentPrompt.js";
 
 // Chaque page est un chunk séparé, téléchargé à la première visite de sa
 // route : un visiteur de l'accueil ne charge ni le tableau de bord ni
@@ -124,6 +126,7 @@ function ProtectedRoute({ children, role }) {
 export default function App() {
   const location = useLocation();
   const { t } = useTranslation();
+  const { user } = useAuth();
 
   // GA4 seulement avec le consentement : au démarrage si « Accepter » a déjà
   // été choisi, sinon dès le clic (avec la page vue en cours). Déclaré avant
@@ -150,6 +153,9 @@ export default function App() {
     <a href="#main-content" className="skip-link" onClick={skipToContent}>{t("common.skipToContent")}</a>
     <ScrollToTop />
     <CookieBanner />
+    {shouldShowWhatsAppOptInPrompt(user) && (
+      <WhatsAppOptInPrompt key={user._id || user.id || user.email} user={user} />
+    )}
     <ErrorBoundary resetKey={location.pathname}>
     <Suspense fallback={pageFallback}>
     <Routes>

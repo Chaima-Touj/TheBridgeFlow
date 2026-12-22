@@ -3625,6 +3625,16 @@
     "noOptOuts": "Aucune désinscription enregistrée.",
     "optedOutAt": "Désinscrit le"
   },
+  "whatsappOptInPrompt": {
+    "title": "Recevoir les actualités sur WhatsApp ?",
+    "description": "Activez WhatsApp pour recevoir les nouvelles actualités de 9antra.tn directement sur votre téléphone. Votre accord est facultatif et vous pouvez le retirer à tout moment.",
+    "missingPhone": "Ajoutez un numéro tunisien valide à votre profil avant d’activer les messages WhatsApp.",
+    "addPhone": "Ajouter mon numéro",
+    "notNow": "Plus tard",
+    "activate": "Activer WhatsApp",
+    "saving": "Activation…",
+    "saveError": "Impossible d’enregistrer votre accord. Veuillez réessayer."
+  },
   "whatsappAnnouncement": {
     "title": "Envoyer sur WhatsApp",
     "loading": "Chargement des étudiants avec un numéro de téléphone…",

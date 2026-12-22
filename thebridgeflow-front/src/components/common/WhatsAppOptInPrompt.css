@@ -1,0 +1,117 @@
+.wa-optin-modal .modal-header {
+  gap: 10px;
+}
+
+.wa-optin-modal .modal-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.wa-optin-icon {
+  color: #25a56a;
+  flex-shrink: 0;
+}
+
+.wa-optin-content > p:first-child {
+  margin: 0 0 18px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.wa-optin-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.wa-optin-consent input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: #25a56a;
+  flex-shrink: 0;
+}
+
+.wa-optin-consent span {
+  display: grid;
+  gap: 5px;
+}
+
+.wa-optin-consent strong {
+  color: var(--text);
+  font-size: 0.94rem;
+}
+
+.wa-optin-consent small,
+.wa-optin-phone-required p {
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.wa-optin-phone-required p {
+  margin: 0 0 12px;
+}
+
+.wa-optin-add-phone,
+.wa-optin-later,
+.wa-optin-activate {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 14px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.wa-optin-add-phone,
+.wa-optin-activate {
+  color: #fff;
+  background: #188c5a;
+  border-color: #188c5a;
+}
+
+.wa-optin-later {
+  color: var(--text);
+  background: var(--bg-card);
+}
+
+.wa-optin-add-phone:hover,
+.wa-optin-later:hover,
+.wa-optin-activate:hover:not(:disabled) {
+  opacity: 0.86;
+}
+
+.wa-optin-activate:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wa-optin-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.wa-optin-error {
+  margin: 12px 0 0;
+  color: var(--danger, #c62828);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 420px) {
+  .wa-optin-actions {
+    gap: 8px;
+  }
+
+  .wa-optin-actions button {
+    flex: 1;
+    padding-inline: 8px;
+  }
+}

@@ -3633,6 +3633,16 @@
     "noOptOuts": "No opt-outs recorded.",
     "optedOutAt": "Opted out"
   },
+  "whatsappOptInPrompt": {
+    "title": "Get news on WhatsApp?",
+    "description": "Turn on WhatsApp to receive every new 9antra.tn update directly on your phone. Consent is optional and you can withdraw it at any time.",
+    "missingPhone": "Add a valid Tunisian phone number to your profile before enabling WhatsApp messages.",
+    "addPhone": "Add my phone number",
+    "notNow": "Not now",
+    "activate": "Activate WhatsApp",
+    "saving": "Activating…",
+    "saveError": "We couldn’t save your consent. Please try again."
+  },
   "whatsappAnnouncement": {
     "title": "Send via WhatsApp",
     "loading": "Loading students with phone numbers…",
