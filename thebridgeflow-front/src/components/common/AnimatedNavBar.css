@@ -87,23 +87,38 @@
   box-shadow:    0 2px 16px rgba(17, 38, 220, 0.45);
 }
 
-@media (min-width: 1200px) and (max-width: 1550px) {
-  .anb-pill {
-    gap: 0.05rem;
-    padding: 0.2rem;
-  }
+/* ── Variante compacte (sans icônes, espacement resserré) ──────────────────
+   Pas de media query : c'est le parent qui décide (SiteNavbar via
+   useAdaptiveNav, selon la largeur réellement disponible) et passe
+   density="compact". Sélecteurs préfixés par .anb-pill--compact pour
+   prévaloir sur les règles de base ci-dessus quel que soit l'ordre des
+   feuilles. */
+.anb-pill--compact {
+  gap:     0.05rem;
+  padding: 0.2rem;
+}
 
-  .anb-item {
-    gap: 0.3rem;
-    padding: 0.45rem 0.18rem;
-    font-size: 1rem;
-  }
+.anb-pill--compact .anb-item {
+  gap:       0.3rem;
+  padding:   0.45rem 0.18rem;
+  font-size: 1rem;
+}
 
-  .anb-item--active {
-    padding: 0.52rem 0.45rem;
-  }
+.anb-pill--compact .anb-item--active {
+  padding: 0.52rem 0.45rem;
+}
 
-  .anb-item__icon {
-    display: none;
-  }
+.anb-pill--compact .anb-item__icon {
+  display: none;
+}
+
+/* ── Variante serrée (density="tight") ─────────────────────────────────────
+   S'ajoute à .anb-pill--compact (les deux classes sont posées) quand même la
+   version compacte ne tient pas : petits écrans d'ordinateur, zoom navigateur
+   ou mise à l'échelle Windows élevés. Seul le texte rétrécit : l'espacement
+   entre liens reste celui de la version compacte, pour que les libellés de
+   plusieurs mots (arabe surtout) restent distincts. Même spécificité que la
+   règle compacte, déclarée après pour l'emporter. */
+.anb-pill--tight .anb-item {
+  font-size: 0.875rem;
 }

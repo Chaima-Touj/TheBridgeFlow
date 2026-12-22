@@ -236,20 +236,19 @@
   margin-top: 0.65rem;
 }
 
-/* ─── Nav collapse (content-based, not a fixed breakpoint) ────────────────
-   .lp-nav--collapsed is toggled by useAdaptiveNav(), which measures the real
-   available width of .lp-nav__inner against the natural (unwrapped) width of
-   an off-screen probe clone — so the switch to the hamburger happens exactly
-   when the desktop nav stops fitting, regardless of viewport pixel width
-   (translation length, RTL, browser zoom...). Scoped through .lp-nav__inner
-   (not just .lp-nav__actions/.lp-nav__links) so these rules only ever affect
-   the real, visible nav row — the measuring probe below is a sibling of
-   .lp-nav__inner, not a descendant, specifically so it never gets caught by
-   its own collapsed/expanded class and corrupts the next measurement. */
-.lp-nav--collapsed .lp-nav__inner .lp-nav__links { display: none; }
-.lp-nav--collapsed .lp-nav__inner .lp-nav__actions > .btn { display: none; }
-.lp-nav--collapsed .lp-nav__inner .fp-hamburger { display: flex; }
-
+/* ─── Nav levels (content-based, not fixed breakpoints) ───────────────────
+   useAdaptiveNav() measures the real available width of .lp-nav__inner
+   against the natural (unwrapped) width of one off-screen probe clone per
+   level — "full" (icons), "compact" (no icons, tighter), "tight" (compact
+   with smaller text, logo and gaps) — and picks the richest level that
+   fits; .lp-nav--collapsed (hamburger) when none does. Each switch
+   therefore happens exactly when a layout stops fitting, regardless of
+   viewport pixel width (translation length, RTL, browser zoom, Windows
+   display scaling, the 1500px row cap on large screens...). Every level
+   rule targets BOTH the real row (scoped through .lp-nav--<level>
+   .lp-nav__inner) and its own probe (.lp-nav__probe--<level>): the probes
+   are siblings of .lp-nav__inner, not descendants, so they never get caught
+   by the real row's level class and corrupt the next measurement. */
 .lp-nav__probe {
   position: absolute;
   visibility: hidden;
@@ -259,17 +258,42 @@
   width: max-content;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  /* Must equal .lp-nav__inner's gap, or the "full" probe measures a
+     different row than the one actually rendered. Declared before the level
+     rules below so that their (equally specific) gaps win. */
+  gap: 0.8rem;
 }
 .lp-nav__probe .lp-nav__links { display: flex; }
 
-/* ─── Responsive ────────────────────────────────────────────────────────── */
-@media (min-width: 1200px) and (max-width: 1550px) {
-  .lp-nav__inner,
-  .lp-nav__probe {
-    gap: 0.5rem;
-  }
+.lp-nav--compact .lp-nav__inner,
+.lp-nav__probe--compact { gap: 0.5rem; }
+
+.lp-nav--tight .lp-nav__inner,
+.lp-nav__probe--tight { gap: 0.35rem; }
+.lp-nav--tight .lp-nav__inner .lp-nav__logo,
+.lp-nav__probe--tight .lp-nav__logo { gap: 0.25rem; font-size: 1.05rem; }
+.lp-nav--tight .lp-nav__inner .lp-nav__logo-icon,
+.lp-nav__probe--tight .lp-nav__logo-icon { width: 40px; height: 40px; }
+.lp-nav--tight .lp-nav__inner .lp-nav__actions,
+.lp-nav__probe--tight .lp-nav__actions { gap: 0.35rem; }
+
+/* "minimal" = "tight" (both classes are set) + the name next to the logo
+   hidden on screen — same technique as .sr-only, so the logo link keeps its
+   accessible name for screen readers. */
+.lp-nav--minimal .lp-nav__inner .lp-nav__brand,
+.lp-nav__probe--minimal .lp-nav__brand {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
+
+.lp-nav--collapsed .lp-nav__inner .lp-nav__links { display: none; }
+.lp-nav--collapsed .lp-nav__inner .lp-nav__actions > .btn { display: none; }
+.lp-nav--collapsed .lp-nav__inner .fp-hamburger { display: flex; }
 
 @media (max-width: 400px) {
   /* At very narrow widths the navbar's own content (logo + language flags +

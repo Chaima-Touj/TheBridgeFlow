@@ -16,10 +16,19 @@ import "./AnimatedNavBar.css";
  * naviguer puis scroller après montage (selon la route actuelle).
  *
  * items: [{ key, label, icon: LucideIcon, to, anchorId? }]
+ * density: "full" (icônes), "compact" (sans icônes, resserrée) ou "tight" /
+ *   "minimal" (compact avec texte plus petit) — choisie par le parent selon
+ *   la place réellement disponible (voir useAdaptiveNav).
  */
-export default function AnimatedNavBar({ items, activeKey, onAnchorClick }) {
+function pillClassName(density) {
+  if (density === "tight" || density === "minimal") return "anb-pill anb-pill--compact anb-pill--tight";
+  if (density === "compact") return "anb-pill anb-pill--compact";
+  return "anb-pill";
+}
+
+export default function AnimatedNavBar({ items, activeKey, onAnchorClick, density = "full" }) {
   return (
-    <div className="anb-pill">
+    <div className={pillClassName(density)}>
       {items.map((item) => {
         const isActive = item.key === activeKey;
         const Icon = item.icon;
@@ -66,9 +75,9 @@ export default function AnimatedNavBar({ items, activeKey, onAnchorClick }) {
  * que le reste de la sonde .lp-nav__probe (spans inertes, pas de vrais
  * Link ni de calques motion dupliqués).
  */
-export function AnimatedNavBarProbe({ items, activeKey }) {
+export function AnimatedNavBarProbe({ items, activeKey, density = "full" }) {
   return (
-    <div className="anb-pill">
+    <div className={pillClassName(density)}>
       {items.map((item) => {
         const Icon = item.icon;
         return (

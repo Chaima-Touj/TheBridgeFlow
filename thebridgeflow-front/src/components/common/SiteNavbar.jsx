@@ -10,6 +10,7 @@ import LangFlags from "./LangFlags.jsx";
 import BrandName from "./BrandName.jsx";
 import AnimatedNavBar, { AnimatedNavBarProbe } from "./AnimatedNavBar.jsx";
 import { useAdaptiveNav } from "../../hooks/useAdaptiveNav.js";
+import { NAV_MEASURED_LEVELS } from "../../utils/adaptiveNavMode.js";
 import { scrollToSection } from "../../utils/scrollToSection.js";
 import "./SiteNavbar.css";
 
@@ -30,6 +31,20 @@ const NAV_ITEMS = [
   { key: "news",         icon: Newspaper,     to: "/blog" },
 ];
 const ANCHOR_ITEMS = NAV_ITEMS.filter((i) => i.anchorId);
+
+/* Classes CSS de chaque niveau de la barre (voir useAdaptiveNav et
+   SiteNavbar.css) : « minimal » reprend tout « tight » et masque en plus le
+   nom à côté du logo. Le même jeu sert à la vraie rangée (préfixe lp-nav)
+   et à sa sonde de mesure (préfixe lp-nav__probe). */
+const LEVEL_CLASSES = {
+  full:      ["full"],
+  compact:   ["compact"],
+  tight:     ["tight"],
+  minimal:   ["tight", "minimal"],
+  collapsed: ["collapsed"],
+};
+const levelClassNames = (prefix, level) =>
+  LEVEL_CLASSES[level].map((name) => `${prefix}--${name}`).join(" ");
 const AVATAR_COLORS = [
   "#4F46E5", "#10B981", "#F59E0B", "#EF4444",
   "#8B5CF6", "#0EA5E9", "#EC4899",
@@ -54,9 +69,9 @@ export default function SiteNavbar() {
   const [scrollSpyKey,  setScrollSpyKey]  = useState("home");
   const navRef      = useRef(null);
   const userMenuRef = useRef(null);
-  const navInnerRef = useRef(null);
-  const navProbeRef = useRef(null);
-  const navCollapsed = useAdaptiveNav(navInnerRef, navProbeRef, [lang]);
+  const navInnerRef  = useRef(null);
+  const navProbesRef = useRef([]);
+  const navMode = useAdaptiveNav(navInnerRef, navProbesRef, [lang]);
 
   const onLanding = location.pathname === "/";
 
@@ -174,15 +189,20 @@ export default function SiteNavbar() {
   );
 
   return (
-    <nav className={`lp-nav${navCollapsed ? " lp-nav--collapsed" : ""}`} ref={navRef}>
+    <nav className={`lp-nav ${levelClassNames("lp-nav", navMode)}`} ref={navRef}>
       <div className="lp-nav__inner" ref={navInnerRef}>
         <Link to="/" className="lp-nav__logo">
           <img src="/favicon.png" alt="" className="lp-nav__logo-icon" />
-          <BrandName accentClassName="lp-accent" />
+          <BrandName className="lp-nav__brand" accentClassName="lp-accent" />
         </Link>
 
         <div className="lp-nav__links">
-          <AnimatedNavBar items={navItems} activeKey={activeKey} onAnchorClick={handleAnchorClick} />
+          <AnimatedNavBar
+            items={navItems}
+            activeKey={activeKey}
+            onAnchorClick={handleAnchorClick}
+            density={navMode}
+          />
         </div>
 
         <div className="lp-nav__actions">
@@ -213,28 +233,36 @@ export default function SiteNavbar() {
         </div>
       </div>
 
-      {/* Off-screen probe: an exact, unwrapped copy of the row above, used only
-          to measure the width the desktop nav would need. Invisible (not
-          display:none, so it still lays out) and inert — see useAdaptiveNav. */}
-      <div className="lp-nav__probe" ref={navProbeRef} aria-hidden="true">
-        <span className="lp-nav__logo">
-          <img src="/favicon.png" alt="" className="lp-nav__logo-icon" />
-          <BrandName accentClassName="lp-accent" />
-        </span>
-        <div className="lp-nav__links">
-          <AnimatedNavBarProbe items={navItems} activeKey={activeKey} />
+      {/* Off-screen probes: exact, unwrapped copies of the row above, one per
+          measured layout (NAV_MEASURED_LEVELS), used only to measure
+          the width each would need. Invisible (not display:none, so they
+          still lay out) and inert — see useAdaptiveNav. */}
+      {NAV_MEASURED_LEVELS.map((level, i) => (
+        <div
+          key={level}
+          className={`lp-nav__probe ${levelClassNames("lp-nav__probe", level)}`}
+          ref={(el) => { navProbesRef.current[i] = el; }}
+          aria-hidden="true"
+        >
+          <span className="lp-nav__logo">
+            <img src="/favicon.png" alt="" className="lp-nav__logo-icon" />
+            <BrandName className="lp-nav__brand" accentClassName="lp-accent" />
+          </span>
+          <div className="lp-nav__links">
+            <AnimatedNavBarProbe items={navItems} activeKey={activeKey} density={level} />
+          </div>
+          <div className="lp-nav__actions">
+            <LangFlags/>
+            <span className="lp-theme-btn">{theme === "light" ? <FiMoon size={16} /> : <FiSun size={16} />}</span>
+            {user
+              ? <span className="lp-user-avatar lp-user-avatar--probe" style={{ background: avatarColor }}>{user.name?.[0]?.toUpperCase() || "U"}</span>
+              : <>
+                  <span className="btn btn-ghost   lp-btn-sm">{t("nav.signIn")}</span>
+                  <span className="btn btn-primary lp-btn-sm">{t("nav.signUp")}</span>
+                </>}
+          </div>
         </div>
-        <div className="lp-nav__actions">
-          <LangFlags/>
-          <span className="lp-theme-btn">{theme === "light" ? <FiMoon size={16} /> : <FiSun size={16} />}</span>
-          {user
-            ? <span className="lp-user-avatar lp-user-avatar--probe" style={{ background: avatarColor }}>{user.name?.[0]?.toUpperCase() || "U"}</span>
-            : <>
-                <span className="btn btn-ghost   lp-btn-sm">{t("nav.signIn")}</span>
-                <span className="btn btn-primary lp-btn-sm">{t("nav.signUp")}</span>
-              </>}
-        </div>
-      </div>
+      ))}
 
       {menuOpen && (
         <div className="fp-mobile-menu">
