@@ -8,6 +8,7 @@ import { signToken } from "../utils/jwt.js";
 import emailService from "../services/email.service.js";
 import { normalizeTunisianPhone } from "../utils/tunisianPhone.js";
 import { buildWhatsAppConsentUpdate } from "../utils/whatsappConsent.js";
+import { recordWhatsAppConsentEvent, skipQueuedWhatsAppNews } from "../services/whatsappConsent.service.js";
 import {
   generateVerificationCode, isVerifyAttemptLimitReached, MAX_VERIFY_CODE_ATTEMPTS, TOO_MANY_VERIFY_ATTEMPTS_MESSAGE,
 } from "../utils/verificationCode.js";
@@ -172,6 +173,8 @@ export const register = asyncHandler(async (req, res) => {
       verifyCodeExpires: expires,
       verifyCodeAttempts: 0,
     });
+    // Historique du consentement WhatsApp (sans jamais bloquer l'inscription).
+    if (whatsappOptIn) await recordWhatsAppConsentEvent({ student: user._id, action: "opt_in", source: "registration" });
   } catch (error) {
     if (error.code === 11000) {
       const duplicateError = new Error("Email déjà utilisé");
@@ -717,7 +720,7 @@ export const getMe = asyncHandler(async (req, res) => {
 export const updateProfile = asyncHandler(async (req, res) => {
   const {
     name, phone, university, specialty,
-    bio, education, experience, skills, languages, socialLinks, gender, whatsappOptIn,
+    bio, education, experience, skills, languages, socialLinks, gender, whatsappOptIn, newsEmailOptIn,
   } = req.body;
 
   let normalizedPhone;
@@ -759,6 +762,34 @@ export const updateProfile = asyncHandler(async (req, res) => {
       optedInAt: req.user.whatsappOptInAt || null,
       optedOutAt: req.user.whatsappOptOutAt || null,
     }));
+    if (whatsappOptIn) {
+      // Numéro utilisé pour WhatsApp : celui envoyé, sinon celui du compte,
+      // réécrit au format standard (anciens comptes : numéro tel que saisi).
+      const effectivePhone = normalizedPhone !== undefined
+        ? normalizedPhone
+        : normalizeTunisianPhone(req.user.phone || "");
+      if (!effectivePhone && req.user.whatsappOptIn !== true) {
+        const err = new Error("Ajoutez un numéro mobile tunisien valide avant d'activer WhatsApp.");
+        err.statusCode = 400;
+        throw err;
+      }
+      if (normalizedPhone === undefined && effectivePhone && effectivePhone !== req.user.phone) {
+        updateData.phone = effectivePhone;
+      }
+    }
+  }
+  // E-mails « nouvelle actualité » (désinscription aussi possible par le lien de l'e-mail).
+  if (newsEmailOptIn !== undefined) {
+    if (typeof newsEmailOptIn !== "boolean") {
+      const err = new Error("La préférence d'e-mails d'actualités doit être un booléen.");
+      err.statusCode = 400;
+      throw err;
+    }
+    const wasOptedOut = req.user.newsEmailOptOut === true;
+    if (newsEmailOptIn === wasOptedOut) {
+      updateData.newsEmailOptOut = !newsEmailOptIn;
+      updateData.newsEmailOptOutAt = newsEmailOptIn ? null : new Date();
+    }
   }
 
   if (gender === "homme" || gender === "femme") {
@@ -775,6 +806,16 @@ export const updateProfile = asyncHandler(async (req, res) => {
     updateData,
     { new: true, runValidators: true }
   ).lean();
+
+  // Historique du consentement WhatsApp : changement fait depuis le compte.
+  if (user && typeof whatsappOptIn === "boolean" && whatsappOptIn !== (req.user.whatsappOptIn === true)) {
+    await recordWhatsAppConsentEvent({
+      student: user._id,
+      action: whatsappOptIn ? "opt_in" : "opt_out",
+      source: "account_settings",
+    });
+    if (!whatsappOptIn) await skipQueuedWhatsAppNews(user._id);
+  }
 
   res.json({ user });
 });

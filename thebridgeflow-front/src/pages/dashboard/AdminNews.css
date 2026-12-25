@@ -92,6 +92,19 @@
   margin: 8px 0 0 26px;
 }
 .an-whatsapp-campaign__error { color: var(--danger, #b91c1c); }
+.an-whatsapp-campaign__warning {
+  margin: 8px 0 0 26px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--warning-bg, #fef3c7);
+  color: var(--warning-text, #92400e);
+  font-size: 0.8rem;
+}
+[dir="rtl"] .an-whatsapp-campaign__estimate,
+[dir="rtl"] .an-whatsapp-campaign__error,
+[dir="rtl"] .an-whatsapp-campaign__warning {
+  margin: 8px 26px 0 0;
+}
 
 /* ── Zone d'upload d'image (formulaire) ──────────────────────────────────── */
 .an-image-upload {

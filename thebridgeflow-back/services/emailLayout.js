@@ -383,6 +383,7 @@ const FOOTER_COPY = {
     location: "Ariana, Tunis, Tunisie",
     website: "Site web",
     newsletter: `Vous recevez cet email car vous êtes abonné à la newsletter <strong>${brandHtml()}</strong>.`,
+    news: `Vous recevez cet email car votre compte <strong>${brandHtml()}</strong> reçoit les nouvelles actualités.`,
     unsubscribe: "Se désabonner",
     automatic: (year) => `Cet email a été envoyé automatiquement par ${brandHtml()}. &copy; ${year} Tous droits réservés.`,
   },
@@ -390,6 +391,7 @@ const FOOTER_COPY = {
     location: "Ariana, Tunis, Tunisia",
     website: "Website",
     newsletter: `You are receiving this email because you subscribed to the <strong>${brandHtml()}</strong> newsletter.`,
+    news: `You are receiving this email because your <strong>${brandHtml()}</strong> account receives news updates.`,
     unsubscribe: "Unsubscribe",
     automatic: (year) => `This email was sent automatically by ${brandHtml()}. &copy; ${year} All rights reserved.`,
   },
@@ -397,6 +399,7 @@ const FOOTER_COPY = {
     location: "أريانة، تونس",
     website: "الموقع",
     newsletter: `تتلقى هذا البريد لأنك مشترك في نشرة <strong>${brandHtml()}</strong>.`,
+    news: `تتلقى هذا البريد لأن حسابك في <strong>${brandHtml()}</strong> يستقبل آخر الأخبار.`,
     unsubscribe: "إلغاء الاشتراك",
     automatic: (year) => `تم إرسال هذا البريد تلقائيًا من ${brandHtml()}. &copy; ${year} جميع الحقوق محفوظة.`,
   },
@@ -408,7 +411,8 @@ const footerLink = (label, href) =>
 /* Assemble un email complet.
    hero : { badge, title, subtitleHtml, extraHtml } — extraHtml : heroFacts,
    heroHighlight, heroSteps ou heroActionCard.
-   unsubscribeUrl : ajoute la ligne newsletter + « Se désabonner » au pied. */
+   unsubscribeUrl : ajoute la ligne newsletter + « Se désabonner » au pied ;
+   unsubscribeReason : "newsletter" (abonné) ou "news" (compte étudiant). */
 export function renderEmail({
   lang = "fr",
   title,
@@ -416,6 +420,7 @@ export function renderEmail({
   hero = {},
   bodyHtml = "",
   unsubscribeUrl = "",
+  unsubscribeReason = "newsletter",
   logoUrl = emailLogoUrl(),
   year = new Date().getFullYear(),
 } = {}) {
@@ -490,7 +495,7 @@ export function renderEmail({
           <!-- Pied de page -->
           <tr>
             <td align="center" style="background-color:#F8FAFC; border-top:1px solid #E2E8F0; padding:24px 32px;">
-              ${unsubscribe ? `<p style="margin:0 0 10px 0; font-size:11px; color:#64748B;">${copy.newsletter} <a href="${escapeHtml(unsubscribe)}" style="color:#1D4ED8; text-decoration:underline;">${copy.unsubscribe}</a></p>` : ""}
+              ${unsubscribe ? `<p style="margin:0 0 10px 0; font-size:11px; color:#64748B;">${unsubscribeReason === "news" ? copy.news : copy.newsletter} <a href="${escapeHtml(unsubscribe)}" style="color:#1D4ED8; text-decoration:underline;">${copy.unsubscribe}</a></p>` : ""}
               <p style="margin:0 0 6px 0; font-size:14px; font-weight:800; color:#0F172A;">
                 ${brandHtml()}
               </p>

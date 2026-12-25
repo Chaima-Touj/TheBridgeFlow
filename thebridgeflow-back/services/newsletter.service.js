@@ -7,6 +7,7 @@ import User from "../models/users.model.js";
 import emailService from "./email.service.js";
 import { notificationI18n } from "./notification.service.js";
 import { decryptUnsubscribeToken, encryptUnsubscribeToken } from "../utils/newsletterToken.js";
+import { listUnsubscribeHeaders } from "../utils/emailUnsubscribe.js";
 
 const MAX_ATTEMPTS = 8;
 const BATCH_SIZE = 250;
@@ -144,7 +145,7 @@ async function sendDelivery(delivery) {
     language: delivery.language,
     unsubscribeUrl: `${getClientBaseUrl()}/newsletter/unsubscribe/${encodeURIComponent(unsubscribeToken)}`,
     ...publication,
-  });
+  }, { headers: listUnsubscribeHeaders(unsubscribeToken) });
   return assertEmailSuccess(result);
 }
 

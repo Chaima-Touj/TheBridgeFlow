@@ -138,8 +138,10 @@ export default function Settings() {
 
   // ── Section: Compte ──
   const [compteForm, setCompteForm] = useState({
-    name: "", phone: "", university: "", specialty: "", whatsappOptIn: false,
+    name: "", phone: "", university: "", specialty: "", whatsappOptIn: false, newsEmailOptIn: true,
   });
+  // Abonnements tels qu'enregistrés (au chargement, puis après chaque sauvegarde).
+  const savedPrefsRef = useRef({ whatsappOptIn: false, newsEmailOptIn: true });
 
   // ── Section: Sécurité ──
   const [pwdForm, setPwdForm] = useState({ current: "", nouveau: "", confirm: "" });
@@ -211,7 +213,9 @@ export default function Settings() {
           university: p.university || "",
           specialty:  p.specialty  || "",
           whatsappOptIn: p.whatsappOptIn === true,
+          newsEmailOptIn: p.newsEmailOptOut !== true,
         });
+        savedPrefsRef.current = { whatsappOptIn: p.whatsappOptIn === true, newsEmailOptIn: p.newsEmailOptOut !== true };
         if (p.settings?.notifications)
           setNotifs(n  => ({ ...n,  ...p.settings.notifications }));
         if (p.settings?.privacy)
@@ -229,14 +233,26 @@ export default function Settings() {
   // ── Save: Compte ─────────────────────────────────────────────────────────
   const saveCompte = async () => {
     if (!compteForm.name.trim()) return showToast("error", t("settings.errors.nameRequired"));
-    const normalizedPhone = normalizeTunisianPhone(compteForm.phone);
+    // Numéro inchangé : non renvoyé, pour qu'un ancien numéro (règle « mobile
+    // uniquement ») ne bloque pas l'enregistrement des autres préférences.
+    const phoneChanged = compteForm.phone.trim() !== String(profile?.phone || "").trim();
+    const normalizedPhone = phoneChanged ? normalizeTunisianPhone(compteForm.phone) : undefined;
     if (normalizedPhone === null) return showToast("error", t("phoneRequirement.invalidPhone"));
     setSaving(true);
     try {
-      await profileService.updateProfile({ ...compteForm, phone: normalizedPhone });
+      const payload = { ...compteForm };
+      if (phoneChanged) payload.phone = normalizedPhone;
+      else delete payload.phone;
+      // Abonnements non touchés : non renvoyés, pour qu'une page restée ouverte
+      // n'annule pas un arrêt fait entre-temps (STOP WhatsApp, lien e-mail).
+      for (const key of ["whatsappOptIn", "newsEmailOptIn"]) {
+        if (payload[key] === savedPrefsRef.current[key]) delete payload[key];
+      }
+      await profileService.updateProfile(payload);
       const updatedUser = await refreshUser();
       if (!updatedUser) throw new Error(t("settings.toast.saveError"));
       setProfile(updatedUser);
+      savedPrefsRef.current = { whatsappOptIn: compteForm.whatsappOptIn, newsEmailOptIn: compteForm.newsEmailOptIn };
       setCompteForm((current) => ({ ...current, phone: updatedUser.phone || "" }));
       showToast("success", t("settings.toast.profileSaved"));
     } catch (e) {
@@ -379,6 +395,24 @@ export default function Settings() {
               <span>
                 <strong>{t("settings.compte.whatsappAnnouncements")}</strong>
                 <small>{t("settings.compte.whatsappAnnouncementsHelp")}</small>
+              </span>
+            </label>
+          </div>
+        )}
+        {profile?.role === "étudiant" && (
+          <div className="stg-field stg-field--full">
+            <label className="stg-whatsapp-consent">
+              <input
+                type="checkbox"
+                checked={compteForm.newsEmailOptIn}
+                onChange={(event) => setCompteForm((current) => ({
+                  ...current,
+                  newsEmailOptIn: event.target.checked,
+                }))}
+              />
+              <span>
+                <strong>{t("settings.compte.newsEmails")}</strong>
+                <small>{t("settings.compte.newsEmailsHelp")}</small>
               </span>
             </label>
           </div>

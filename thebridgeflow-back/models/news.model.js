@@ -30,9 +30,17 @@ const newsSchema = new mongoose.Schema({
   newsletterCampaignSentAt: { type: Date, default: null },
   publishedAnnouncementClaimedAt: { type: Date, default: null },
   publishedAnnouncementSentAt: { type: Date, default: null },
+  // Dernier étudiant notifié : une annonce interrompue reprend après lui
+  // (pas de notification en double).
+  publishedAnnouncementLastUserId: { type: mongoose.Schema.Types.ObjectId, default: null },
   whatsappCampaignRequested: { type: Boolean, default: false },
   whatsappCampaignClaimedAt: { type: Date, default: null },
   whatsappCampaignQueuedAt: { type: Date, default: null },
+  // E-mails « nouvelle actualité » (un job par destinataire, voir
+  // services/newsEmail.service.js) : posé au passage à « publié ».
+  emailCampaignRequestedAt: { type: Date, default: null },
+  emailCampaignClaimedAt: { type: Date, default: null },
+  emailCampaignQueuedAt: { type: Date, default: null },
 }, { timestamps: true });
 
 newsSchema.index({ publishedAt: -1 });

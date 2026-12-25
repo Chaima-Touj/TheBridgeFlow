@@ -3,7 +3,7 @@ import News from "../models/news.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { normalizeDriveUrl, isBase64Image } from "../utils/driveHelper.js";
 import { containsRawHtml } from "../utils/markdownContent.js";
-import { processNewsletterJobs } from "../services/newsletter.service.js";
+import { processNewsEmailJobs } from "../services/newsEmail.service.js";
 import {
   isWhatsAppCloudSendingEnabled,
   processWhatsAppJobs,
@@ -12,7 +12,6 @@ import {
   getWhatsAppNewsRecipients,
   queueWhatsAppAnnouncementForStudents,
 } from "../services/whatsappAnnouncement.service.js";
-import { getActiveStudents, notificationI18n, notifyUsers } from "../services/notification.service.js";
 import { forgetStoredImage, resolveStoredImageInput } from "../services/storedImage.service.js";
 import { publicNews } from "../utils/storedImage.js";
 
@@ -41,82 +40,6 @@ const NEWS_FIELD_LABELS = {
   category: "catégorie",
   image: "image",
 };
-
-async function announcePublishedNews(article) {
-  const now = new Date();
-  const staleClaimBefore = new Date(now.getTime() - 10 * 60 * 1000);
-  let claim;
-  try {
-    claim = await News.findOneAndUpdate(
-      {
-        _id: article._id,
-        status: "published",
-        publishedAnnouncementSentAt: null,
-        $or: [
-          { publishedAnnouncementClaimedAt: null },
-          { publishedAnnouncementClaimedAt: { $lt: staleClaimBefore } },
-        ],
-      },
-      { $set: { publishedAnnouncementClaimedAt: now } },
-      { new: true },
-    ).select("_id");
-  } catch (error) {
-    console.error("[news] Failed to claim publication announcement", {
-      articleId: String(article._id),
-      message: error.message,
-    });
-    return;
-  }
-  if (!claim) return;
-
-  try {
-    const students = await getActiveStudents();
-    const baseUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/+$/, "");
-    const url = `${baseUrl}/blog/${article._id}`;
-    await notifyUsers(students, (student) => ({
-      notification: {
-        title: "Nouvelle actualité disponible",
-        message: `Une nouvelle actualité vient d'être publiée : "${article.title}".`,
-        type: "info",
-        link: `/blog/${article._id}`,
-        i18n: notificationI18n("newsPublished", { articleTitle: article.title }),
-      },
-      emailMethod: "sendNewsPublished",
-      emailData: {
-        recipientName: student.name,
-        title: article.title,
-        excerpt: article.excerpt,
-        url,
-      },
-    }));
-
-    await News.updateOne(
-      {
-        _id: article._id,
-        status: "published",
-        publishedAnnouncementSentAt: null,
-        publishedAnnouncementClaimedAt: now,
-      },
-      { $set: { publishedAnnouncementSentAt: new Date() }, $unset: { publishedAnnouncementClaimedAt: 1 } },
-    );
-  } catch (error) {
-    console.error("[news] Failed to process publication announcement", {
-      articleId: String(article._id),
-      message: error.message,
-    });
-    try {
-      await News.updateOne(
-        { _id: article._id, publishedAnnouncementClaimedAt: now },
-        { $unset: { publishedAnnouncementClaimedAt: 1 } },
-      );
-    } catch (releaseError) {
-      console.error("[news] Failed to release publication announcement claim", {
-        articleId: String(article._id),
-        message: releaseError.message,
-      });
-    }
-  }
-}
 
 function validateText(value, field, { required = false, maxLength = 100000 } = {}) {
   const label = NEWS_FIELD_LABELS[field] || field;
@@ -330,15 +253,16 @@ export const createNews = asyncHandler(async (req, res) => {
     publishedAt: fields.publishedAt || Date.now(),
     status: fields.status || "published",
     whatsappCampaignRequested: sendWhatsApp,
-    ...((fields.status || "published") === "published" ? { newsletterCampaignEligibleAt: new Date() } : {}),
+    ...((fields.status || "published") === "published" ? { emailCampaignRequestedAt: new Date() } : {}),
   });
 
+  res.status(201).json(article);
+  // Notifications, e-mails et WhatsApp partent en arrière-plan (files avec
+  // nouvel essai) : la publication n'attend aucun envoi.
   if (article.status === "published") {
-    await announcePublishedNews(article);
-    void processNewsletterJobs();
+    void processNewsEmailJobs();
     void processWhatsAppJobs();
   }
-  res.status(201).json(article);
 });
 
 /* ── PUT /api/news/:id ─────────────────────────────────────────────────────────
@@ -369,20 +293,21 @@ export const updateNews = asyncHandler(async (req, res) => {
     article.image = normalizeNewsImage(image);
   }
 
-  if (previousStatus !== "published" && article.status === "published" &&
-      !article.newsletterCampaignEligibleAt && !article.newsletterCampaignSentAt) {
-    article.newsletterCampaignEligibleAt = new Date();
+  const newlyPublished = previousStatus !== "published" && article.status === "published";
+  // Une seule campagne e-mail par actualité, même après dépublication puis
+  // republication ; les anciennes actualités (newsletter / annonce déjà
+  // envoyées avant cette file) ne sont pas renvoyées.
+  if (newlyPublished && !article.emailCampaignRequestedAt &&
+      !article.newsletterCampaignSentAt && !article.publishedAnnouncementSentAt) {
+    article.emailCampaignRequestedAt = new Date();
   }
   await article.save();
   forgetStoredImage("news", article._id);
-  if (previousStatus !== "published" && article.status === "published") {
-    await announcePublishedNews(article);
-    void processNewsletterJobs();
-  }
+  res.json(article);
+  if (newlyPublished) void processNewsEmailJobs();
   if (article.status === "published" && article.whatsappCampaignRequested) {
     void processWhatsAppJobs();
   }
-  res.json(article);
 });
 
 export const deleteNews = asyncHandler(async (req, res) => {

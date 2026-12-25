@@ -16,6 +16,7 @@ import { isSafeContentUrl } from "../../utils/safeContentUrl.js";
 import { buildNewsDuplicateDraft } from "../../utils/newsDuplication.js";
 import { isGoogleDriveUrl, resolveDriveUrl } from "../../constants/videoUrls.js";
 import { resolveLocale } from "./candidatures/candidatesUtils.js";
+import { getWhatsAppCampaignNotices } from "./whatsappCampaignNotice.js";
 import "./StudentDashboard.css";
 import "../NewsDetailPage.css";
 import "./AdminFormations.css";
@@ -44,7 +45,8 @@ const EMPTY_FORM = {
   category: "",
   publishedAt: new Date().toISOString().slice(0, 10),
   status: "draft",
-  sendWhatsApp: false,
+  // Coché par défaut : l'admin décoche s'il ne veut pas d'envoi WhatsApp.
+  sendWhatsApp: true,
   whatsappCampaignQueuedAt: null,
   image: "",
 };
@@ -373,6 +375,11 @@ function NewsForm({ initial, isEdit, submitting, formError, onSubmit, onCancel }
               })}
             </p>
           )}
+          {form.sendWhatsApp && !form.whatsappCampaignQueuedAt && getWhatsAppCampaignNotices(whatsappPreview).map((notice) => (
+            <p key={notice.key} className="an-whatsapp-campaign__warning" role="status">
+              {t(`adminNews.${notice.key}`, notice.values)}
+            </p>
+          ))}
           {whatsappPreviewError && (
             <p className="an-whatsapp-campaign__error" role="alert">{t("adminNews.whatsappPreviewError")}</p>
           )}

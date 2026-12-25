@@ -21,6 +21,9 @@ const notificationSchema = new mongoose.Schema(
     isRead:  { type: Boolean, default: false },
     link:    { type: String, default: "" },
     i18n:    { type: notificationI18nSchema, default: undefined },
+    // Clé d'unicité facultative (ex. une annonce par actualité et par
+    // étudiant) : un lot réinséré après une interruption ne crée pas de doublon.
+    dedupeKey: { type: String, default: undefined, select: false },
   },
   { timestamps: true }
 );
@@ -29,5 +32,9 @@ const notificationSchema = new mongoose.Schema(
 notificationSchema.index({ userId: 1, createdAt: -1 });
 // Index pour marquer comme lues rapidement
 notificationSchema.index({ userId: 1, isRead: 1 });
+notificationSchema.index(
+  { dedupeKey: 1 },
+  { unique: true, partialFilterExpression: { dedupeKey: { $type: "string" } } },
+);
 
 export default mongoose.model("Notification", notificationSchema);

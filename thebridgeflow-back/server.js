@@ -67,6 +67,8 @@ import { migrateLegacyContactMessages } from "./services/legacyContactMigration.
 import { redactStoredPageVisitPaths } from "./services/pageVisitRedaction.service.js";
 import { isPrivateUploadPath } from "./utils/privateUploads.js";
 import { startWhatsAppWorker, startWhatsAppWebhookWorker } from "./services/whatsappCloud.service.js";
+import { startNewsEmailWorker } from "./services/newsEmail.service.js";
+import { logWhatsAppConfigWarnings } from "./utils/whatsappConfig.js";
 
 const app = express();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -318,6 +320,9 @@ const PORT = process.env.PORT || 5000;
 
 connectDB().then(() => {
   startNewsletterWorker();
+  startNewsEmailWorker();
+  // Avertit (sans jamais afficher de valeur) si WhatsApp est désactivé ou incomplet.
+  logWhatsAppConfigWarnings();
   startWhatsAppWorker();
   startWhatsAppWebhookWorker();
   startEventReminderWorker();

@@ -8,9 +8,10 @@ import { normalizeTunisianPhone } from "../../utils/tunisianPhone.js";
 import Modal from "./Modal.jsx";
 import "./WhatsAppOptInPrompt.css";
 
-function hasValidPhone(phone) {
-  const digits = String(phone || "").replace(/\D/g, "");
-  return Boolean(normalizeTunisianPhone(phone)) || /^216\d{8}$/.test(digits);
+// Même règle que le serveur : numéro mobile tunisien (préfixe 2, 3, 4, 5 ou 9),
+// quel que soit le format enregistré.
+function validPhone(phone) {
+  return normalizeTunisianPhone(String(phone || "")) || null;
 }
 
 export default function WhatsAppOptInPrompt({ user }) {
@@ -21,7 +22,8 @@ export default function WhatsAppOptInPrompt({ user }) {
   const [consentChecked, setConsentChecked] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const phoneIsValid = hasValidPhone(user?.phone);
+  const normalizedPhone = validPhone(user?.phone);
+  const phoneIsValid = Boolean(normalizedPhone);
 
   const activateWhatsApp = async () => {
     if (!consentChecked || !phoneIsValid || saving) return;
@@ -29,7 +31,11 @@ export default function WhatsAppOptInPrompt({ user }) {
     setSaving(true);
     setError("");
     try {
-      await profileService.updateProfile({ whatsappOptIn: true });
+      await profileService.updateProfile({
+        whatsappOptIn: true,
+        // Ancien format enregistré : réécrit au format standard (+216 XX XXX XXX).
+        ...(normalizedPhone !== user?.phone ? { phone: normalizedPhone } : {}),
+      });
       const refreshedUser = await refreshUser();
       if (!refreshedUser?.whatsappOptIn) {
         throw new Error(t("whatsappOptInPrompt.saveError"));

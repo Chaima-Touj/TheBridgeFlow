@@ -18,7 +18,7 @@ import {
 import SectionCard from "../common/SectionCard";
 import FileUpload from "../common/FileUpload";
 import "./ProfileEditor.css";
-import { isValidTunisianPhone } from "../../utils/tunisianPhone.js";
+import { isPhoneEditAllowed } from "../../utils/tunisianPhone.js";
 
 const splitComma = (val, orig) =>
   typeof orig === "string"
@@ -61,10 +61,14 @@ const languageSchema = yup.object().shape({
 
 const studentProfileSchema = yup.object().shape({
   name: yup.string().required("profileEditor.errors.nameRequired"),
+  // Un ancien numéro (fixe, saisi avant la règle « mobile uniquement ») laissé
+  // tel quel ne bloque pas l'enregistrement du reste du profil.
   phone: yup.string().nullable().test(
     "tunisian-phone",
     "profileEditor.errors.phoneInvalid",
-    (value) => !value?.trim() || isValidTunisianPhone(value)
+    function validPhone(value) {
+      return isPhoneEditAllowed(value, this.options.context?.initialPhone);
+    }
   ),
   university: yup.string().nullable(),
   specialty: yup.string().nullable(),
@@ -149,7 +153,7 @@ const ProfileEditor = ({
   } = useForm({
     resolver: yupResolver(studentProfileSchema),
     defaultValues,
-    context: { isRegistering },
+    context: { isRegistering, initialPhone: initialData.phone || "" },
   });
 
   const experienceFields = useFieldArray({ control, name: "experience" });

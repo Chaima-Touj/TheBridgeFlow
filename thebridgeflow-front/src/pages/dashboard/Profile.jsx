@@ -113,7 +113,10 @@ const Profile = () => {
           onSuccess={handleEditSuccess}
           onSubmit={async (data) => {
             const { name, phone, university, specialty, bio, education, experience, skills, languages, socialLinks, gender } = data;
-            await profileService.updateProfile({ name, phone, university, specialty, bio, education, experience, skills, languages, socialLinks, gender: gender || undefined });
+            const payload = { name, phone, university, specialty, bio, education, experience, skills, languages, socialLinks, gender: gender || undefined };
+            // Numéro inchangé : non renvoyé (un ancien numéro fixe serait refusé).
+            if ((phone || "").trim() === (profile?.phone || "").trim()) delete payload.phone;
+            await profileService.updateProfile(payload);
           }}
         />
       ) : (

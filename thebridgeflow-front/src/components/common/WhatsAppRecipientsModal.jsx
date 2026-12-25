@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MessageCircle } from "lucide-react";
 import Modal from "./Modal.jsx";
+import { formatWhatsAppPhone } from "../../utils/whatsappDisplay.js";
 import "./WhatsAppRecipientsModal.css";
 
 function whatsappPhone(phone) {
@@ -178,7 +179,7 @@ export default function WhatsAppRecipientsModal({ item, loadRecipients, sendReci
                         />
                         <span className="wa-recipients__student-info">
                           <strong>{recipient.name || t("whatsappAnnouncement.unnamedStudent")}</strong>
-                          <small dir="ltr">{recipient.phone}</small>
+                          <small dir="ltr">{formatWhatsAppPhone(recipient.phone)}</small>
                         </span>
                         <span className={`wa-recipients__status${recipient.eligible ? " wa-recipients__status--eligible" : ""}`}>
                           {recipient.eligible
@@ -201,7 +202,7 @@ export default function WhatsAppRecipientsModal({ item, loadRecipients, sendReci
                   <li key={recipient._id}>
                     <div>
                       <strong>{recipient.name}</strong>
-                      <small dir="ltr">{recipient.phone}</small>
+                      <small dir="ltr">{formatWhatsAppPhone(recipient.phone)}</small>
                     </div>
                     <a
                       className="wa-recipients__open"

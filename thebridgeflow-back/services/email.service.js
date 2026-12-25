@@ -160,7 +160,9 @@ const studentContactSection = ({ studentName, studentEmail, studentPhone } = {})
 
 const formatStudentPhone = (phone) => {
   const normalizedPhone = normalizeTunisianPhone(phone);
-  return normalizedPhone ? normalizedPhone.replace(/^\+216\s*/, "") : "Non renseigné";
+  if (normalizedPhone) return normalizedPhone.replace(/^\+216\s*/, "");
+  // Numéro enregistré avant la règle « mobile uniquement » : affiché tel quel.
+  return typeof phone === "string" && phone.trim() ? phone.trim() : "Non renseigné";
 };
 
 const studentInfoSection = ({ studentName, studentEmail, studentPhone } = {}) =>
@@ -605,7 +607,7 @@ const eventPublishedTemplate = (data) => ({
   }),
 });
 
-const newsPublishedTemplate = ({ recipientName, title, excerpt, url }) => {
+const newsPublishedTemplate = ({ recipientName, title, excerpt, url, unsubscribeUrl = "" }) => {
   const safeTitle = String(title || "").replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, 200);
   const summary = String(excerpt || "").trim();
   const shortSummary = summary.length > 600 ? `${summary.slice(0, 600).trimEnd()}…` : summary;
@@ -627,6 +629,8 @@ const newsPublishedTemplate = ({ recipientName, title, excerpt, url }) => {
         shortSummary ? paragraph(escapeHtml(shortSummary), { size: 14.5 }) : "",
         ctaButton("Lire l’actualité", url),
       ].join(""),
+      unsubscribeUrl,
+      unsubscribeReason: "news",
     }),
   };
 };
@@ -1242,7 +1246,9 @@ export const emailTemplates = {
   newsletterPublication: newsletterPublicationTemplate,
 };
 
-const sendEmail = async ({ to, subject, html, allowUnverified = false }) => {
+// headers : en-têtes supplémentaires (ex. List-Unsubscribe) — uniquement des
+// valeurs construites par le serveur, jamais saisies par un utilisateur.
+const sendEmail = async ({ to, subject, html, allowUnverified = false, headers }) => {
   const startedAt = Date.now();
   if (!allowUnverified) {
     try {
@@ -1278,6 +1284,7 @@ const sendEmail = async ({ to, subject, html, allowUnverified = false }) => {
       subject,
       html,
       text: htmlToPlainText(html),
+      ...(headers && Object.keys(headers).length ? { headers } : {}),
     });
     console.info("[email] Email sent successfully", {
       recipient: to,
@@ -1293,7 +1300,16 @@ const sendEmail = async ({ to, subject, html, allowUnverified = false }) => {
       errorMessage: err.message,
       durationMs: Date.now() - startedAt,
     });
-    return { success: false, error: err.message, code: err.code };
+    // command : étape SMTP refusée (« RCPT TO » = adresse refusée ; « MAIL FROM »,
+    // « DATA », AUTH… = problème global d'expéditeur, de contenu ou de compte).
+    return {
+      success: false,
+      error: err.message,
+      code: err.code,
+      responseCode: err.responseCode,
+      command: err.command,
+      response: typeof err.response === "string" ? err.response.slice(0, 500) : "",
+    };
   }
 };
 
@@ -1309,7 +1325,7 @@ const emailService = {
   sendEnrollmentRequestSent: (to, data) => sendEmail({ to, ...enrollmentRequestSentTemplate(data) }),
   sendEnrollmentRequestStatus:   (to, data) => sendEmail({ to, ...enrollmentRequestStatusTemplate(data) }),
   sendEventPublished:      (to, data) => sendEmail({ to, ...eventPublishedTemplate(data) }),
-  sendNewsPublished:       (to, data) => sendEmail({ to, ...newsPublishedTemplate(data) }),
+  sendNewsPublished:       (to, data, options = {}) => sendEmail({ to, ...newsPublishedTemplate(data), headers: options.headers }),
   sendEventRegistrationConfirmed: (to, data) => sendEmail({ to, ...eventRegistrationConfirmedTemplate(data) }),
   sendEventRegistrationReceived: (to, data) => sendEmail({ to, ...eventRegistrationReceivedTemplate(data) }),
   sendEventRegistrationCancelled: (to, data) => sendEmail({ to, ...eventRegistrationCancelledTemplate(data) }),
@@ -1328,7 +1344,7 @@ const emailService = {
   sendCeremonyResults:     (to, data) => sendEmail({ to, ...ceremonyResultsTemplate(data) }),
   sendNewsletterWelcome: (to, data) => sendEmail({ to, ...newsletterWelcomeTemplate(data) }),
   sendNewsletterAdmin: (to, data) => sendEmail({ to, ...newsletterAdminTemplate(data) }),
-  sendNewsletterPublication: (to, data) => sendEmail({ to, ...newsletterPublicationTemplate(data) }),
+  sendNewsletterPublication: (to, data, options = {}) => sendEmail({ to, ...newsletterPublicationTemplate(data), headers: options.headers }),
   sendCeremonyProjectAccepted: (to, data) => sendEmail({ to, ...ceremonyProjectDecisionTemplate({ ...data, accepted: true }) }),
   sendCeremonyProjectRejected: (to, data) => sendEmail({ to, ...ceremonyProjectDecisionTemplate({ ...data, accepted: false }) }),
 };

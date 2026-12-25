@@ -27,4 +27,7 @@ test("news duplication creates a draft without copying identity or publication m
   assert.equal("_id" in draft, false);
   assert.equal("author" in draft, false);
   assert.equal("views" in draft, false);
+  // Une copie est une nouvelle actualité : WhatsApp coché, jamais « déjà en file ».
+  assert.equal(draft.whatsappCampaignRequested, true);
+  assert.equal(draft.whatsappCampaignQueuedAt, null);
 });

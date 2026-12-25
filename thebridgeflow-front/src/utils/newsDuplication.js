@@ -16,6 +16,9 @@ export function buildNewsDuplicateDraft(article, copySuffix) {
     category: article.category || "",
     publishedAt: new Date().toISOString().slice(0, 10),
     status: "draft",
+    // Nouvelle actualité : l'envoi WhatsApp est proposé coché, comme à la création.
+    whatsappCampaignRequested: true,
+    whatsappCampaignQueuedAt: null,
     image: article.image || "",
   };
 }

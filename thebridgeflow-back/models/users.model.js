@@ -56,6 +56,16 @@ const userSchema = new mongoose.Schema(
     whatsappOptIn:       { type: Boolean, default: false },
     whatsappOptInAt:     { type: Date, default: null },
     whatsappOptOutAt:    { type: Date, default: null },
+    // Demande d'arrêt reçue sur WhatsApp (STOP, bouton…) en attente de la
+    // réponse « Oui, arrêter » / « Non, continuer » : aucune actualité n'est
+    // envoyée pendant ce temps ; sans réponse sous 24 h, l'arrêt s'applique.
+    whatsappOptOutPendingAt:     { type: Date, default: null },
+    whatsappOptOutPendingSource: { type: String, default: "" },
+    whatsappOptOutPendingWamid:  { type: String, default: "", select: false },
+    // E-mails « nouvelle actualité » : désinscription par lien (List-Unsubscribe)
+    // ou depuis les paramètres du compte.
+    newsEmailOptOut:     { type: Boolean, default: false },
+    newsEmailOptOutAt:   { type: Date, default: null },
     // Kept hidden only so the migration can remove the former manual-send preference.
     whatsappAnnouncementsOptIn: { type: Boolean, select: false },
     university:     { type: String, default: "" },
@@ -138,6 +148,12 @@ const userSchema = new mongoose.Schema(
     },
   },
   { timestamps: true }
+);
+
+// Expiration des demandes d'arrêt WhatsApp non confirmées (24 h).
+userSchema.index(
+  { whatsappOptOutPendingAt: 1 },
+  { partialFilterExpression: { whatsappOptOutPendingAt: { $type: "date" } } },
 );
 
 userSchema.pre("save", async function () {

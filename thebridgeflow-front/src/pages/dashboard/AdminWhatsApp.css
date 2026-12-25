@@ -42,3 +42,189 @@
 @media (max-width: 600px) {
   .admin-whatsapp__section { padding: 16px 12px; }
 }
+
+/* ── État de l'envoi (désactivé / suspendu / plafond 24 h) ─────────────── */
+.admin-whatsapp__alert {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--warning-bg, #fef3c7);
+  color: var(--warning-text, #92400e);
+  font-size: 0.875rem;
+}
+p.admin-whatsapp__alert { flex-direction: row; align-items: center; }
+.admin-whatsapp__alert p { display: flex; align-items: center; gap: 8px; margin: 0; }
+.admin-whatsapp__alert svg { flex: none; }
+.admin-whatsapp__alert--danger { background: #fee2e2; color: #991b1b; }
+.admin-whatsapp__alert-details { font-size: 0.8rem; overflow-wrap: anywhere; }
+.admin-whatsapp__alert .btn { align-self: flex-start; }
+.admin-whatsapp__error-inline { font-weight: 600; }
+.admin-whatsapp__usage { margin: 0; color: var(--text-muted); font-size: 0.875rem; }
+.admin-whatsapp__retry { white-space: nowrap; padding: 4px 10px; font-size: 0.8rem; }
+
+/* ── Compteurs cliquables, détail d'une campagne, consentement ─────────── */
+.admin-whatsapp__row-link { cursor: pointer; }
+.admin-whatsapp__article a { color: var(--text); font-weight: 500; text-decoration: none; }
+.admin-whatsapp__article a:hover,
+.admin-whatsapp__article a:focus-visible { color: var(--primary); text-decoration: underline; }
+.admin-whatsapp__count {
+  display: inline-block;
+  min-width: 28px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--primary);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  position: relative;
+}
+.admin-whatsapp__count::before { content: ""; position: absolute; inset: -8px -4px; }
+.admin-whatsapp__count:hover,
+.admin-whatsapp__count:focus-visible { background: var(--primary-light); text-decoration: underline; }
+.admin-whatsapp__muted { color: var(--text-muted); font-size: 0.8rem; }
+.admin-whatsapp__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+.admin-whatsapp__back:hover { color: var(--primary); }
+[dir="rtl"] .admin-whatsapp__back svg,
+[dir="rtl"] .admin-whatsapp__pager svg { transform: scaleX(-1); }
+.admin-whatsapp__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin-whatsapp__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-whatsapp__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.admin-whatsapp__chip:hover { background: var(--bg); }
+.admin-whatsapp__chip--active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+.admin-whatsapp__chip-count {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 0.75rem;
+  text-align: center;
+}
+.admin-whatsapp__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: min(100%, 280px);
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-muted);
+}
+.admin-whatsapp__search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.875rem;
+  outline: none;
+}
+.admin-whatsapp__search:focus-within { border-color: var(--primary); }
+.admin-whatsapp__link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+.admin-whatsapp__link:hover,
+.admin-whatsapp__link:focus-visible { color: var(--primary); text-decoration: underline; }
+.admin-whatsapp__error-cell,
+.admin-whatsapp__change {
+  display: table-cell;
+  min-width: 220px;
+  max-width: 380px;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+.admin-whatsapp__error-cell strong,
+.admin-whatsapp__change > span { display: block; }
+.admin-whatsapp__error-cell strong { color: var(--text); font-weight: 600; font-size: 0.85rem; }
+.admin-whatsapp__row-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.admin-whatsapp__row-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+.admin-whatsapp__reply-tag { display: inline-block; margin-inline-end: 8px; font-size: 0.75rem; }
+.admin-whatsapp__pager { display: flex; gap: 8px; }
+.admin-whatsapp__pager .af-page-nav:disabled { opacity: 0.5; cursor: not-allowed; }
+.badge-muted { background: var(--bg); color: var(--text-muted); }
+
+.admin-whatsapp__consent-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.admin-whatsapp__consent-facts dt { color: var(--text-muted); font-size: 0.75rem; }
+.admin-whatsapp__consent-facts dd { margin: 2px 0 0; color: var(--text); font-weight: 500; }
+.admin-whatsapp__subtitle { margin: 16px 0 8px; font-size: 0.9rem; color: var(--text); }
+.admin-whatsapp__history { margin: 0; padding: 0; list-style: none; border-inline-start: 2px solid var(--border); }
+.admin-whatsapp__history li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  position: relative;
+}
+.admin-whatsapp__history li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -6px;
+  top: 14px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.admin-whatsapp__history-date { color: var(--text-muted); font-size: 0.75rem; }
+.admin-whatsapp__history-action { color: var(--text); font-weight: 500; font-size: 0.875rem; }
+.admin-whatsapp__dialog { display: flex; flex-direction: column; gap: 12px; }
+.admin-whatsapp__dialog p { margin: 0; }
+.admin-whatsapp__confirm { align-items: flex-start; padding-bottom: 0; }
+.admin-whatsapp__confirm input { margin-top: 3px; }
+
+@media (max-width: 600px) {
+  .admin-whatsapp__filters { flex-direction: column; align-items: stretch; }
+  .admin-whatsapp__search { min-width: 0; }
+}
+/* Titre des fenêtres : espace entre l'icône et le texte. */
+.admin-whatsapp__modal .modal-title { display: flex; align-items: center; gap: 8px; }
+/* Arabe (RTL) : en-têtes alignés sur le début de la colonne. */
+.admin-whatsapp .af-table th { text-align: start; }
+/* Campagnes : colonnes plus serrées pour garder le bouton « Relancer » visible. */
+.admin-whatsapp__campaigns th,
+.admin-whatsapp__campaigns td { padding-inline: 10px; }
+.admin-whatsapp__campaigns th:first-child,
+.admin-whatsapp__campaigns td:first-child { min-width: 200px; }

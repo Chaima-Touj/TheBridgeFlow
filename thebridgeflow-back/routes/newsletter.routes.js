@@ -1,6 +1,11 @@
 import express from "express";
 import rateLimit from "express-rate-limit";
-import { getNewsletterSubscribers, subscribeToNewsletter, unsubscribeFromNewsletter } from "../controllers/newsletter.controller.js";
+import {
+  getNewsletterSubscribers,
+  redirectToUnsubscribePage,
+  subscribeToNewsletter,
+  unsubscribeFromNewsletter,
+} from "../controllers/newsletter.controller.js";
 import { authorize, protect } from "../middleware/auth.middleware.js";
 import { verifyRecaptcha } from "../middleware/recaptcha.middleware.js";
 
@@ -15,6 +20,7 @@ const subscribeLimiter = rateLimit({
 });
 
 router.post("/subscribe", subscribeLimiter, verifyRecaptcha, subscribeToNewsletter);
+router.get("/unsubscribe/:token", redirectToUnsubscribePage);
 router.post("/unsubscribe/:token", unsubscribeFromNewsletter);
 router.get("/admin/subscribers", protect, authorize("admin"), getNewsletterSubscribers);
 

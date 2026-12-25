@@ -1,5 +1,6 @@
 import NewsletterDelivery from "../models/newsletterDelivery.model.js";
 import NewsletterSubscriber from "../models/newsletterSubscriber.model.js";
+import User from "../models/users.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import {
   createUnsubscribeToken,
@@ -9,6 +10,12 @@ import {
   normalizeNewsletterLanguage,
 } from "../utils/newsletterToken.js";
 import { queueSubscriberEmails } from "../services/newsletter.service.js";
+import {
+  isStudentUnsubscribeToken,
+  isSubscriberUnsubscribeToken,
+  readStudentUnsubscribeToken,
+  unsubscribePageUrl,
+} from "../utils/emailUnsubscribe.js";
 
 const badRequest = (message) => {
   const error = new Error(message);
@@ -116,10 +123,45 @@ export const subscribeToNewsletter = asyncHandler(async (req, res) => {
   res.status(201).json({ message: messageFor(language, "subscribed"), alreadySubscribed: false });
 });
 
+// Étudiant (lien signé) : coupe les e-mails « nouvelle actualité » du compte ;
+// réactivables dans les paramètres. Idempotent : un second appel répond
+// « déjà utilisé ».
+async function unsubscribeStudent(token, language, res) {
+  const userId = readStudentUnsubscribeToken(token);
+  if (!userId) {
+    return res.set("Cache-Control", "no-store").json({ message: messageFor(language, "invalidToken"), unsubscribed: false });
+  }
+  const user = await User.findOneAndUpdate(
+    { _id: userId, role: "étudiant", newsEmailOptOut: { $ne: true } },
+    { $set: { newsEmailOptOut: true, newsEmailOptOutAt: new Date() } },
+    { new: true },
+  ).select("_id").lean();
+  return res.set("Cache-Control", "no-store").json({
+    message: messageFor(language, user ? "unsubscribed" : "alreadyUnsubscribed"),
+    unsubscribed: Boolean(user),
+  });
+}
+
+// GET /api/newsletter/unsubscribe/:token — messagerie qui ouvre l'URL de
+// List-Unsubscribe dans le navigateur (sans RFC 8058) : redirection vers la
+// page de confirmation, sans rien modifier (un GET reste sans effet).
+export const redirectToUnsubscribePage = (req, res) => {
+  const token = req.params.token;
+  res.set("Cache-Control", "no-store");
+  if (!isStudentUnsubscribeToken(token) && !isSubscriberUnsubscribeToken(token)) {
+    return res.status(404).json({ message: "Lien de désinscription invalide." });
+  }
+  return res.redirect(302, unsubscribePageUrl(token));
+};
+
+// POST /api/newsletter/unsubscribe/:token — page de désinscription et
+// désabonnement en un clic (RFC 8058 : corps « List-Unsubscribe=One-Click »,
+// sans langue, envoyé directement par la messagerie).
 export const unsubscribeFromNewsletter = asyncHandler(async (req, res) => {
   const token = req.params.token;
   const language = normalizeNewsletterLanguage(req.body?.language);
-  if (typeof token !== "string" || !/^[A-Za-z0-9_-]{40,50}$/.test(token)) {
+  if (isStudentUnsubscribeToken(token)) return unsubscribeStudent(token, language, res);
+  if (!isSubscriberUnsubscribeToken(token)) {
     return res.status(200).json({ message: messageFor(language, "invalidToken"), unsubscribed: false });
   }
   const subscriber = await NewsletterSubscriber.findOneAndUpdate(
