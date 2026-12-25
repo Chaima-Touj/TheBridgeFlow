@@ -35,6 +35,7 @@ export const NOTIFICATION_I18N_KEYS = Object.freeze([
   "messageNew",
   "newsletterSubscriber",
   "pfePackCallbackReminder",
+  "whatsappMessage",
 ]);
 
 function cleanParam(value) {

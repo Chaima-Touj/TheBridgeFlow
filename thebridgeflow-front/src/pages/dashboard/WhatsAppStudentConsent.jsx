@@ -1,28 +1,12 @@
 import { useEffect, useState } from "react";
-import { FiAlertTriangle, FiClock, FiRefreshCw } from "react-icons/fi";
+import { FiAlertTriangle, FiMessageCircle, FiRefreshCw } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import Modal from "../../components/common/Modal.jsx";
 import { whatsappService } from "../../services/whatsapp.service.js";
-import {
-  WHATSAPP_CONSENT_BADGES,
-  formatWhatsAppPhone,
-  whatsappConsentSourceKey,
-} from "../../utils/whatsappDisplay.js";
-
-function formatDate(value, locale) {
-  if (!value) return "—";
-  return new Date(value).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
-}
-
-export function WhatsAppConsentBadge({ status }) {
-  const { t } = useTranslation();
-  if (!status) return <span className="admin-whatsapp__muted">—</span>;
-  return (
-    <span className={`badge ${WHATSAPP_CONSENT_BADGES[status] || "badge-muted"}`}>
-      {t(`adminWhatsApp.consentStatus.${status}`)}
-    </span>
-  );
-}
+import { ConsentTimeline, LoadError, StudentSummary } from "./whatsappPanels/panelParts.jsx";
+import { conversationPath, optOutFromConsent, pendingDeadline } from "./whatsappPanels/panelUtils.js";
+import "./whatsappPanels/WhatsAppPanels.css";
 
 /**
  * Fenêtre de confirmation du réabonnement : rappelle de ne le faire que si
@@ -49,72 +33,68 @@ export function WhatsAppResubscribeDialog({ student, onClose, onDone }) {
   return (
     <Modal
       title={t("adminWhatsApp.resubscribeTitle")}
-      titleIcon={<FiRefreshCw aria-hidden="true" />}
       onClose={saving ? () => {} : onClose}
       maxWidth={480}
-      className="admin-whatsapp__modal"
+      overlayClassName="wac-modal"
       footer={(
         <>
-          <button type="button" className="btn btn-secondary" onClick={onClose} disabled={saving}>
+          <button type="button" className="wai-btn wai-btn--ghost" onClick={onClose} disabled={saving}>
             {t("adminWhatsApp.cancel")}
           </button>
-          <button type="button" className="btn btn-primary" onClick={submit} disabled={!confirmed || saving}>
+          <button type="button" className="wai-btn wai-btn--primary" onClick={submit} disabled={!confirmed || saving}>
             {saving ? t("adminWhatsApp.resubscribing") : t("adminWhatsApp.resubscribeConfirm")}
           </button>
         </>
       )}
     >
-      <div className="admin-whatsapp__dialog">
-        <p className="admin-whatsapp__alert" role="note">
-          <FiAlertTriangle aria-hidden="true" />
-          {t("adminWhatsApp.resubscribeWarning")}
-        </p>
-        <p>
-          <strong>{student.name || "—"}</strong>
-          {" · "}
-          <span dir="ltr">{formatWhatsAppPhone(student.phone)}</span>
-        </p>
-        <label className="af-checkbox-label admin-whatsapp__confirm">
-          <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />
-          {t("adminWhatsApp.resubscribeCheckbox")}
-        </label>
-        <p className="admin-whatsapp__muted">{t("adminWhatsApp.resubscribeAudit")}</p>
-        {error && <p className="admin-whatsapp__error-inline" role="alert">{error}</p>}
-      </div>
+      <StudentSummary name={student.name} phone={student.phone} status={student.status || student.consentStatus} />
+      <p className="wai-note" role="note">
+        <FiAlertTriangle aria-hidden="true" />
+        <span>{t("adminWhatsApp.resubscribeWarning")}</span>
+      </p>
+      <label className="wac-check">
+        <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />
+        <span>{t("adminWhatsApp.resubscribeCheckbox")}</span>
+      </label>
+      <p className="wai-muted">{t("adminWhatsApp.resubscribeAudit")}</p>
+      {error && <p className="wac-modal__error" role="alert">{error}</p>}
     </Modal>
   );
 }
 
-/** Statut + historique du consentement WhatsApp d'un étudiant, avec « Réabonner ». */
-export default function WhatsAppStudentConsent({ studentId, locale, onClose, onChanged }) {
+/** Abonnement WhatsApp d'un étudiant : statut, historique, conversation, « Réabonner ». */
+export default function WhatsAppStudentConsent({ studentId, language, onClose, onChanged }) {
   const { t } = useTranslation();
-  // Chargé tant que la fiche affichée n'est pas celle de cet étudiant.
-  const [state, setState] = useState({ key: "", error: "", data: null });
-  const loading = state.key !== String(studentId);
+  const [state, setState] = useState({ loading: true, error: "", data: null });
+  const [reloadToken, setReloadToken] = useState(0);
   const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
     let active = true;
     whatsappService.getStudentConsent(studentId)
-      .then(({ data }) => { if (active) setState({ key: String(studentId), error: "", data }); })
+      .then(({ data }) => { if (active) setState({ loading: false, error: "", data }); })
       .catch((requestError) => {
-        if (active) setState({ key: String(studentId), error: requestError.response?.data?.message || t("adminWhatsApp.consentLoadError"), data: null });
+        if (active) setState({ loading: false, error: requestError.response?.data?.message || t("adminWhatsApp.consentLoadError"), data: null });
       });
     return () => { active = false; };
-  }, [studentId, t]);
+  }, [studentId, reloadToken, t]);
 
   const student = state.data?.student;
-  const history = state.data?.history || [];
+  const conversationPhone = state.data?.conversationPhone;
+  const canResubscribe = Boolean(student) && student.status !== "subscribed";
 
   if (confirming && student) {
     return (
       <WhatsAppResubscribeDialog
         student={student}
-        onClose={() => setConfirming(false)}
+        onClose={() => {
+          setConfirming(false);
+          setReloadToken((value) => value + 1);
+        }}
         onDone={(data) => {
           setConfirming(false);
-          setState({ key: String(studentId), error: "", data });
-          onChanged?.(data.student);
+          setState({ loading: false, error: "", data });
+          onChanged?.(data);
         }}
       />
     );
@@ -123,52 +103,45 @@ export default function WhatsAppStudentConsent({ studentId, locale, onClose, onC
   return (
     <Modal
       title={t("adminWhatsApp.consentTitle")}
-      titleIcon={<FiClock aria-hidden="true" />}
       onClose={onClose}
-      maxWidth={560}
-      className="admin-whatsapp__modal"
-      footer={student && student.status !== "subscribed" ? (
-        <button type="button" className="btn btn-primary" onClick={() => setConfirming(true)}>
-          <FiRefreshCw aria-hidden="true" /> {t("adminWhatsApp.resubscribe")}
-        </button>
+      maxWidth={500}
+      overlayClassName="wac-modal"
+      footer={canResubscribe || conversationPhone ? (
+        <>
+          {canResubscribe && (
+            <button type="button" className="wai-btn" onClick={() => setConfirming(true)}>
+              <FiRefreshCw aria-hidden="true" />{t("adminWhatsApp.resubscribe")}
+            </button>
+          )}
+          {conversationPhone && (
+            <Link className="wai-btn wai-btn--primary" to={conversationPath(conversationPhone)}>
+              <FiMessageCircle aria-hidden="true" />{t("adminWhatsApp.panels.openConversation")}
+            </Link>
+          )}
+        </>
       ) : null}
     >
-      {loading && <div className="sd-skeleton" style={{ height: 140 }} />}
-      {!loading && state.error && <p className="admin-whatsapp__error-inline" role="alert">{state.error}</p>}
-      {student && !loading && (
-        <div className="admin-whatsapp__consent">
-          <dl className="admin-whatsapp__consent-facts">
-            <div><dt>{t("adminWhatsApp.student")}</dt><dd>{student.name || "—"}</dd></div>
-            <div><dt>{t("adminWhatsApp.phone")}</dt><dd dir="ltr">{formatWhatsAppPhone(student.phone)}</dd></div>
-            <div><dt>{t("adminWhatsApp.status")}</dt><dd><WhatsAppConsentBadge status={student.status} /></dd></div>
-            {student.status === "pending" && (
-              <div>
-                <dt>{t("adminWhatsApp.pendingUntil")}</dt>
-                <dd>{formatDate(student.pendingExpiresAt, locale)}</dd>
-              </div>
-            )}
-          </dl>
-          {student.status === "pending" && (
-            <p className="admin-whatsapp__muted">{t("adminWhatsApp.pendingExplanation")}</p>
-          )}
-          <h3 className="admin-whatsapp__subtitle">{t("adminWhatsApp.history")}</h3>
-          {history.length === 0 ? (
-            <p className="admin-whatsapp__muted">{t("adminWhatsApp.noHistory")}</p>
-          ) : (
-            <ol className="admin-whatsapp__history">
-              {history.map((event) => (
-                <li key={event._id}>
-                  <span className="admin-whatsapp__history-date">{formatDate(event.createdAt, locale)}</span>
-                  <span className="admin-whatsapp__history-action">{t(`adminWhatsApp.consentAction.${event.action}`, { defaultValue: event.action })}</span>
-                  <span className="admin-whatsapp__muted">
-                    {t(`adminWhatsApp.consentSource.${whatsappConsentSourceKey(event.source)}`)}
-                    {event.adminName ? ` — ${event.adminName}` : ""}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
+      {state.loading && (
+        <div className="wau-loading" aria-hidden="true">
+          <span className="wai-skeleton wai-skeleton-line" />
+          <span className="wai-skeleton wai-skeleton-line wai-skeleton-line--short" />
+          <span className="wai-skeleton wai-skeleton-line" />
         </div>
+      )}
+      <LoadError
+        message={state.error}
+        onRetry={() => {
+          setState({ loading: true, error: "", data: null });
+          setReloadToken((value) => value + 1);
+        }}
+      />
+      {student && (
+        <>
+          <StudentSummary name={student.name} phone={student.phone} status={student.status} />
+          {student.status === "pending" && <p className="wai-muted">{t("adminWhatsApp.pendingExplanation")}</p>}
+          <h3 className="wau-sub">{t("adminWhatsApp.history")}</h3>
+          <ConsentTimeline history={state.data.history || []} deadline={pendingDeadline(optOutFromConsent(state.data))} language={language} />
+        </>
       )}
     </Modal>
   );

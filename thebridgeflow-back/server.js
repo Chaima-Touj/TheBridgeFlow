@@ -67,6 +67,7 @@ import { migrateLegacyContactMessages } from "./services/legacyContactMigration.
 import { redactStoredPageVisitPaths } from "./services/pageVisitRedaction.service.js";
 import { isPrivateUploadPath } from "./utils/privateUploads.js";
 import { startWhatsAppWorker, startWhatsAppWebhookWorker } from "./services/whatsappCloud.service.js";
+import { backfillWhatsAppConversations } from "./services/whatsappInbox.service.js";
 import { startNewsEmailWorker } from "./services/newsEmail.service.js";
 import { logWhatsAppConfigWarnings } from "./utils/whatsappConfig.js";
 
@@ -165,6 +166,17 @@ const videoLimiter = rateLimit({
 const seoLimiter = rateLimit({
   windowMs: 5 * 60 * 1000,
   max: 20000,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// API WhatsApp de l'admin (routes réservées aux administrateurs) : la
+// messagerie interroge la liste, le fil ouvert et le badge du menu toutes les
+// 10 s (~270 requêtes / 15 min par onglet), ce qui épuiserait le quota partagé
+// de apiLimiter. Plafond dédié, indépendant du reste de l'API.
+const whatsappAdminLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 2000,
   standardHeaders: true,
   legacyHeaders: false,
 });
@@ -286,7 +298,7 @@ app.use("/api/enrollment-requests", apiLimiter, enrollmentRequestRoutes);
 app.use("/api/admin",               apiLimiter, adminRoutes);
 app.use("/api/stats",               apiLimiter, statsRoutes);
 app.use("/api/news",                apiLimiter, newsRoutes);
-app.use("/api/whatsapp",            apiLimiter, whatsappRoutes);
+app.use("/api/whatsapp",            whatsappAdminLimiter, whatsappRoutes);
 app.use("/api/track",               apiLimiter, trackRoutes);
 app.use("/api/settings",            apiLimiter, settingsRoutes);
 app.use("/api/testimonial-screenshots", apiLimiter, testimonialScreenshotRoutes);
@@ -325,6 +337,13 @@ connectDB().then(() => {
   logWhatsAppConfigWarnings();
   startWhatsAppWorker();
   startWhatsAppWebhookWorker();
+  // Messagerie admin : conversations reconstruites à partir des messages déjà
+  // reçus (une seule fois par numéro, idempotent, en arrière-plan).
+  backfillWhatsAppConversations()
+    .then((report) => {
+      if (report.created) console.log("[whatsapp-inbox] Conversations créées à partir des messages reçus :", report);
+    })
+    .catch((error) => console.error("[whatsapp-inbox] Reprise des conversations : échec", { message: error.message }));
   startEventReminderWorker();
   startPfePackCallbackWorker();
   // IndexNow : pages publiques modifiées signalées aux moteurs (production seulement).

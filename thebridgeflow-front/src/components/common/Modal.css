@@ -11,6 +11,9 @@
 }
 @keyframes modalOverlayIn { from { opacity: 0; } to { opacity: 1; } }
 
+/* Focus de repli (fenêtre sans élément focusable) : pas de contour sur la carte. */
+.modal-card:focus { outline: none; }
+
 .modal-card {
   background: var(--bg-card);
   border: 1px solid var(--border);

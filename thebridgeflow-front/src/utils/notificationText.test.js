@@ -231,3 +231,31 @@ test("relative time is translated", () => {
   assert.equal(formatNotificationTime(null, tr.en, "en"), "");
   assert.equal(formatNotificationTime("not a date", tr.en, "en"), "");
 });
+
+test("admin inbox notifications name the student, or the number when unknown", () => {
+  const known = {
+    title: "Nouveau message d'un étudiant",
+    message: "Amel Trabelsi vous a écrit.",
+    link: "/dashboard/admin/whatsapp?tab=conversations&phone=21612345678",
+    i18n: { key: "whatsappMessage", params: { name: "Amel Trabelsi", phone: "+216 12 345 678" } },
+  };
+  assert.deepEqual(show(known, "fr"), { title: known.title, message: known.message });
+  assert.deepEqual(show(known, "en"), { title: "New message from a student", message: "Amel Trabelsi wrote to you." });
+  assert.equal(show(known, "ar").title, "رسالة جديدة من طالب");
+  assert.match(show(known, "ar").message, /Amel Trabelsi/);
+  assert.equal(notificationCategory(known), "message");
+
+  const unknown = {
+    title: "Nouveau message d'un étudiant",
+    message: "+216 54 185 084 vous a écrit.",
+    i18n: { key: "whatsappMessage", params: { name: "  ", phone: "21654185084" } },
+  };
+  assert.equal(show(unknown, "fr").message, "+216 54 185 084 vous a écrit.");
+  assert.equal(show(unknown, "en").message, "+216 54 185 084 wrote to you.");
+  // Arabe : numéro isolé (LRI … PDI) pour garder « +216 » devant les chiffres.
+  assert.match(show(unknown, "ar").message, /\u2066\+216 54 185 084\u2069/);
+
+  // Sans nom ni numéro : le texte enregistré est conservé.
+  const empty = { title: "T", message: "M", i18n: { key: "whatsappMessage", params: {} } };
+  assert.equal(show(empty, "en").message, "M");
+});

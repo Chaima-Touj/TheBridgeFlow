@@ -22,6 +22,8 @@ const whatsappIncomingSchema = new mongoose.Schema({
   // son issue (pending, opted_out, kept…).
   consentHandledAt: { type: Date, default: null },
   consentOutcome: { type: String, default: "", maxlength: 40 },
+  // Message déjà inscrit dans la messagerie admin (conversation, non lus, cloche).
+  inboxRecordedAt: { type: Date, default: null },
   receivedAt: { type: Date, required: true },
 }, { timestamps: true, collection: "whatsapp_incoming" });
 

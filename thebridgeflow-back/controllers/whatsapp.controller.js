@@ -16,6 +16,7 @@ import {
   getWhatsAppStudentConsent as readWhatsAppStudentConsent,
   resubscribeWhatsAppStudentByAdmin,
 } from "../services/whatsappConsent.service.js";
+import { findStudentConversationPhone } from "../services/whatsappInbox.service.js";
 import { accentInsensitivePattern } from "../utils/accentInsensitiveRegex.js";
 import { escapeRegex } from "../utils/escapeRegex.js";
 import { estimateWhatsAppSendDays } from "../utils/whatsappConfig.js";
@@ -83,14 +84,15 @@ export const resumeWhatsAppCampaigns = asyncHandler(async (req, res) => {
 
 // POST /api/whatsapp/campaigns/:newsId/retry-failed — remet en file les
 // messages en échec avant acceptation par Meta (ex. pause corrigée tard) ;
-// `uncertain` : échecs laissés de côté car le message a peut-être été reçu.
+// `uncertain` : échecs laissés de côté car le message a peut-être été reçu ;
+// `failed` : tous les échecs qui restent.
 export const retryFailedWhatsAppCampaign = asyncHandler(async (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.newsId)) {
     throw badRequest("Identifiant d'actualité invalide.");
   }
-  const { requeued, uncertain } = await requeueFailedWhatsAppMessages(req.params.newsId);
+  const { requeued, uncertain, failed } = await requeueFailedWhatsAppMessages(req.params.newsId);
   if (requeued) void processWhatsAppJobs();
-  res.json({ requeued, uncertain });
+  res.json({ requeued, uncertain, failed });
 });
 
 /**
@@ -109,7 +111,8 @@ async function listConsentChanges() {
           action: { $last: "$action" },
           source: { $last: "$source" },
           adminName: { $last: "$adminName" },
-          stopped: { $max: { $in: ["$action", ["opt_out_requested", "opt_out"]] } },
+          // Réabonné par un admin : désinscrit avant, même si l'historique n'existait pas encore.
+          stopped: { $max: { $in: ["$action", ["opt_out_requested", "opt_out", "resubscribed"]] } },
         },
       },
       { $match: { stopped: true } },
@@ -159,7 +162,7 @@ async function listConsentChanges() {
 export const getWhatsAppDashboard = asyncHandler(async (req, res) => {
   const [articles, counts, incoming, optedOut, sending] = await Promise.all([
     News.find({ whatsappCampaignRequested: true })
-      .select("_id title publishedAt whatsappCampaignQueuedAt")
+      .select("_id title status publishedAt whatsappCampaignQueuedAt")
       .sort({ publishedAt: -1 })
       .limit(DASHBOARD_LIMIT)
       .lean(),
@@ -214,7 +217,7 @@ export const getWhatsAppCampaignMessages = asyncHandler(async (req, res) => {
   const page = positiveInteger(req.query.page, 1, 100_000);
 
   const news = await News.findOne({ _id: newsId, whatsappCampaignRequested: true })
-    .select("_id title publishedAt whatsappCampaignQueuedAt")
+    .select("_id title status publishedAt whatsappCampaignQueuedAt")
     .lean();
   if (!news) {
     const error = new Error("Campagne WhatsApp introuvable.");
@@ -301,10 +304,15 @@ export const getWhatsAppCampaignMessages = asyncHandler(async (req, res) => {
   });
 });
 
+// Fiche de consentement + numéro de la conversation à ouvrir (null s'il n'y en a pas).
+async function withConversationPhone(consent) {
+  return { ...consent, conversationPhone: await findStudentConversationPhone(consent.student) };
+}
+
 // GET /api/whatsapp/students/:id/consent — statut + historique du consentement.
 export const getWhatsAppStudentConsent = asyncHandler(async (req, res) => {
   const studentId = requireObjectId(req.params.id, "Identifiant d'étudiant invalide.");
-  res.json(await readWhatsAppStudentConsent(studentId));
+  res.json(await withConversationPhone(await readWhatsAppStudentConsent(studentId)));
 });
 
 // POST /api/whatsapp/students/:id/resubscribe — réabonnement par un admin,
@@ -314,5 +322,5 @@ export const resubscribeWhatsAppStudent = asyncHandler(async (req, res) => {
   if (req.body?.confirmStudentRequest !== true) {
     throw badRequest("Confirmez que l'étudiant a demandé à être réabonné.");
   }
-  res.json(await resubscribeWhatsAppStudentByAdmin(studentId, req.user));
+  res.json(await withConversationPhone(await resubscribeWhatsAppStudentByAdmin(studentId, req.user)));
 });

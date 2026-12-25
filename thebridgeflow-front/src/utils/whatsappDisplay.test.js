@@ -3,7 +3,6 @@ import test from "node:test";
 import {
   formatWhatsAppPhone,
   normalizeWhatsAppStatusFilter,
-  pageCount,
   whatsappConsentSourceKey,
   whatsappErrorLabelKey,
   whatsappMessageStatusKey,
@@ -45,10 +44,4 @@ test("shows a message being sent as waiting, and unknown history sources safely"
   assert.equal(whatsappMessageStatusKey("read"), "read");
   assert.equal(whatsappConsentSourceKey("timeout"), "timeout");
   assert.equal(whatsappConsentSourceKey("other"), "unknown");
-});
-
-test("counts pages", () => {
-  assert.equal(pageCount(0, 50), 1);
-  assert.equal(pageCount(50, 50), 1);
-  assert.equal(pageCount(51, 50), 2);
 });

@@ -34,7 +34,7 @@ const MENUS = {
     { to: "/dashboard/admin/formations",   Icon: FiBookOpen,      labelKey: "sidebar.admin.formations" },
     { to: "/dashboard/admin/offers",       Icon: FiBriefcase,     labelKey: "sidebar.admin.offers" },
     { to: "/dashboard/admin/news",         Icon: FiRss,           labelKey: "sidebar.admin.news" },
-    { to: "/dashboard/admin/whatsapp",     Icon: FiMessageCircle, labelKey: "sidebar.admin.whatsapp" },
+    { to: "/dashboard/admin/whatsapp",     Icon: FiMessageCircle, labelKey: "sidebar.admin.whatsapp", badgeKey: "whatsapp" },
     { to: "/dashboard/admin/newsletter",   Icon: FiUsers,         labelKey: "sidebar.admin.newsletter" },
     { to: "/dashboard/admin/events",       Icon: FiCalendar,      labelKey: "sidebar.admin.events" },
     { to: "/dashboard/admin/opendoor-inscriptions", Icon: FiCalendar, labelKey: "sidebar.admin.openDoorRegistrations" },
@@ -64,7 +64,9 @@ const COMPTE_ROUTES = {
 };
 
 /* ─── Composant principal ────────────────────────────────────────────────── */
-export default function Sidebar({ isOpen, onToggle, onNavigate, unreadNotifCount = 0 }) {
+const countBadge = (count) => (count > 0 ? (count > 99 ? "99+" : String(count)) : null);
+
+export default function Sidebar({ isOpen, onToggle, onNavigate, unreadNotifCount = 0, unreadWhatsAppCount = 0 }) {
   const { t }           = useTranslation();
   const { user, logout } = useAuth();
   const navigate         = useNavigate();
@@ -73,16 +75,10 @@ export default function Sidebar({ isOpen, onToggle, onNavigate, unreadNotifCount
   const rawItems = MENUS[role] || MENUS.étudiant;
   const compte   = COMPTE_ROUTES[role];
 
-  /* Injecte le badge de notifications réel */
+  /* Injecte les badges réels : notifications non lues, conversations WhatsApp non lues */
   const items = rawItems.map((item) => {
-    if (item.badgeKey === "notif") {
-      return {
-        ...item,
-        badgeLive: unreadNotifCount > 0
-          ? (unreadNotifCount > 99 ? "99+" : String(unreadNotifCount))
-          : null,
-      };
-    }
+    if (item.badgeKey === "notif") return { ...item, badgeLive: countBadge(unreadNotifCount) };
+    if (item.badgeKey === "whatsapp") return { ...item, badgeLive: countBadge(unreadWhatsAppCount) };
     return item;
   });
 

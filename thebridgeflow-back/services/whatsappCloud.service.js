@@ -2,11 +2,15 @@ import News from "../models/news.model.js";
 import User from "../models/users.model.js";
 import WhatsAppIncoming from "../models/whatsappIncoming.model.js";
 import WhatsAppMessage from "../models/whatsappMessage.model.js";
+import WhatsAppOutgoing from "../models/whatsappOutgoing.model.js";
 import WhatsAppRateLimit from "../models/whatsappRateLimit.model.js";
 import WhatsAppSendState from "../models/whatsappSendState.model.js";
 import WhatsAppWebhookEvent from "../models/whatsappWebhookEvent.model.js";
 import { normalizeWhatsAppPhone, storedPhoneMatcher } from "../utils/whatsappPhone.js";
 import {
+  WHATSAPP_CONSENT_MESSAGES,
+  WHATSAPP_OPT_OUT_CONFIRM_NO_ID,
+  WHATSAPP_OPT_OUT_CONFIRM_YES_ID,
   buildWhatsAppOptOutConfirmationPayload,
   buildWhatsAppTemplatePayload,
   buildWhatsAppTextPayload,
@@ -17,6 +21,13 @@ import {
   handleWhatsAppConsentReply,
   handleWhatsAppReplyStatus,
 } from "./whatsappConsent.service.js";
+import {
+  applyWhatsAppOutgoingStatus,
+  noteWhatsAppConsentOutcome,
+  recordWhatsAppAutoReply,
+  recordWhatsAppIncomingInInbox,
+  sweepInterruptedWhatsAppOutgoingIfDue,
+} from "./whatsappInbox.service.js";
 import { processWhatsAppWebhookPayload, getWebhookEventKey } from "../utils/whatsappWebhook.js";
 import {
   classifyWhatsAppError,
@@ -121,6 +132,11 @@ function clientBaseUrl() {
   return (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/+$/, "");
 }
 
+/** Lien de l'actualité envoyé dans le modèle actualite_9antra (repris dans le fil de la messagerie). */
+export function whatsappNewsUrl(newsId) {
+  return `${clientBaseUrl()}/blog/${newsId}`;
+}
+
 export function isWhatsAppCloudSendingEnabled() {
   return isWhatsAppSendConfigured();
 }
@@ -149,14 +165,15 @@ async function ensureRateLimitDocument() {
   }
 }
 
-async function acquireGraphApiSlot() {
+/** Créneau partagé de l'API Graph (débit commun à tous les envois) : à prendre avant chaque appel. */
+export async function acquireGraphApiSlot() {
   await ensureRateLimitDocument();
   while (true) {
     const now = new Date();
     const slot = await WhatsAppRateLimit.findOneAndUpdate(
       { _id: "graph-api", nextSlotAt: { $lte: now } },
       { $set: { nextSlotAt: new Date(now.getTime() + SEND_INTERVAL_MS) } },
-      { new: true },
+      { returnDocument: "after" },
     ).lean();
     if (slot) return;
 
@@ -196,7 +213,7 @@ export async function sendWhatsAppOptOutConfirmation(phone, fetchImpl = globalTh
   return postWhatsAppMessage(buildWhatsAppOptOutConfirmationPayload(phone), fetchImpl);
 }
 
-function assertWhatsAppSendConfigured() {
+export function assertWhatsAppSendConfigured() {
   const { token, phoneNumberId } = whatsappApiConfig();
   if (process.env.WA_SEND_ENABLED !== "true") {
     const error = new Error("WhatsApp sending is disabled.");
@@ -210,8 +227,41 @@ function assertWhatsAppSendConfigured() {
   }
 }
 
+/**
+ * Statut « lu » d'un message reçu (coches bleues chez l'étudiant). Meta
+ * répond { success: true }, sans wamid. Le créneau Graph est pris ici.
+ */
+export async function sendWhatsAppReadReceipt(wamid, fetchImpl = globalThis.fetch) {
+  assertWhatsAppSendConfigured();
+  if (typeof wamid !== "string" || !wamid) throw invalidRequestError(new TypeError("A message ID is required."));
+  await acquireGraphApiSlot();
+  const { result } = await callWhatsAppMessagesApi(
+    { messaging_product: "whatsapp", status: "read", message_id: wamid },
+    fetchImpl,
+  );
+  if (result.success === false) {
+    const error = new Error("WhatsApp Cloud API did not accept the read receipt.");
+    error.code = "READ_RECEIPT_REJECTED";
+    throw error;
+  }
+  return true;
+}
+
 /** Envoie un message à l'API Cloud ; renvoie son wamid. */
-async function postWhatsAppMessage(payload, fetchImpl = globalThis.fetch) {
+export async function postWhatsAppMessage(payload, fetchImpl = globalThis.fetch) {
+  const { httpStatus, result } = await callWhatsAppMessagesApi(payload, fetchImpl);
+  const wamid = result.messages?.[0]?.id;
+  if (typeof wamid !== "string" || !wamid) {
+    const error = new Error("WhatsApp Cloud API response did not contain a message ID.");
+    error.statusCode = httpStatus;
+    error.code = "WHATSAPP_MESSAGE_ID_MISSING";
+    throw error;
+  }
+  return wamid;
+}
+
+/** POST /<phoneNumberId>/messages ; renvoie le corps JSON de la réponse (erreur levée sinon). */
+async function callWhatsAppMessagesApi(payload, fetchImpl = globalThis.fetch) {
   const { token, phoneNumberId, apiVersion } = whatsappApiConfig();
   if (process.env.WA_SEND_ENABLED !== "true") {
     const error = new Error("WhatsApp sending is disabled.");
@@ -267,14 +317,7 @@ async function postWhatsAppMessage(payload, fetchImpl = globalThis.fetch) {
     error.whatsapp = details;
     throw error;
   }
-  const wamid = result.messages?.[0]?.id;
-  if (typeof wamid !== "string" || !wamid) {
-    const error = new Error("WhatsApp Cloud API response did not contain a message ID.");
-    error.statusCode = response.status;
-    error.code = "WHATSAPP_MESSAGE_ID_MISSING";
-    throw error;
-  }
-  return wamid;
+  return { httpStatus: response.status, result: result && typeof result === "object" ? result : {} };
 }
 
 /* ── Pause globale ──────────────────────────────────────────────────────── */
@@ -361,27 +404,38 @@ export async function resumeWhatsAppSending({ reason = "admin" } = {}) {
 
 /* ── Plafond glissant de 24 h (destinataires distincts) ─────────────────── */
 
+// Destinataires contactés à l'initiative de 9antra dans les 24 dernières
+// heures : actualités et modèles envoyés depuis la messagerie (les réponses
+// libres dans la fenêtre de 24 h et les réponses automatiques n'en font pas partie).
 async function recentRecipientPhones(now) {
   const since = new Date(now.getTime() - DAILY_WINDOW_MS);
-  return WhatsAppMessage.distinct("recipientPhone", {
-    $or: [
-      { sentAt: { $gte: since } },
-      // Messages envoyés avant l'ajout de sentAt : updatedAt est une borne prudente.
-      { sentAt: null, wamid: { $type: "string" }, updatedAt: { $gte: since } },
-    ],
-  });
+  const [newsPhones, templatePhones] = await Promise.all([
+    WhatsAppMessage.distinct("recipientPhone", {
+      $or: [
+        { sentAt: { $gte: since } },
+        // Messages envoyés avant l'ajout de sentAt : updatedAt est une borne prudente.
+        { sentAt: null, wamid: { $type: "string" }, updatedAt: { $gte: since } },
+      ],
+    }),
+    WhatsAppOutgoing.distinct("phone", { kind: "template", sentAt: { $gte: since } }),
+  ]);
+  return [...new Set([...newsPhones, ...templatePhones])];
 }
 
-async function loadDailyCapacity(now = new Date()) {
+export async function loadDailyCapacity(now = new Date()) {
   const dailyLimit = whatsappDailyLimit();
   const phones = new Set(await recentRecipientPhones(now));
   let nextSlotAt = null;
   if (phones.size >= dailyLimit) {
-    const oldest = await WhatsAppMessage.findOne({ sentAt: { $gte: new Date(now.getTime() - DAILY_WINDOW_MS) } })
-      .sort({ sentAt: 1 })
-      .select("sentAt")
-      .lean();
-    nextSlotAt = oldest?.sentAt ? new Date(oldest.sentAt.getTime() + DAILY_WINDOW_MS) : null;
+    const since = new Date(now.getTime() - DAILY_WINDOW_MS);
+    const [oldestNews, oldestTemplate] = await Promise.all([
+      WhatsAppMessage.findOne({ sentAt: { $gte: since } }).sort({ sentAt: 1 }).select("sentAt").lean(),
+      WhatsAppOutgoing.findOne({ kind: "template", sentAt: { $gte: since } }).sort({ sentAt: 1 }).select("sentAt").lean(),
+    ]);
+    const oldest = [oldestNews?.sentAt, oldestTemplate?.sentAt]
+      .filter((date) => date instanceof Date)
+      .sort((a, b) => a - b)[0];
+    nextSlotAt = oldest ? new Date(oldest.getTime() + DAILY_WINDOW_MS) : null;
   }
   return { dailyLimit, phones, remaining: Math.max(0, dailyLimit - phones.size), nextSlotAt };
 }
@@ -687,7 +741,7 @@ async function deliverMessage(message, capacity) {
     wamid = await sendWhatsAppTemplate({
       phone,
       title: news.title,
-      url: `${clientBaseUrl()}/blog/${news._id}`,
+      url: whatsappNewsUrl(news._id),
     });
   } catch (error) {
     const info = describeSendError(error);
@@ -776,9 +830,13 @@ export async function requeueFailedWhatsAppMessages(newsId) {
       $unset: { claimedAt: 1, sendStartedAt: 1 },
     },
   );
-  const uncertain = await WhatsAppMessage.countDocuments(failedWithoutWamid);
+  // Échecs restants : incertains, puis tous (avec ceux refusés par Meta après l'envoi).
+  const [uncertain, failed] = await Promise.all([
+    WhatsAppMessage.countDocuments(failedWithoutWamid),
+    WhatsAppMessage.countDocuments({ news: newsId, status: "failed" }),
+  ]);
   capRecheckAt = 0;
-  return { requeued: result.modifiedCount || 0, uncertain };
+  return { requeued: result.modifiedCount || 0, uncertain, failed };
 }
 
 // Même erreur terminale sur TERMINAL_STREAK_LIMIT envois de suite : pause.
@@ -818,6 +876,7 @@ async function processWhatsAppMessages() {
     await flushAcceptedSends();
     await flushRefusedSends();
     await expirePendingOptOutsIfDue();
+    await sweepInterruptedRepliesIfDue();
     await queueEligibleCampaigns();
     if (!isWhatsAppSendConfigured()) return;
     const now = new Date();
@@ -862,11 +921,22 @@ async function processWhatsAppMessages() {
 // Retrouve le compte quel que soit le format enregistré (« +216 22 345 678 »,
 // « 22345678 », « 216-22-345-678 »…) : les anciens comptes ont gardé le
 // numéro tel qu'il a été saisi.
-function phoneLookup(phone) {
+export function phoneLookup(phone) {
   return {
     role: "étudiant",
     phone: storedPhoneMatcher(phone) || { $in: [] },
   };
+}
+
+// Réponses de la messagerie restées « en cours d'envoi » (arrêt du processus
+// pendant l'appel à Meta) : une fois par minute, sans bloquer les envois.
+async function sweepInterruptedRepliesIfDue(now = new Date()) {
+  try {
+    const swept = await sweepInterruptedWhatsAppOutgoingIfDue(now);
+    if (swept) console.warn(`[whatsapp] ${swept} réponse(s) de la messagerie interrompue(s) pendant l'envoi : marquée(s) en échec (peut-être reçue(s)), jamais renvoyée(s).`);
+  } catch (error) {
+    logFailure("sweep-inbox-replies", error);
+  }
 }
 
 // Demandes d'arrêt restées 24 h sans réponse : désinscription (une fois par minute).
@@ -896,8 +966,12 @@ async function applyMessageStatus(update) {
       .select("_id status statusUpdatedAt")
       .lean();
     if (!current) {
-      // Statut d'une réponse de session (confirmation de désinscription…).
-      if (await handleWhatsAppReplyStatus(update)) return;
+      // Message de la messagerie (réponse d'un admin, modèle, réponse
+      // automatique) et / ou réponse de session du parcours de désinscription
+      // (question Oui / Non non remise → arrêt appliqué) : les deux sont traités.
+      const outgoing = await applyWhatsAppOutgoingStatus(update);
+      const sessionReply = await handleWhatsAppReplyStatus(update);
+      if (outgoing || sessionReply) return;
       const error = new Error("Message status arrived before its wamid was stored.");
       error.code = "WHATSAPP_WAMID_NOT_FOUND";
       throw error;
@@ -932,9 +1006,20 @@ async function applyMessageStatus(update) {
   }
 }
 
+// Étudiants enregistrés avec ce numéro (le plus ancien compte d'abord).
+const PHONE_MATCH_LIMIT = 50;
+
+export function findStudentsForWhatsAppPhone(phone) {
+  return User.find(phoneLookup(phone))
+    .select("_id name")
+    .sort({ _id: 1 })
+    .limit(PHONE_MATCH_LIMIT)
+    .lean();
+}
+
 async function storeIncomingMessage(message) {
-  const student = await User.findOne(phoneLookup(message.phone)).select("_id").lean();
-  await WhatsAppIncoming.updateOne(
+  const students = await findStudentsForWhatsAppPhone(message.phone);
+  const result = await WhatsAppIncoming.updateOne(
     { wamid: message.wamid },
     {
       $setOnInsert: {
@@ -945,23 +1030,53 @@ async function storeIncomingMessage(message) {
         receivedAt: message.receivedAt,
         optOut: message.optOut === true,
         consentReply: message.consentReply || null,
-        student: student?._id || null,
+        student: students[0]?._id || null,
       },
     },
     { upsert: true },
   );
+  return result;
 }
 
+// Réponses automatiques du parcours de désinscription : enregistrées dans la
+// messagerie après un envoi réussi (sans jamais bloquer le parcours).
 const consentSenders = {
-  sendText: (phone, body) => sendWhatsAppText(phone, body),
-  sendOptOutConfirmation: (phone) => sendWhatsAppOptOutConfirmation(phone),
+  sendText: async (phone, body) => {
+    const wamid = await sendWhatsAppText(phone, body);
+    await recordWhatsAppAutoReply({ phone, text: body, wamid });
+    return wamid;
+  },
+  sendOptOutConfirmation: async (phone) => {
+    const wamid = await sendWhatsAppOptOutConfirmation(phone);
+    await recordWhatsAppAutoReply({
+      phone,
+      text: WHATSAPP_CONSENT_MESSAGES.question,
+      buttons: [
+        { id: WHATSAPP_OPT_OUT_CONFIRM_YES_ID, title: WHATSAPP_CONSENT_MESSAGES.yesTitle },
+        { id: WHATSAPP_OPT_OUT_CONFIRM_NO_ID, title: WHATSAPP_CONSENT_MESSAGES.noTitle },
+      ],
+      wamid,
+    });
+    return wamid;
+  },
 };
 
 async function processWebhookEvent(event) {
   await processWhatsAppWebhookPayload(event.payload, {
     updateStatus: applyMessageStatus,
     recordIncoming: storeIncomingMessage,
-    consentReply: (message) => handleWhatsAppConsentReply(message, consentSenders),
+    consentReply: async (message) => {
+      const result = await handleWhatsAppConsentReply(message, consentSenders);
+      // STOP d'un numéro sans étudiant : plus aucun modèle vers ce numéro.
+      await noteWhatsAppConsentOutcome(message, result?.outcome);
+      return result;
+    },
+    // Messagerie admin (conversation, non lus, cloche), après le consentement :
+    // son issue décide du compteur. Idempotent par wamid ; un échec fait
+    // rejouer l'événement sans refaire le parcours de consentement.
+    afterIncoming: async (message) => recordWhatsAppIncomingInInbox(message, {
+      students: await findStudentsForWhatsAppPhone(message.phone),
+    }),
   });
 }
 

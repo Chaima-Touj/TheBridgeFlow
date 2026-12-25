@@ -147,6 +147,7 @@ export async function processWhatsAppWebhookPayload(payload, handlers) {
   for (const message of updates.incoming) {
     await handlers.recordIncoming(message);
     if (message.consentReply && handlers.consentReply) await handlers.consentReply(message);
+    if (handlers.afterIncoming) await handlers.afterIncoming(message);
   }
   return updates;
 }

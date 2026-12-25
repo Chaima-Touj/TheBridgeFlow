@@ -13,6 +13,8 @@
 // Les modèles ci-dessous sont des données (texte français écrit par le
 // backend), pas des libellés d'interface.
 
+import { formatWhatsAppPhone } from "./whatsappDisplay.js";
+
 const ITEMS = "notifications.items";
 const LOCALES = { fr: "fr-FR", en: "en-GB", ar: "ar-TN" };
 
@@ -227,6 +229,18 @@ function renderResolved(resolved, stored, t, language) {
     };
   }
 
+  if (key === "whatsappMessage") {
+    // Numéro inconnu : le message cite le numéro à la place du nom. En arabe,
+    // le numéro est isolé (LRI … PDI) pour garder « +216 » devant les chiffres.
+    const phone = params.phone ? formatWhatsAppPhone(params.phone) : "";
+    const shownPhone = phone && baseLang(language) === "ar" ? `\u2066${phone}\u2069` : phone;
+    const values = { ...params, name: String(params.name || "").trim() || shownPhone };
+    return {
+      title: tr(`${base}.title`, values, stored.title),
+      message: values.name ? tr(`${base}.message`, values, stored.message) : stored.message,
+    };
+  }
+
   if (key === "applicationStatus") {
     const variant = APPLICATION_STATUS[params.status];
     return {
@@ -280,6 +294,7 @@ const CATEGORY_BY_KEY = {
   interviewStatus: "interview",
   messageNew: "message",
   contactMessageNew: "message",
+  whatsappMessage: "message",
   enrollmentRequestAccepted: "award",
   ceremonyWinner: "award",
   applicationSent: "application",

@@ -28,21 +28,6 @@ export function whatsappMessageStatusKey(status) {
   return ["pending", "sent", "delivered", "read", "failed", "skipped"].includes(status) ? status : "pending";
 }
 
-export const WHATSAPP_STATUS_BADGES = {
-  pending: "badge-warning",
-  sent: "badge-primary",
-  delivered: "badge-primary",
-  read: "badge-success",
-  failed: "badge-danger",
-  skipped: "badge-muted",
-};
-
-export const WHATSAPP_CONSENT_BADGES = {
-  subscribed: "badge-success",
-  pending: "badge-warning",
-  unsubscribed: "badge-danger",
-};
-
 const ERROR_LABELS = {
   131026: "notOnWhatsApp",
   131049: "marketingLimit",
@@ -121,10 +106,4 @@ export const WHATSAPP_CONSENT_SOURCES = [
 
 export function whatsappConsentSourceKey(source) {
   return WHATSAPP_CONSENT_SOURCES.includes(source) ? source : "unknown";
-}
-
-/** Nombre de pages (au moins 1). */
-export function pageCount(total, limit) {
-  const size = Math.max(1, Number(limit) || 1);
-  return Math.max(1, Math.ceil((Number(total) || 0) / size));
 }

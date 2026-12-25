@@ -2,12 +2,20 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import Sidebar from "./Sidebar.jsx";
 import Topbar from "./Topbar.jsx";
 import { notificationsService } from "../../services/notifications.service.js";
+import { whatsappService } from "../../services/whatsapp.service.js";
 import { DASHBOARD_MOBILE_BREAKPOINT } from "../../constants/breakpoints.js";
 import { useAuth } from "../../context/AuthContext.jsx";
+import useWhatsAppUnread, { setWhatsAppUnread } from "../../hooks/useWhatsAppUnread.js";
+import { startVisiblePolling } from "../../utils/visiblePolling.js";
 import "./DashboardLayout.css";
+
+// Badge « WhatsApp » du menu admin : conversations non lues, toutes les 10 s.
+const WHATSAPP_UNREAD_POLL_MS = 10_000;
 
 export default function DashboardLayout({ children, title, subtitle }) {
   const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
+  const unreadWhatsAppCount = useWhatsAppUnread();
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     // On mobile/tablet the sidebar renders as an off-canvas drawer (see
     // Sidebar.css ≤900px, kept in sync with DASHBOARD_MOBILE_BREAKPOINT), not
@@ -36,6 +44,29 @@ export default function DashboardLayout({ children, title, subtitle }) {
   }, [loadNotifications]);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
+
+  // Admins uniquement, en pause quand l'onglet est en arrière-plan (rafraîchi
+  // dès le retour). Un 404 (serveur pas encore à jour) arrête le compteur.
+  useEffect(() => {
+    if (!isAdmin) return undefined;
+    let active = true;
+    let stop = null;
+    const load = () => {
+      whatsappService.getUnreadCount()
+        .then(({ data }) => { if (active) setWhatsAppUnread(data?.unreadConversations); })
+        .catch((error) => {
+          if (active && error?.response?.status === 404) {
+            active = false;
+            stop?.();
+          }
+        });
+    };
+    stop = startVisiblePolling(load, WHATSAPP_UNREAD_POLL_MS, { immediate: true });
+    return () => {
+      active = false;
+      stop();
+    };
+  }, [isAdmin]);
 
   // Force the drawer closed the moment the viewport is *live-resized* down
   // into the mobile range (e.g. dragging DevTools' Responsive-mode handle,
@@ -105,6 +136,7 @@ export default function DashboardLayout({ children, title, subtitle }) {
         onToggle={handleToggleSidebar}
         onNavigate={handleSidebarNavigate}
         unreadNotifCount={unreadCount}
+        unreadWhatsAppCount={isAdmin ? unreadWhatsAppCount : 0}
       />
 
       <div className="dl-main">

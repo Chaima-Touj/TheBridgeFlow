@@ -80,6 +80,25 @@ test("processes statuses and incoming opt-out replies idempotently through handl
   assert.equal(isWhatsAppOptOutReply("Bonjour"), false);
 });
 
+test("afterIncoming runs for every message after the consent handler, and its failure stops the event (retried)", async () => {
+  const calls = [];
+  const handlers = {
+    updateStatus: async () => {},
+    recordIncoming: async (message) => calls.push(["incoming", message.wamid]),
+    consentReply: async (message) => calls.push(["consent", message.wamid]),
+    afterIncoming: async (message) => calls.push(["inbox", message.wamid]),
+  };
+  await processWhatsAppWebhookPayload(webhookPayload, handlers);
+  assert.deepEqual(calls, [
+    ["incoming", "wamid.in-1"], ["consent", "wamid.in-1"], ["inbox", "wamid.in-1"],
+    ["incoming", "wamid.in-2"], ["consent", "wamid.in-2"], ["inbox", "wamid.in-2"],
+  ]);
+  await assert.rejects(
+    processWhatsAppWebhookPayload(webhookPayload, { ...handlers, afterIncoming: async () => { throw new Error("db down"); } }),
+    /db down/,
+  );
+});
+
 test("treats the template quick-reply button as an opt-out from its text or its payload", () => {
   const payload = (button) => ({
     entry: [{ changes: [{ value: { messages: [{

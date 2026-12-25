@@ -31,5 +31,7 @@ whatsappMessageSchema.index(
 );
 whatsappMessageSchema.index({ status: 1, nextAttemptAt: 1 });
 whatsappMessageSchema.index({ sentAt: 1 }, { partialFilterExpression: { sentAt: { $type: "date" } } });
+// Fil d'une conversation de la messagerie : actualités reçues par ce numéro.
+whatsappMessageSchema.index({ recipientPhone: 1, sentAt: -1 });
 
 export default mongoose.model("WhatsAppMessage", whatsappMessageSchema);
