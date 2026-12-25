@@ -1,10 +1,10 @@
 .cpd-main {
   max-width: 820px;
   margin: 0 auto;
-  /* +64px de compensation pour la navbar fixe (voir .fp-hero, même valeur) —
+  /* Compense la navbar fixe (voir .fp-hero) —
      sans ça le lien "Retour aux projets" est masqué sous .lp-nav en haut de
      page. */
-  padding: calc(2.5rem + 64px) 1.5rem 5rem;
+  padding: calc(var(--public-nav-h) + 2rem) 1.5rem 5rem;
 }
 
 .cpd-back {

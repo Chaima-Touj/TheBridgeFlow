@@ -3,6 +3,10 @@
    Formations + pages de détail). Consolidée depuis les copies dupliquées
    précédemment présentes dans LandingPage.css / OffersPage.css /
    PublicOfferDetail.css / FormationsPage.css / FormationDetail.css.
+
+   Toujours collée en haut et aux bords de la page. Deux présentations :
+   72px avec menu hamburger (règles de base ci-dessous) et, dès que les liens
+   tiennent sur une ligne, 96px avec le menu (« Nav levels », plus bas).
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .lp-nav {
@@ -44,16 +48,11 @@
 }
 .lp-accent { color: var(--primary); }
 
+/* Occupe toute la place entre le logo et les actions. */
 .lp-nav__links {
   display: flex;
-  align-items: center;
-  gap: 0.125rem;
   flex: 1;
-  justify-content: center;
-}
-.lp-nav__inner .anb-pill {
-  width: max-content;
-  justify-content: center;
+  min-width: 0;
 }
 
 .lp-nav__actions {
@@ -62,6 +61,13 @@
   gap: 0.5rem;
   flex-shrink: 0;
 }
+
+.lp-nav a:focus-visible,
+.lp-nav button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.lp-nav__inner .lp-nav__logo:focus-visible { border-radius: var(--radius-sm); }
 
 .lp-theme-btn {
   padding: 0.3rem;
@@ -85,6 +91,10 @@
    (padding/font-size de .lp-btn-sm jamais appliqués, y compris avant ce
    correctif de resserrement — bug préexistant découvert en mesurant). */
 .btn.lp-btn-sm { padding: 0.3rem 0.4rem; font-size: 0.72rem; gap: 0.25rem; }
+
+/* L'icône ne remplace le texte qu'aux niveaux « tight » et « minimal ». */
+.lp-signin__icon { display: none; }
+[dir="rtl"] .lp-signin__icon { transform: scaleX(-1); }
 
 .lp-user-menu-wrapper {
   position: relative;
@@ -125,6 +135,14 @@
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
   z-index: 1001;
 }
+/* Dans la barre : aligné sur l'avatar des deux côtés (à droite en français,
+   à gauche en arabe, où il sortait de l'écran). */
+.lp-nav__inner .lp-user-dropdown {
+  right: auto;
+  inset-inline-end: 0;
+}
+.lp-nav__inner .lp-user-dropdown a,
+.lp-nav__inner .lp-user-dropdown button { text-align: start; }
 .lp-user-dropdown__identity {
   display: flex;
   flex-direction: column;
@@ -236,19 +254,61 @@
   margin-top: 0.65rem;
 }
 
-/* ─── Nav levels (content-based, not fixed breakpoints) ───────────────────
-   useAdaptiveNav() measures the real available width of .lp-nav__inner
-   against the natural (unwrapped) width of one off-screen probe clone per
-   level — "full" (icons), "compact" (no icons, tighter), "tight" (compact
-   with smaller text, logo and gaps) — and picks the richest level that
-   fits; .lp-nav--collapsed (hamburger) when none does. Each switch
-   therefore happens exactly when a layout stops fitting, regardless of
-   viewport pixel width (translation length, RTL, browser zoom, Windows
-   display scaling, the 1500px row cap on large screens...). Every level
-   rule targets BOTH the real row (scoped through .lp-nav--<level>
-   .lp-nav__inner) and its own probe (.lp-nav__probe--<level>): the probes
-   are siblings of .lp-nav__inner, not descendants, so they never get caught
-   by the real row's level class and corrupt the next measurement. */
+/* ─── Nav levels ──────────────────────────────────────────────────────────
+   As soon as the links fit on one line, the bar shows the menu.
+   useAdaptiveNav() compares the width of the bar with the natural
+   (unwrapped) width of one off-screen probe clone per level and picks the
+   richest level that fits, among those allowed for the viewport:
+     large    from 1536px — the reference mockup
+     medium   from 1280px
+     small    below, or when "medium" is too wide (long labels: French)
+     tight    small + "sign in" reduced to its icon
+     minimal  tight + logo reduced to its icon
+   and .lp-nav--collapsed (hamburger) when none does: a link is never clipped
+   nor wrapped, whatever the translation length, the browser zoom or the
+   Windows display scaling. A level only sets variables, on BOTH the real bar
+   (.lp-nav--<level>) and its own probe (.lp-nav__probe--<level>, a descendant
+   of the bar: it must set every variable again so as not to inherit the
+   current level and corrupt the next measurement). */
+.lp-nav--large,
+.lp-nav__probe--large {
+  --nav-gap: 24px;
+  --nav-pad: 28px;
+  --nav-font: 16px;
+  --nav-link-pad: 10px 12px;
+  --nav-active-pad: 10px 28px;
+}
+.lp-nav--medium,
+.lp-nav__probe--medium {
+  --nav-gap: 16px;
+  --nav-pad: 28px;
+  --nav-font: 15px;
+  --nav-link-pad: 10px 10px;
+  --nav-active-pad: 10px 20px;
+}
+.lp-nav--small,
+.lp-nav__probe--small {
+  --nav-gap: 12px;
+  --nav-pad: 16px;
+  --nav-font: 14px;
+  --nav-link-pad: 8px 8px;
+  --nav-active-pad: 8px 16px;
+}
+
+/* Hauteur : à garder égale à --public-nav-h (index.css). */
+.lp-nav:not(.lp-nav--collapsed) { box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08); }
+[data-theme="dark"] .lp-nav:not(.lp-nav--collapsed) { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
+.lp-nav:not(.lp-nav--collapsed) .lp-nav__inner {
+  /* Au-delà de la maquette (1920px), le contenu reste centré. */
+  max-width: 1920px;
+  height: 96px;
+  padding: 0 var(--nav-pad);
+  gap: var(--nav-gap);
+}
+.lp-nav:not(.lp-nav--collapsed) .lp-nav__inner .lp-nav__actions,
+.lp-nav__probe .lp-nav__actions { gap: 10px; }
+
+/* Même rangée que .lp-nav__inner ci-dessus, à sa largeur naturelle. */
 .lp-nav__probe {
   position: absolute;
   visibility: hidden;
@@ -258,28 +318,16 @@
   width: max-content;
   display: flex;
   align-items: center;
-  /* Must equal .lp-nav__inner's gap, or the "full" probe measures a
-     different row than the one actually rendered. Declared before the level
-     rules below so that their (equally specific) gaps win. */
-  gap: 0.8rem;
+  padding: 0 var(--nav-pad);
+  gap: var(--nav-gap);
 }
-.lp-nav__probe .lp-nav__links { display: flex; }
 
-.lp-nav--compact .lp-nav__inner,
-.lp-nav__probe--compact { gap: 0.5rem; }
-
-.lp-nav--tight .lp-nav__inner,
-.lp-nav__probe--tight { gap: 0.35rem; }
-.lp-nav--tight .lp-nav__inner .lp-nav__logo,
-.lp-nav__probe--tight .lp-nav__logo { gap: 0.25rem; font-size: 1.05rem; }
-.lp-nav--tight .lp-nav__inner .lp-nav__logo-icon,
-.lp-nav__probe--tight .lp-nav__logo-icon { width: 40px; height: 40px; }
-.lp-nav--tight .lp-nav__inner .lp-nav__actions,
-.lp-nav__probe--tight .lp-nav__actions { gap: 0.35rem; }
-
-/* "minimal" = "tight" (both classes are set) + the name next to the logo
-   hidden on screen — same technique as .sr-only, so the logo link keeps its
-   accessible name for screen readers. */
+/* Textes masqués à l'écran — même technique que .sr-only — pour que les
+   liens gardent leur nom accessible. */
+.lp-nav--tight .lp-nav__inner .lp-signin__icon,
+.lp-nav__probe--tight .lp-signin__icon { display: block; }
+.lp-nav--tight .lp-nav__inner .lp-signin__label,
+.lp-nav__probe--tight .lp-signin__label,
 .lp-nav--minimal .lp-nav__inner .lp-nav__brand,
 .lp-nav__probe--minimal .lp-nav__brand {
   position: absolute;

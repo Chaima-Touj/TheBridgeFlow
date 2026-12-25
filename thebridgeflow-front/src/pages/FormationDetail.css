@@ -14,7 +14,7 @@
    1. HERO
 ═══════════════════════════════════════════════════════════════════════════ */
 .fd-hero {
-  padding-top: 72px;
+  padding-top: var(--public-nav-h);
   background: linear-gradient(140deg, #0f172a 0%, #1e3a5f 45%, #1a1040 100%);
   color: #f1f5f9;
   position: relative;
@@ -143,7 +143,7 @@
   gap: 1.1rem;
   color: var(--text);
   position: sticky;
-  top: 80px;
+  top: calc(var(--public-nav-h) + 8px);
 }
 
 .fd-price-icon {
@@ -395,7 +395,7 @@
   align-items: start;
 }
 .fd-body__left  { display: flex; flex-direction: column; gap: 2.5rem; min-width: 0; }
-.fd-body__right { display: flex; flex-direction: column; gap: 1.25rem; position: sticky; top: 80px; min-width: 0; }
+.fd-body__right { display: flex; flex-direction: column; gap: 1.25rem; position: sticky; top: calc(var(--public-nav-h) + 8px); min-width: 0; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    SECTIONS

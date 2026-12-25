@@ -1,16 +1,20 @@
+import { BREAKPOINTS } from "../constants/breakpoints.js";
+
 /**
  * Les niveaux de la barre de navigation publique, du plus large au plus
- * étroit :
- *  - "full"      : liens avec icônes, espacement normal
- *  - "compact"   : liens sans icônes, espacement resserré
- *  - "tight"     : comme compact, avec texte, logo et espacements réduits
- *  - "minimal"   : comme tight, logo réduit à l'icône (nom masqué à l'écran,
- *                  toujours lu par les lecteurs d'écran)
+ * étroit (tailles et espacements : voir SiteNavbar.css) :
+ *  - "large"     : la maquette de référence, à partir de 1536px
+ *  - "medium"    : resserré, à partir de 1280px
+ *  - "small"     : en dessous de 1280px, ou quand "medium" ne tient pas
+ *  - "tight"     : comme small, « Se connecter » réduit à son icône
+ *  - "minimal"   : comme tight, logo réduit à l'icône (noms masqués à
+ *                  l'écran, toujours lus par les lecteurs d'écran)
  *  - "collapsed" : liens masqués, menu hamburger
  */
 export const NAV_MODES = Object.freeze({
-  FULL: "full",
-  COMPACT: "compact",
+  LARGE: "large",
+  MEDIUM: "medium",
+  SMALL: "small",
   TIGHT: "tight",
   MINIMAL: "minimal",
   COLLAPSED: "collapsed",
@@ -21,21 +25,34 @@ export const NAV_MODES = Object.freeze({
  * "collapsed" n'en fait pas partie : c'est le repli quand aucun ne tient.
  */
 export const NAV_MEASURED_LEVELS = Object.freeze([
-  NAV_MODES.FULL,
-  NAV_MODES.COMPACT,
+  NAV_MODES.LARGE,
+  NAV_MODES.MEDIUM,
+  NAV_MODES.SMALL,
   NAV_MODES.TIGHT,
   NAV_MODES.MINIMAL,
 ]);
 
+/** Largeur de fenêtre à partir de laquelle un niveau est autorisé. */
+export const NAV_MIN_VIEWPORT = Object.freeze({
+  [NAV_MODES.LARGE]: BREAKPOINTS.wideXl,
+  [NAV_MODES.MEDIUM]: BREAKPOINTS.wide,
+});
+
 /**
- * Choisit le niveau le plus riche qui tient dans la largeur disponible.
+ * Choisit le niveau le plus riche autorisé pour cette fenêtre et qui tient
+ * dans la largeur disponible : un lien n'est donc jamais coupé ni renvoyé à
+ * la ligne, le menu hamburger prend le relais avant.
  *
- * @param {number} available largeur utilisable par le contenu de la rangée
- * @param {number[]} widths   largeur naturelle de la rangée pour chaque
+ * @param {number} available largeur disponible pour la rangée, marges
+ *   intérieures comprises
+ * @param {number[]} widths  largeur naturelle de la rangée pour chaque
  *   niveau de NAV_MEASURED_LEVELS, dans le même ordre
- * @returns {"full" | "compact" | "tight" | "minimal" | "collapsed"}
+ * @param {number} viewport  largeur de la fenêtre
+ * @returns {"large" | "medium" | "small" | "tight" | "minimal" | "collapsed"}
  */
-export function pickNavMode(available, widths) {
-  const index = widths.findIndex((width) => width <= available);
-  return index === -1 ? NAV_MODES.COLLAPSED : NAV_MEASURED_LEVELS[index];
+export function pickNavMode(available, widths, viewport) {
+  const mode = NAV_MEASURED_LEVELS.find(
+    (level, i) => viewport >= (NAV_MIN_VIEWPORT[level] ?? 0) && widths[i] <= available
+  );
+  return mode ?? NAV_MODES.COLLAPSED;
 }

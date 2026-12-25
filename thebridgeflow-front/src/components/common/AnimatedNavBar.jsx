@@ -3,8 +3,8 @@ import { motion } from "framer-motion";
 import "./AnimatedNavBar.css";
 
 /**
- * AnimatedNavBar — pilule flottante translucide avec glow animé sur l'onglet
- * actif (dégradé magenta → orange) et point lumineux qui rebondit au-dessus.
+ * AnimatedNavBar — pilule des liens avec pastille animée sur l'onglet actif
+ * (dégradé bleu + glow) et point lumineux qui rebondit au-dessus.
  * Adapté d'un composant de référence Next.js/Tailwind vers React Router +
  * CSS pur (le projet n'utilise pas Tailwind) — l'animation reste portée par
  * framer-motion (déjà une dépendance du projet).
@@ -15,29 +15,23 @@ import "./AnimatedNavBar.css";
  * (SiteNavbar) décide via onAnchorClick s'il faut scroller sur place ou
  * naviguer puis scroller après montage (selon la route actuelle).
  *
- * items: [{ key, label, icon: LucideIcon, to, anchorId? }]
- * density: "full" (icônes), "compact" (sans icônes, resserrée) ou "tight" /
- *   "minimal" (compact avec texte plus petit) — choisie par le parent selon
- *   la place réellement disponible (voir useAdaptiveNav).
+ * items: [{ key, label, to, anchorId? }]
+ *
+ * Tailles et espacements viennent des variables --nav-* posées par le parent
+ * pour chaque niveau (voir SiteNavbar.css et useAdaptiveNav).
  */
-function pillClassName(density) {
-  if (density === "tight" || density === "minimal") return "anb-pill anb-pill--compact anb-pill--tight";
-  if (density === "compact") return "anb-pill anb-pill--compact";
-  return "anb-pill";
-}
-
-export default function AnimatedNavBar({ items, activeKey, onAnchorClick, density = "full" }) {
+export default function AnimatedNavBar({ items, activeKey, onAnchorClick }) {
   return (
-    <div className={pillClassName(density)}>
+    <div className="anb-pill">
       {items.map((item) => {
         const isActive = item.key === activeKey;
-        const Icon = item.icon;
 
         return (
           <Link
             key={item.key}
             to={item.to}
             className={`anb-item ${isActive ? "anb-item--active" : ""}`}
+            aria-current={isActive ? "page" : undefined}
             onClick={item.anchorId ? (e) => onAnchorClick(item, e) : undefined}
           >
             {isActive && (
@@ -60,7 +54,6 @@ export default function AnimatedNavBar({ items, activeKey, onAnchorClick, densit
                 />
               </motion.span>
             )}
-            <span className="anb-item__icon"><Icon size={18} strokeWidth={2.25} /></span>
             <span className="anb-item__label">{item.label}</span>
           </Link>
         );
@@ -74,22 +67,22 @@ export default function AnimatedNavBar({ items, activeKey, onAnchorClick, densit
  * uniquement pour la mesure de largeur par useAdaptiveNav — même principe
  * que le reste de la sonde .lp-nav__probe (spans inertes, pas de vrais
  * Link ni de calques motion dupliqués).
+ *
+ * Un onglet actif, plus large que les autres, est toujours compté : sur une
+ * page absente du menu (/contact...), la barre garde le même niveau.
  */
-export function AnimatedNavBarProbe({ items, activeKey, density = "full" }) {
+export function AnimatedNavBarProbe({ items, activeKey }) {
+  const widestKey = activeKey ?? items[0]?.key;
   return (
-    <div className={pillClassName(density)}>
-      {items.map((item) => {
-        const Icon = item.icon;
-        return (
-          <span
-            key={item.key}
-            className={`anb-item ${item.key === activeKey ? "anb-item--active" : ""}`}
-          >
-            <span className="anb-item__icon"><Icon size={18} strokeWidth={2.25} /></span>
-            <span className="anb-item__label">{item.label}</span>
-          </span>
-        );
-      })}
+    <div className="anb-pill">
+      {items.map((item) => (
+        <span
+          key={item.key}
+          className={`anb-item ${item.key === widestKey ? "anb-item--active" : ""}`}
+        >
+          <span className="anb-item__label">{item.label}</span>
+        </span>
+      ))}
     </div>
   );
 }

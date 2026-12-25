@@ -101,11 +101,11 @@
                    see DashboardLayout.jsx, Sidebar.css, Topbar.css)
      xxl  1024px — tablet -> small laptop (grid column counts, public pages)
      xxxl 1100px — small laptop -> desktop (wide multi-column sections)
-   The public-page top nav (Landing/Formations/Offers/FormationDetail/
-   PublicOfferDetail) does NOT use a fixed breakpoint at all: it measures its
-   own required width against the available space at runtime — see
-   src/hooks/useAdaptiveNav.js — so it can never drift out of sync with a
-   CSS value in the first place.
+     wide 1280px / wideXl 1536px — public navbar tiers only (JS side)
+   The public-page top nav (.lp-nav) has no @media rule for its layout: its
+   tiers start at wide/wideXl, but each one is used only if its measured
+   width fits the available space — see src/hooks/useAdaptiveNav.js. Its
+   switch to the hamburger has no fixed breakpoint at all.
 
    Z-INDEX SCALE — single source of truth
      0-3      decorative layers within a single component (badges, overlays
@@ -164,7 +164,8 @@
      valeurs en dur : même respiration verticale d'une section à l'autre, et
      un seul endroit à modifier pour resserrer/aérer tout le site public.
      --public-nav-h doit rester égal à la hauteur de .lp-nav (SiteNavbar.css) :
-     c'est le décalage appliqué sous la navbar fixe par les heros. */
+     c'est le décalage appliqué sous la navbar fixe par les heros. 72px est la
+     barre à menu hamburger ; celle des grands écrans est réglée plus bas. */
   --public-nav-h:          72px;
   --section-pad-y:         clamp(2.25rem, 4vw, 3.5rem);  /* padding haut/bas d'une section */
   --section-pad-y-compact: clamp(1.75rem, 3vw, 2.5rem);  /* bandeaux légers (logos, catégories, newsletter) */
@@ -229,6 +230,7 @@ html { scroll-behavior: smooth; }
 /* Pages publiques : la navbar fixe (.lp-nav) ne doit pas masquer une ancre
    ou un élément qui reçoit le focus clavier (WCAG 2.4.11). Limité aux pages
    qui affichent cette navbar : le tableau de bord n'est pas concerné. */
+html:has(.lp-nav:not(.lp-nav--collapsed)) { --public-nav-h: 96px; }
 html:has(.lp-nav) { scroll-padding-top: calc(var(--public-nav-h) + 1rem); }
 
 [data-font-size="small"]  { font-size: 13px; }

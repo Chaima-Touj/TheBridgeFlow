@@ -7,8 +7,8 @@
 .news-detail-main {
   width: min(1000px, calc(100% - 2.5rem));
   margin: 0 auto;
-  /* +64px : compense la navbar fixe (SiteNavbar). */
-  padding: calc(64px + clamp(1.5rem, 4vw, 3rem)) 0 5rem;
+  /* Compense la navbar fixe (SiteNavbar). */
+  padding: calc(var(--public-nav-h) - 8px + clamp(1.5rem, 4vw, 3rem)) 0 5rem;
 }
 
 .news-detail {

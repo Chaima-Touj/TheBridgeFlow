@@ -13,7 +13,7 @@
 }
 
 .ev-detail-wrap {
-  padding-top: calc(64px + 2rem);
+  padding-top: calc(var(--public-nav-h) + 1.5rem);
 }
 
 .ev-toolbar {

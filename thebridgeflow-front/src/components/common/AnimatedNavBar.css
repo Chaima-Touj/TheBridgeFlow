@@ -1,49 +1,56 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   AnimatedNavBar — pilule flottante, glow magenta → orange
+   AnimatedNavBar — pilule des liens, pastille bleue sur l'onglet actif
+
+   Les variables --nav-font / --nav-link-pad / --nav-active-pad viennent du
+   niveau de la barre (SiteNavbar.css) ; les valeurs de repli sont celles de
+   la maquette de référence.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .anb-pill {
+  --anb-bg:     #f6f8fc;
+  --anb-border: #e5eaf3;
+  --anb-hover:  #e8eefb;
+
   position:        relative;
   display:         flex;
+  flex:            1;
   align-items:     center;
-  gap:             0.1rem;
-  padding:         0.25rem;
+  justify-content: space-between;
+  min-width:       0;
+  padding:         6px;
+  border:          1px solid var(--anb-border);
   border-radius:   999px;
-  background:      color-mix(in srgb, var(--bg) 55%, transparent);
-  border:          1px solid color-mix(in srgb, var(--border) 80%, transparent);
-  backdrop-filter: blur(10px);
+  background:      var(--anb-bg);
+}
+[data-theme="dark"] .anb-pill {
+  --anb-bg:     color-mix(in srgb, var(--bg) 55%, transparent);
+  --anb-border: color-mix(in srgb, var(--border) 80%, transparent);
+  --anb-hover:  color-mix(in srgb, var(--text-secondary) 16%, transparent);
 }
 
 .anb-item {
   position:        relative;
   display:         flex;
+  flex:            none;
   align-items:     center;
-  gap:             0.4rem;
-  padding:         0.52rem 0.58rem;
-  border:          none;
-  background:      transparent;
+  padding:         var(--nav-link-pad, 10px 12px);
   border-radius:   999px;
   color:           var(--text-secondary);
-  font-size:       1rem;
+  font-size:       var(--nav-font, 16px);
   font-weight:     600;
-  font-family:     inherit;
+  /* Hauteur de ligne fixe : la même en français et en arabe, avant et après
+     le chargement de la police. */
+  line-height:     1.21;
   text-decoration: none;
   white-space:     nowrap;
-  cursor:          pointer;
-  transition:      color 0.2s ease;
+  transition:      color 0.2s ease, background-color 150ms ease;
 }
 
-.anb-item:hover { color: var(--text); }
+.anb-item:hover { color: var(--text); background-color: var(--anb-hover); }
 
-.anb-item--active { color: white; }
-.anb-item--active:hover { color: white; }
-
-.anb-item__icon {
-  position:    relative;
-  z-index:     2;
-  display:     inline-flex;
-  line-height: 0;
-}
+.anb-item--active { padding: var(--nav-active-pad, 10px 28px); }
+.anb-item--active,
+.anb-item--active:hover { color: white; background-color: transparent; }
 
 .anb-item__label {
   position: relative;
@@ -66,12 +73,16 @@
   50%      { box-shadow: 0 2px 26px rgba(39, 132, 214, 0.55), 0 0 0 1px rgba(255,255,255,0.08) inset; }
 }
 
-/* ── Point lumineux qui rebondit au-dessus de l'onglet actif ───────────── */
+/* ── Point lumineux qui rebondit au-dessus de l'onglet actif ─────────────
+   Enfant de l'onglet actif et centré par ses marges, jamais par une position
+   en dur. Pas de translateX(-50%) : framer-motion écrit lui-même
+   `transform` sur cet élément (glissement d'un onglet à l'autre) et
+   l'écraserait, ce qui décalait le point de 3px. */
 .anb-item__dot-wrap {
   position:        absolute;
-  top:             -9px;
-  left:            50%;
-  transform:       translateX(-50%);
+  top:             -17px;
+  inset-inline:    0;
+  margin-inline:   auto;
   z-index:         3;
   width:           6px;
   height:          6px;
@@ -85,40 +96,4 @@
   border-radius: 50%;
   background:    linear-gradient(135deg, #2793db, #164ff9);
   box-shadow:    0 2px 16px rgba(17, 38, 220, 0.45);
-}
-
-/* ── Variante compacte (sans icônes, espacement resserré) ──────────────────
-   Pas de media query : c'est le parent qui décide (SiteNavbar via
-   useAdaptiveNav, selon la largeur réellement disponible) et passe
-   density="compact". Sélecteurs préfixés par .anb-pill--compact pour
-   prévaloir sur les règles de base ci-dessus quel que soit l'ordre des
-   feuilles. */
-.anb-pill--compact {
-  gap:     0.05rem;
-  padding: 0.2rem;
-}
-
-.anb-pill--compact .anb-item {
-  gap:       0.3rem;
-  padding:   0.45rem 0.18rem;
-  font-size: 1rem;
-}
-
-.anb-pill--compact .anb-item--active {
-  padding: 0.52rem 0.45rem;
-}
-
-.anb-pill--compact .anb-item__icon {
-  display: none;
-}
-
-/* ── Variante serrée (density="tight") ─────────────────────────────────────
-   S'ajoute à .anb-pill--compact (les deux classes sont posées) quand même la
-   version compacte ne tient pas : petits écrans d'ordinateur, zoom navigateur
-   ou mise à l'échelle Windows élevés. Seul le texte rétrécit : l'espacement
-   entre liens reste celui de la version compacte, pour que les libellés de
-   plusieurs mots (arabe surtout) restent distincts. Même spécificité que la
-   règle compacte, déclarée après pour l'emporter. */
-.anb-pill--tight .anb-item {
-  font-size: 0.875rem;
 }

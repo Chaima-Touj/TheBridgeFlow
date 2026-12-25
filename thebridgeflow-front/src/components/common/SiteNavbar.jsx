@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FiMoon, FiSun } from "react-icons/fi";
-import { Home, Briefcase, MessageSquare, CalendarDays, Newspaper, BadgeDollarSign, Code2, BookOpen, Sun } from "lucide-react";
+import { FiLogIn, FiMoon, FiSun } from "react-icons/fi";
 import { useTheme } from "../../context/ThemeContext.jsx";
 import { useLang } from "../../context/langContext.js";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -10,7 +9,7 @@ import LangFlags from "./LangFlags.jsx";
 import BrandName from "./BrandName.jsx";
 import AnimatedNavBar, { AnimatedNavBarProbe } from "./AnimatedNavBar.jsx";
 import { useAdaptiveNav } from "../../hooks/useAdaptiveNav.js";
-import { NAV_MEASURED_LEVELS } from "../../utils/adaptiveNavMode.js";
+import { NAV_MEASURED_LEVELS, NAV_MODES } from "../../utils/adaptiveNavMode.js";
 import { scrollToSection } from "../../utils/scrollToSection.js";
 import "./SiteNavbar.css";
 
@@ -20,27 +19,28 @@ import "./SiteNavbar.css";
    « Contact » ne sont plus dans la barre : leurs pages (/about, /contact)
    restent accessibles depuis le pied de page (SiteFooter). */
 const NAV_ITEMS = [
-  { key: "home",         icon: Home,          to: "/",           anchorId: "hero" },
-  { key: "pfePack",      icon: Code2,         to: "/pack-pfe" },
-  { key: "summerCamp",   icon: Sun,           to: "/summer-camp" },
-  { key: "offers",       icon: Briefcase,     to: "/offers" },
-  { key: "formations",   icon: BookOpen,      to: "/formations" },
-  { key: "events",       icon: CalendarDays, to: "/events" },
-  { key: "pricing",      icon: BadgeDollarSign,to: "/tarifs" },
-  { key: "testimonials", icon: MessageSquare, to: "/testimonials" },
-  { key: "news",         icon: Newspaper,     to: "/blog" },
+  { key: "home",         to: "/",             anchorId: "hero" },
+  { key: "pfePack",      to: "/pack-pfe" },
+  { key: "summerCamp",   to: "/summer-camp" },
+  { key: "offers",       to: "/offers" },
+  { key: "formations",   to: "/formations" },
+  { key: "events",       to: "/events" },
+  { key: "pricing",      to: "/tarifs" },
+  { key: "testimonials", to: "/testimonials" },
+  { key: "news",         to: "/blog" },
 ];
 const ANCHOR_ITEMS = NAV_ITEMS.filter((i) => i.anchorId);
 
 /* Classes CSS de chaque niveau de la barre (voir useAdaptiveNav et
-   SiteNavbar.css) : « minimal » reprend tout « tight » et masque en plus le
-   nom à côté du logo. Le même jeu sert à la vraie rangée (préfixe lp-nav)
-   et à sa sonde de mesure (préfixe lp-nav__probe). */
+   SiteNavbar.css) : « tight » reprend tout « small », « minimal » reprend
+   tout « tight ». Le même jeu sert à la vraie rangée (préfixe lp-nav) et à
+   sa sonde de mesure (préfixe lp-nav__probe). */
 const LEVEL_CLASSES = {
-  full:      ["full"],
-  compact:   ["compact"],
-  tight:     ["tight"],
-  minimal:   ["tight", "minimal"],
+  large:     ["large"],
+  medium:    ["medium"],
+  small:     ["small"],
+  tight:     ["small", "tight"],
+  minimal:   ["small", "tight", "minimal"],
   collapsed: ["collapsed"],
 };
 const levelClassNames = (prefix, level) =>
@@ -69,9 +69,12 @@ export default function SiteNavbar() {
   const [scrollSpyKey,  setScrollSpyKey]  = useState("home");
   const navRef      = useRef(null);
   const userMenuRef = useRef(null);
-  const navInnerRef  = useRef(null);
   const navProbesRef = useRef([]);
-  const navMode = useAdaptiveNav(navInnerRef, navProbesRef, [lang]);
+  const navMode = useAdaptiveNav(navRef, navProbesRef, [lang]);
+  // Fenêtre élargie menu ouvert : le menu mobile s'efface avec son bouton.
+  const mobileMenuOpen = menuOpen && navMode === NAV_MODES.COLLAPSED;
+  // « Se connecter » réduit à son icône : le texte devient une info-bulle.
+  const signInTitle = navMode === NAV_MODES.TIGHT || navMode === NAV_MODES.MINIMAL ? t("nav.signIn") : undefined;
 
   const onLanding = location.pathname === "/";
 
@@ -115,7 +118,7 @@ export default function SiteNavbar() {
 
   /* Mobile nav menu: outside-click to close + body scroll lock while open */
   useEffect(() => {
-    if (!menuOpen) return undefined;
+    if (!mobileMenuOpen) return undefined;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onClickOutside = (e) => {
@@ -126,7 +129,7 @@ export default function SiteNavbar() {
       document.body.style.overflow = prev;
       document.removeEventListener("mousedown", onClickOutside);
     };
-  }, [menuOpen]);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (!userMenuOpen) return undefined;
@@ -156,6 +159,13 @@ export default function SiteNavbar() {
     setMenuOpen(false);
     navigate("/");
   };
+
+  const signInContent = (
+    <>
+      <FiLogIn size={16} className="lp-signin__icon" aria-hidden="true" />
+      <span className="lp-signin__label">{t("nav.signIn")}</span>
+    </>
+  );
 
   const userMenu = user && (
     <div className="lp-user-menu-wrapper" ref={userMenuRef}>
@@ -190,7 +200,7 @@ export default function SiteNavbar() {
 
   return (
     <nav className={`lp-nav ${levelClassNames("lp-nav", navMode)}`} ref={navRef}>
-      <div className="lp-nav__inner" ref={navInnerRef}>
+      <div className="lp-nav__inner">
         <Link to="/" className="lp-nav__logo">
           <img src="/favicon.png" alt="" className="lp-nav__logo-icon" />
           <BrandName className="lp-nav__brand" accentClassName="lp-accent" />
@@ -201,7 +211,6 @@ export default function SiteNavbar() {
             items={navItems}
             activeKey={activeKey}
             onAnchorClick={handleAnchorClick}
-            density={navMode}
           />
         </div>
 
@@ -212,9 +221,9 @@ export default function SiteNavbar() {
             {theme === "light" ? <FiMoon size={16} /> : <FiSun size={16} />}
           </button>
 
-          {user ? (menuOpen ? null : userMenu) : (
+          {user ? (mobileMenuOpen ? null : userMenu) : (
             <>
-              <Link to="/login"    className="btn btn-ghost   lp-btn-sm">{t("nav.signIn")}</Link>
+              <Link to="/login"    className="btn btn-ghost   lp-btn-sm lp-signin" title={signInTitle}>{signInContent}</Link>
               <Link to="/register" className="btn btn-primary lp-btn-sm">{t("nav.signUp")}</Link>
             </>
           )}
@@ -222,7 +231,7 @@ export default function SiteNavbar() {
           <button
             className="fp-hamburger"
             aria-label={t("landing.menuAriaLabel")}
-            aria-expanded={menuOpen}
+            aria-expanded={mobileMenuOpen}
             onClick={() => {
               setUserMenuOpen(false);
               setMenuOpen((v) => !v);
@@ -249,7 +258,7 @@ export default function SiteNavbar() {
             <BrandName className="lp-nav__brand" accentClassName="lp-accent" />
           </span>
           <div className="lp-nav__links">
-            <AnimatedNavBarProbe items={navItems} activeKey={activeKey} density={level} />
+            <AnimatedNavBarProbe items={navItems} activeKey={activeKey} />
           </div>
           <div className="lp-nav__actions">
             <LangFlags/>
@@ -257,14 +266,14 @@ export default function SiteNavbar() {
             {user
               ? <span className="lp-user-avatar lp-user-avatar--probe" style={{ background: avatarColor }}>{user.name?.[0]?.toUpperCase() || "U"}</span>
               : <>
-                  <span className="btn btn-ghost   lp-btn-sm">{t("nav.signIn")}</span>
+                  <span className="btn btn-ghost   lp-btn-sm lp-signin">{signInContent}</span>
                   <span className="btn btn-primary lp-btn-sm">{t("nav.signUp")}</span>
                 </>}
           </div>
         </div>
       ))}
 
-      {menuOpen && (
+      {mobileMenuOpen && (
         <div className="fp-mobile-menu">
           {navItems.map((item) => (
             <Link

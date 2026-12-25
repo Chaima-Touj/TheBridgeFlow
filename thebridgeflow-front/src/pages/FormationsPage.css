@@ -13,7 +13,7 @@
 
 /* ─── Hero ───────────────────────────────────────────────────────────────── */
 .fp-hero {
-  padding-top: 72px; /* navbar height */
+  padding-top: var(--public-nav-h);
   background: linear-gradient(160deg, #eff6ff 0%, #f0f4ff 50%, #faf5ff 100%);
 }
 

@@ -1,5 +1,5 @@
 .sw-page { min-height: 100vh; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; }
-.sw-hero { position: relative; isolation: isolate; padding: 64px 1.25rem 0; background: linear-gradient(145deg,#07142d 0%,#102d5c 56%,#3e277c 100%); color: #f8fafc; }
+.sw-hero { position: relative; isolation: isolate; padding: calc(var(--public-nav-h) - 8px) 1.25rem 0; background: linear-gradient(145deg,#07142d 0%,#102d5c 56%,#3e277c 100%); color: #f8fafc; }
 .sw-hero::before { position: absolute; z-index: -1; inset: 0; content: ""; opacity: .2; background-image: linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px); background-size: 48px 48px; mask-image: linear-gradient(to bottom,#000,transparent); }
 .sw-hero__glow { position: absolute; z-index: -1; inset-block-start: -180px; inset-inline-start: 50%; width: 560px; height: 360px; transform: translateX(-50%); border-radius: 50%; background: #4d8dff48; filter: blur(80px); }
 .sw-hero__inner { max-width: 920px; margin: 0 auto; padding: clamp(4rem,9vw,7rem) 0 clamp(3rem,7vw,5rem); text-align: center; }

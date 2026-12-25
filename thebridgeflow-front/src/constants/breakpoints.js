@@ -19,6 +19,10 @@ export const BREAKPOINTS = {
   xl: 900,    // tablet -> the dashboard's own drawer/topbar breakpoint
   xxl: 1024,  // tablet -> small laptop (grid column counts, public pages)
   xxxl: 1100, // small laptop -> desktop (wide multi-column sections)
+  // The two values below only drive the density tiers of the public navbar
+  // (utils/adaptiveNavMode.js): nothing above fits its 1280/1536 mockup.
+  wide: 1280,
+  wideXl: 1536,
 };
 
 /**

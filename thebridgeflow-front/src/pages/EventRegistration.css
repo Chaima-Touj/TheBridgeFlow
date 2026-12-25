@@ -6,9 +6,10 @@
 
 .event-registration {
   display: grid;
-  min-height: calc(100vh - 72px);
+  min-height: 100vh;
   place-items: start center;
-  padding: clamp(2rem, 6vw, 4rem) 1.25rem;
+  /* Compense la navbar fixe : le haut de la carte passait dessous. */
+  padding: calc(var(--public-nav-h) + clamp(1rem, 3vw, 2rem)) 1.25rem clamp(2rem, 6vw, 4rem);
 }
 
 .event-registration__card {
