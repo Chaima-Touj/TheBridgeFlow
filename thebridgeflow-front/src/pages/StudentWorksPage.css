@@ -41,7 +41,8 @@
 .sw-empty h1,.sw-empty h2 { margin: .3rem 0 0; font-size: 1.3rem; }
 .sw-empty p { max-width: 540px; margin: 0; color: var(--text-secondary); line-height: 1.65; }
 .sw-empty__icon { display: grid; width: 62px; height: 62px; place-items: center; border: 1px solid var(--border); border-radius: 19px; background: var(--primary-light); color: var(--primary); font-size: 1.6rem; }
-.sw-main--detail { max-width: 1120px; }
+/* Pas de hero ici : compense la navbar fixe, qui couvrait le fil d'Ariane. */
+.sw-main--detail { max-width: 1120px; padding-top: calc(var(--public-nav-h) + clamp(1.4rem,4vw,3rem)); }
 .sw-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-bottom: 1.5rem; color: var(--text-muted); font-size: .82rem; }
 .sw-breadcrumb a { color: var(--primary); text-decoration: none; }
 .sw-breadcrumb > span:last-child { max-width: 48ch; overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }

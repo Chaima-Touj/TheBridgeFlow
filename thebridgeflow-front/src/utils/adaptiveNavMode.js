@@ -39,6 +39,23 @@ export const NAV_MIN_VIEWPORT = Object.freeze({
 });
 
 /**
+ * Largeur disponible pour la rangée : la place de la barre de défilement est
+ * gardée même quand elle est masquée. Ouvrir le menu hamburger la masque (page
+ * figée) ; sans cette réserve, la barre élargie de quelques pixels repassait au
+ * menu complet, qui refermait le hamburger, et ainsi de suite.
+ *
+ * @param {number} barWidth largeur mesurée de la barre
+ * @param {number} viewport largeur de la fenêtre, barre de défilement comprise
+ * @param {number} widest   barre de défilement la plus large vue jusqu'ici
+ * @returns {{ room: number, widest: number }}
+ */
+export function navRoom(barWidth, viewport, widest) {
+  const scrollbar = Math.max(0, viewport - barWidth);
+  const reserved = Math.max(widest, scrollbar);
+  return { room: barWidth - (reserved - scrollbar), widest: reserved };
+}
+
+/**
  * Choisit le niveau le plus riche autorisé pour cette fenêtre et qui tient
  * dans la largeur disponible : un lien n'est donc jamais coupé ni renvoyé à
  * la ligne, le menu hamburger prend le relais avant.

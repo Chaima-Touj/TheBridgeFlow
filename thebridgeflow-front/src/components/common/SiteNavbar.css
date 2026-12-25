@@ -119,9 +119,10 @@
   height: 100%;
   object-fit: cover;
 }
-.lp-user-avatar--probe {
-  display: inline-flex;
+.lp-user-avatar--pending {
   flex-shrink: 0;
+  background: var(--border);
+  cursor: default;
 }
 .lp-user-dropdown {
   position: absolute;

@@ -1,5 +1,18 @@
 import { useState, useLayoutEffect } from "react";
-import { pickNavMode, NAV_MODES, NAV_MEASURED_LEVELS } from "../utils/adaptiveNavMode.js";
+import { BREAKPOINTS } from "../constants/breakpoints.js";
+import { navRoom, pickNavMode, NAV_MODES, NAV_MEASURED_LEVELS } from "../utils/adaptiveNavMode.js";
+
+// Every public page mounts its own bar: starting from the last measured mode
+// keeps the bar (and the active link animation) steady from page to page.
+let lastMode = null;
+let widestScrollbar = 0;
+
+// Before the very first measure, only the bar height matters: a guess close to
+// the real switch avoids changing it on screen.
+function initialState() {
+  const guess = window.innerWidth >= BREAKPOINTS.xxxl ? NAV_MODES.SMALL : NAV_MODES.COLLAPSED;
+  return { mode: lastMode ?? guess, measured: lastMode !== null };
+}
 
 /**
  * Picks the richest nav layout allowed for the viewport that still fits its
@@ -19,10 +32,11 @@ import { pickNavMode, NAV_MODES, NAV_MEASURED_LEVELS } from "../utils/adaptiveNa
  *   padding included), one per level of NAV_MEASURED_LEVELS, in the same order
  * @param {Array} deps extra dependencies that should trigger a remeasure
  *   (e.g. [lang] since translated labels change length)
- * @returns {"large" | "medium" | "small" | "tight" | "minimal" | "collapsed"}
+ * @returns {{ mode: string, measured: boolean }} one of NAV_MODES, and whether
+ *   it comes from a real measure (false only on the very first render)
  */
 export function useAdaptiveNav(barRef, probesRef, deps = []) {
-  const [mode, setMode] = useState(NAV_MODES.LARGE);
+  const [state, setState] = useState(initialState);
 
   useLayoutEffect(() => {
     const bar = barRef.current;
@@ -33,7 +47,14 @@ export function useAdaptiveNav(barRef, probesRef, deps = []) {
     // enough to keep a row that is half a pixel too wide.
     const widthOf = (element) => element.getBoundingClientRect().width;
     const measure = () => {
-      setMode(pickNavMode(widthOf(bar), probes.map(widthOf), window.innerWidth));
+      const barWidth = widthOf(bar);
+      if (!barWidth) return; // hidden (print...): nothing to measure
+      const viewport = Math.max(window.innerWidth, barWidth);
+      const { room, widest } = navRoom(barWidth, viewport, widestScrollbar);
+      const mode = pickNavMode(room, probes.map(widthOf), viewport);
+      widestScrollbar = widest;
+      lastMode = mode;
+      setState((prev) => (prev.measured && prev.mode === mode ? prev : { mode, measured: true }));
     };
 
     measure();
@@ -53,5 +74,5 @@ export function useAdaptiveNav(barRef, probesRef, deps = []) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
-  return mode;
+  return state;
 }

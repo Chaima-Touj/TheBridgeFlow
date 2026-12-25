@@ -16,11 +16,13 @@ import "./AnimatedNavBar.css";
  * naviguer puis scroller après montage (selon la route actuelle).
  *
  * items: [{ key, label, to, anchorId? }]
+ * ready: false tant que le niveau de la barre n'est pas mesuré — la pastille
+ *   n'est posée qu'ensuite, sinon elle glisserait depuis une place provisoire.
  *
  * Tailles et espacements viennent des variables --nav-* posées par le parent
  * pour chaque niveau (voir SiteNavbar.css et useAdaptiveNav).
  */
-export default function AnimatedNavBar({ items, activeKey, onAnchorClick }) {
+export default function AnimatedNavBar({ items, activeKey, onAnchorClick, ready = true }) {
   return (
     <div className="anb-pill">
       {items.map((item) => {
@@ -34,14 +36,14 @@ export default function AnimatedNavBar({ items, activeKey, onAnchorClick }) {
             aria-current={isActive ? "page" : undefined}
             onClick={item.anchorId ? (e) => onAnchorClick(item, e) : undefined}
           >
-            {isActive && (
+            {isActive && ready && (
               <motion.span
                 layoutId="anb-active-pill"
                 className="anb-item__pill"
                 transition={{ type: "spring", stiffness: 380, damping: 32 }}
               />
             )}
-            {isActive && (
+            {isActive && ready && (
               <motion.span
                 layoutId="anb-active-dot"
                 className="anb-item__dot-wrap"

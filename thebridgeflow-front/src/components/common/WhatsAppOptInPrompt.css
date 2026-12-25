@@ -1,3 +1,7 @@
+/* Montée avant les pages (App.jsx), donc derrière la navbar publique à z-index
+   égal : sur un écran peu haut, le titre et la croix passaient dessous. */
+.modal-overlay:has(.wa-optin-modal) { z-index: 1001; }
+
 .wa-optin-modal .modal-header {
   gap: 10px;
 }

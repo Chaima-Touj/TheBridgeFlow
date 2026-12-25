@@ -11,6 +11,7 @@ import AnimatedNavBar, { AnimatedNavBarProbe } from "./AnimatedNavBar.jsx";
 import { useAdaptiveNav } from "../../hooks/useAdaptiveNav.js";
 import { NAV_MEASURED_LEVELS, NAV_MODES } from "../../utils/adaptiveNavMode.js";
 import { scrollToSection } from "../../utils/scrollToSection.js";
+import { getToken } from "../../utils/tokenStorage.js";
 import "./SiteNavbar.css";
 
 /* Config canonique unique de navigation. Les entrées publiques principales
@@ -60,7 +61,7 @@ export default function SiteNavbar() {
   const { t }                  = useTranslation();
   const { theme, toggleTheme } = useTheme();
   const { lang }                = useLang();
-  const { user, logout }        = useAuth();
+  const { user, loading, logout } = useAuth();
   const location                = useLocation();
   const navigate                = useNavigate();
 
@@ -70,9 +71,12 @@ export default function SiteNavbar() {
   const navRef      = useRef(null);
   const userMenuRef = useRef(null);
   const navProbesRef = useRef([]);
-  const navMode = useAdaptiveNav(navRef, navProbesRef, [lang]);
-  // Fenêtre élargie menu ouvert : le menu mobile s'efface avec son bouton.
-  const mobileMenuOpen = menuOpen && navMode === NAV_MODES.COLLAPSED;
+  const { mode: navMode, measured: navMeasured } = useAdaptiveNav(navRef, navProbesRef, [lang]);
+  // Fenêtre élargie menu ouvert : le menu mobile se ferme avec son bouton.
+  if (menuOpen && navMode !== NAV_MODES.COLLAPSED) setMenuOpen(false);
+  // Session en cours de vérification : la place de l'avatar est gardée, sans
+  // montrer « Se connecter » puis changer la barre à la réponse du serveur.
+  const userPending = !user && loading && Boolean(getToken());
   // « Se connecter » réduit à son icône : le texte devient une info-bulle.
   const signInTitle = navMode === NAV_MODES.TIGHT || navMode === NAV_MODES.MINIMAL ? t("nav.signIn") : undefined;
 
@@ -118,7 +122,7 @@ export default function SiteNavbar() {
 
   /* Mobile nav menu: outside-click to close + body scroll lock while open */
   useEffect(() => {
-    if (!mobileMenuOpen) return undefined;
+    if (!menuOpen) return undefined;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onClickOutside = (e) => {
@@ -129,7 +133,7 @@ export default function SiteNavbar() {
       document.body.style.overflow = prev;
       document.removeEventListener("mousedown", onClickOutside);
     };
-  }, [mobileMenuOpen]);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!userMenuOpen) return undefined;
@@ -159,6 +163,9 @@ export default function SiteNavbar() {
     setMenuOpen(false);
     navigate("/");
   };
+
+  // Même taille que l'avatar : sert aussi à la mesure (sondes plus bas).
+  const pendingAvatar = <span className="lp-user-avatar lp-user-avatar--pending" aria-hidden="true" />;
 
   const signInContent = (
     <>
@@ -211,6 +218,7 @@ export default function SiteNavbar() {
             items={navItems}
             activeKey={activeKey}
             onAnchorClick={handleAnchorClick}
+            ready={navMeasured}
           />
         </div>
 
@@ -221,7 +229,7 @@ export default function SiteNavbar() {
             {theme === "light" ? <FiMoon size={16} /> : <FiSun size={16} />}
           </button>
 
-          {user ? (mobileMenuOpen ? null : userMenu) : (
+          {user ? (menuOpen ? null : userMenu) : userPending ? pendingAvatar : (
             <>
               <Link to="/login"    className="btn btn-ghost   lp-btn-sm lp-signin" title={signInTitle}>{signInContent}</Link>
               <Link to="/register" className="btn btn-primary lp-btn-sm">{t("nav.signUp")}</Link>
@@ -231,7 +239,7 @@ export default function SiteNavbar() {
           <button
             className="fp-hamburger"
             aria-label={t("landing.menuAriaLabel")}
-            aria-expanded={mobileMenuOpen}
+            aria-expanded={menuOpen}
             onClick={() => {
               setUserMenuOpen(false);
               setMenuOpen((v) => !v);
@@ -263,8 +271,8 @@ export default function SiteNavbar() {
           <div className="lp-nav__actions">
             <LangFlags/>
             <span className="lp-theme-btn">{theme === "light" ? <FiMoon size={16} /> : <FiSun size={16} />}</span>
-            {user
-              ? <span className="lp-user-avatar lp-user-avatar--probe" style={{ background: avatarColor }}>{user.name?.[0]?.toUpperCase() || "U"}</span>
+            {user || userPending
+              ? pendingAvatar
               : <>
                   <span className="btn btn-ghost   lp-btn-sm lp-signin">{signInContent}</span>
                   <span className="btn btn-primary lp-btn-sm">{t("nav.signUp")}</span>
@@ -273,7 +281,7 @@ export default function SiteNavbar() {
         </div>
       ))}
 
-      {mobileMenuOpen && (
+      {menuOpen && (
         <div className="fp-mobile-menu">
           {navItems.map((item) => (
             <Link

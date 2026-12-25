@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pickNavMode, NAV_MODES, NAV_MEASURED_LEVELS, NAV_MIN_VIEWPORT } from "./adaptiveNavMode.js";
+import { navRoom, pickNavMode, NAV_MODES, NAV_MEASURED_LEVELS, NAV_MIN_VIEWPORT } from "./adaptiveNavMode.js";
 import { BREAKPOINTS } from "../constants/breakpoints.js";
 
 // Largeurs de rangée de l'ordre de celles mesurées en français
@@ -36,6 +36,19 @@ test("collapses to the hamburger when no row fits", () => {
 test("a row that fits exactly is kept", () => {
   assert.equal(pickNavMode(FR[1], FR, 1440), NAV_MODES.MEDIUM);
   assert.equal(pickNavMode(FR[1] - 1, FR, 1440), NAV_MODES.SMALL);
+});
+
+test("hiding the scrollbar does not give the row more room", () => {
+  const visible = navRoom(1082, 1088, 0);
+  assert.deepEqual(visible, { room: 1082, widest: 6 });
+  // Page figée par le menu ouvert : la barre gagne 6px, pas la rangée.
+  assert.deepEqual(navRoom(1088, 1088, visible.widest), { room: 1082, widest: 6 });
+});
+
+test("the whole bar is available when scrollbars take no room", () => {
+  assert.deepEqual(navRoom(1024, 1024, 0), { room: 1024, widest: 0 });
+  // Zoom tactile : la fenêtre annoncée est plus étroite que la page.
+  assert.deepEqual(navRoom(1024, 600, 0), { room: 1024, widest: 0 });
 });
 
 test("measured levels are ordered from widest to narrowest", () => {
